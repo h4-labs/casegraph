@@ -1,0 +1,51 @@
+package sniff
+
+import "testing"
+
+func TestDetectFormatsByContent(t *testing.T) {
+	cases := []struct {
+		name string
+		path string
+		body string
+		want string
+	}{
+		{"sarif", "weird.txt", `{"version":"2.1.0","runs":[]}`, "sarif"},
+		{"cyclonedx", "bom.bin", `{"bomFormat":"CycloneDX","specVersion":"1.5","components":[]}`, "cyclonedx-json"},
+		{"trivy", "out.json", `{"ArtifactName":"demo","Results":[]}`, "trivy-json"},
+		{"betterleaks", "scan.json", `{"schema_version":"1","findings":[]}`, "secretscan"},
+		{"gitleaks", "gl.json", `[{"RuleID":"r","File":"a","StartLine":1}]`, "secretscan"},
+		{"zizmor", "zz.json", `[{"ident":"artipacked","locations":[]}]`, "zizmor"},
+		{"agentir", "ag.json", `{"rulesLoaded":237,"exposures":[]}`, "agentir-leakcheck"},
+		{"asar-census", "ac.json", `{"target":"app","findings":[]}`, "asar-census"},
+		{"mcp-diff", "md.json", `{"summary":{},"findings":[]}`, "mcp-diff"},
+		{"hayabusa", "hb.log", `{"RuleTitle":"Test","Level":"high","EventID":4688}`, "hayabusa"},
+		{"suricata", "ids.log", `{"timestamp":"2026-12-23T12:00:00+0000","event_type":"alert"}`, "suricata-eve"},
+		{"zeek", "conn.log", `{"ts":1766491200.5,"uid":"C1","id.orig_h":"10.0.0.1"}`, "zeek-jsonl"},
+		{"ocsf", "events.log", `{"class_uid":2004,"severity":"HIGH"}`, "ocsf-jsonl"},
+		{"yara", "hits.txt", "RuleA [severity=\"HIGH\"] a.bin\n0x4:$s: foo\n", "yara"},
+		{"tshark", "cap.tsv", "1\t1766491200.123\t10.0.0.1\t1.1.1.1\t\t\texample.com\n", "tshark-tsv"},
+	}
+	for _, tc := range cases {
+		res := Detect(tc.path, []byte(tc.body))
+		if res.Kind != "report" || res.ParserID != tc.want {
+			t.Fatalf("%s: expected report/%s, got %+v", tc.name, tc.want, res)
+		}
+	}
+
+	if ev := Detect("sample.dat", []byte("ElfFile\x00rest")); ev.Kind != "evidence" || ev.Format != "evtx" {
+		t.Fatalf("expected EVTX magic detection, got %+v", ev)
+	}
+	if ev := Detect("foo.db", []byte("SQLite format 3\x00rest")); ev.Kind != "evidence" || ev.Format != "sqlite" {
+		t.Fatalf("expected SQLite magic detection, got %+v", ev)
+	}
+}
+
+func FuzzSniff(f *testing.F) {
+	f.Add("a.json", []byte(`{"version":"2.1.0","runs":[]}`))
+	f.Add("b.log", []byte(`{"ts":1.0,"uid":"x"}`))
+	f.Add("c.evtx", []byte("ElfFile\x00\x00\x00"))
+	f.Add("d.txt", []byte("R1 [a=\"b\"] f\n0x0:$s: x\n"))
+	f.Fuzz(func(t *testing.T, p string, data []byte) {
+		_ = Detect(p, data)
+	})
+}

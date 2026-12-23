@@ -53,7 +53,8 @@ func Build(snap store.Snapshot, query string, maxDepth int) Result {
 	queue := []int64{}
 	for _, n := range snap.Nodes {
 		full := strings.ToLower(n.Kind + ":" + n.Key)
-		if q == "" || full == q || strings.Contains(full, q) || strings.Contains(strings.ToLower(n.Label), q) {
+		fullLabel := strings.ToLower(n.Kind + ":" + n.Label)
+		if q == "" || full == q || fullLabel == q || strings.Contains(full, q) || strings.Contains(strings.ToLower(n.Label), q) {
 			seeds = append(seeds, n)
 			dist[n.ID] = 0
 			queue = append(queue, n.ID)
