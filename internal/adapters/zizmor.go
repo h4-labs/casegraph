@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -99,8 +100,8 @@ func ParseZizmor(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			HypothesisID:   pc.HypothesisID,
 			RuleID:         "ZIZMOR-" + strings.ToUpper(strings.ReplaceAll(fn.Ident, "_", "-")),
 			Severity:       fn.Determinations.Severity,
-			Title:          fn.Ident + ": " + fn.Desc,
-			Detail:         detail,
+			Title:          redact.ScrubText(fn.Ident + ": " + fn.Desc),
+			Detail:         redact.ScrubText(detail),
 			SourcePath:     src,
 			EvidenceSHA256: sha,
 			AnchorRef:      anchor,

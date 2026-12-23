@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -85,8 +86,8 @@ func ParseAsarCensus(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			HypothesisID:   pc.HypothesisID,
 			RuleID:         fn.RuleID,
 			Severity:       fn.Severity,
-			Title:          fn.Title,
-			Detail:         detail,
+			Title:          redact.ScrubText(fn.Title),
+			Detail:         redact.ScrubText(detail),
 			SourcePath:     src,
 			EvidenceSHA256: sha,
 			AnchorRef:      anchor,

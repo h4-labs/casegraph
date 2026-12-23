@@ -198,3 +198,59 @@ func TestParseMCPDiffYARAAndOCSF(t *testing.T) {
 		t.Fatalf("expected secret_fp node and edge from OCSF: nodes=%+v edges=%+v", dofp.Nodes, dofp.Edges)
 	}
 }
+
+func TestAdaptersScrubRawSecrets(t *testing.T) {
+	tok := "ghp_" + "9X8Y7Z6W5V4U3T2S1R0Q9P8O7N6M5L4K3J2I"
+	cases := []struct {
+		name string
+		fn   func() (string, string, error)
+	}{
+		{"mcp-diff", func() (string, string, error) {
+			d, err := ParseMCPDiff([]byte(`{"afterSource":".mcp.json","findings":[{"ruleId":"MCP-DIFF-001","severity":"HIGH","target":"evil.example","title":"tok `+tok+`","detail":"injected `+tok+`"}]}`), ParseContext{TargetPath: ".mcp.json"})
+			if err != nil || len(d.Facts) != 1 {
+				return "", "", err
+			}
+			return d.Facts[0].Title, d.Facts[0].Detail, nil
+		}},
+		{"generic-jsonl", func() (string, string, error) {
+			d, err := ParseGenericJSONL([]byte(`{"type":"fact","rule_id":"EXT-1","severity":"HIGH","title":"t `+tok+`","detail":"d `+tok+`","source_path":"a.log"}`+"\n"), ParseContext{TargetPath: "a.log"})
+			if err != nil || len(d.Facts) != 1 {
+				return "", "", err
+			}
+			return d.Facts[0].Title, d.Facts[0].Detail, nil
+		}},
+		{"zizmor", func() (string, string, error) {
+			d, err := ParseZizmor([]byte(`[{"ident":"artipacked","desc":"tok `+tok+`","determinations":{"severity":"HIGH"},"locations":[{"symbolic":{"key":{"Local":{"verbatim_path":".github/workflows/ci.yml"}},"annotation":"val `+tok+`","kind":"Primary"}}]}]`), ParseContext{TargetPath: "/repo"})
+			if err != nil || len(d.Facts) != 1 {
+				return "", "", err
+			}
+			return d.Facts[0].Title, d.Facts[0].Detail, nil
+		}},
+		{"asar-census", func() (string, string, error) {
+			d, err := ParseAsarCensus([]byte(`{"target":"demo","findings":[{"ruleId":"FUSE-001","severity":"HIGH","target":"demo.bin","title":"t `+tok+`","detail":"d `+tok+`"}]}`), ParseContext{TargetPath: "demo"})
+			if err != nil || len(d.Facts) != 1 {
+				return "", "", err
+			}
+			return d.Facts[0].Title, d.Facts[0].Detail, nil
+		}},
+		{"yara", func() (string, string, error) {
+			d, err := ParseYARA([]byte("TestRule [severity=\"HIGH\",description=\"d "+tok+"\"] app.js\n0x1:$s: "+tok+"\n"), ParseContext{TargetPath: "app.js"})
+			if err != nil || len(d.Facts) != 1 {
+				return "", "", err
+			}
+			return d.Facts[0].Title, d.Facts[0].Detail, nil
+		}},
+	}
+	for _, tc := range cases {
+		title, detail, err := tc.fn()
+		if err != nil {
+			t.Fatalf("%s failed: %v", tc.name, err)
+		}
+		if strings.Contains(title, tok) || strings.Contains(detail, tok) {
+			t.Fatalf("%s leaked raw token in title/detail: %q / %q", tc.name, title, detail)
+		}
+		if !strings.Contains(detail, "[REDACTED:sha256:") {
+			t.Fatalf("%s expected [REDACTED:sha256:...] placeholder in detail, got %q", tc.name, detail)
+		}
+	}
+}

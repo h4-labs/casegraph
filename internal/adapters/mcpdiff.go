@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -57,8 +58,8 @@ func ParseMCPDiff(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			HypothesisID:   pc.HypothesisID,
 			RuleID:         firstNonEmpty(f.RuleID, "MCP-DIFF-DRIFT"),
 			Severity:       firstNonEmpty(f.Severity, "MEDIUM"),
-			Title:          firstNonEmpty(f.Title, "MCP drift detected"),
-			Detail:         detail,
+			Title:          redact.ScrubText(firstNonEmpty(f.Title, "MCP drift detected")),
+			Detail:         redact.ScrubText(detail),
 			SourcePath:     src,
 			EvidenceSHA256: sha,
 			AnchorRef:      anchor,

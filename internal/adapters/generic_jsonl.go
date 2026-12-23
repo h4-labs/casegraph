@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -67,8 +68,8 @@ func ParseGenericJSONL(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 				HypothesisID:   pc.HypothesisID,
 				RuleID:         firstNonEmpty(ev.RuleID, "EXT-FACT"),
 				Severity:       firstNonEmpty(ev.Severity, "INFO"),
-				Title:          ev.Title,
-				Detail:         ev.Detail,
+				Title:          redact.ScrubText(ev.Title),
+				Detail:         redact.ScrubText(ev.Detail),
 				SourcePath:     resolveSourcePath(ev.SourcePath, pc),
 				EvidenceSHA256: sha,
 				AnchorRef:      firstNonEmpty(ev.AnchorRef, fmt.Sprintf("line:%d", lineNo)),
