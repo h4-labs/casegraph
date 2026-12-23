@@ -1,0 +1,8 @@
+id: CORR-012
+title: CloudTrail IAM or logging event shares IP with network/exposure telemetry
+severity: CRITICAL
+kind: shared_entity_rule_pair
+description: A CloudTrail IAM/logging event shares a source IP observable with IDS, Zeek, TShark, Nuclei, or Velociraptor records.
+entity_kind: ip
+primary_rule_prefixes: ["CLOUDTRAIL-"]
+secondary_rule_prefixes: ["SURICATA-ALERT", "ZEEK-", "NUCLEI-", "VELO-", "NET-"]

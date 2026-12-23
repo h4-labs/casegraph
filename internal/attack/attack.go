@@ -40,7 +40,7 @@ func MapFact(ruleID, title, detail string) []Technique {
 	// First honor explicit upstream ATT&CK tags (e.g. Hayabusa/Sigma MitreTags).
 	for _, m := range reInlineAttackID.FindAllStringSubmatch(detail, -1) {
 		tid := strings.ToUpper(m[1])
-		add(Technique{ID: tid, Name: tid, Tactic: "Upstream Tag"})
+		add(Technique{ID: tid, Name: tid, Tactic: inferTacticByID(tid)})
 	}
 
 	switch {
@@ -74,6 +74,41 @@ func MapFact(ruleID, title, detail string) []Technique {
 		add(techAppProtocolWeb)
 	case r == "CORR-011":
 		add(techAppProtocolWeb)
+	case r == "CORR-012":
+		add(techIndicatorRemoval)
+		add(techAppProtocolWeb)
+	case r == "CORR-013":
+		add(techExploitPublic)
+		add(techAppProtocolWeb)
+	case r == "CORR-014":
+		add(techSupplyChain)
+		add(techExploitPublic)
+	case strings.HasPrefix(r, "CLOUDTRAIL-"):
+		switch {
+		case strings.Contains(r, "STOPLOGGING"), strings.Contains(r, "DELETETRAIL"), strings.Contains(r, "DELETEFLOWLOGS"), strings.Contains(r, "DELETEDETECTOR"):
+			add(techIndicatorRemoval)
+		case strings.Contains(r, "CREATEACCESSKEY"), strings.Contains(r, "ATTACH"), strings.Contains(r, "PUTUSERPOLICY"), strings.Contains(r, "PUTROLEPOLICY"), strings.Contains(r, "LOGINPROFILE"):
+			add(Technique{ID: "T1098", Name: "Account Manipulation", Tactic: "Persistence"})
+		case strings.Contains(r, "GETSECRETVALUE"), strings.Contains(r, "GETPARAMETER"):
+			add(techCredentialsInFiles)
+		case strings.Contains(r, "CONSOLELOGIN"), strings.Contains(r, "ASSUMEROLE"):
+			add(Technique{ID: "T1078.004", Name: "Valid Accounts: Cloud Accounts", Tactic: "Initial Access"})
+		}
+	case strings.HasPrefix(r, "NUCLEI-"):
+		add(techExploitPublic)
+	case strings.HasPrefix(r, "OSV-"):
+		add(techSupplyChain)
+		add(techExploitPublic)
+	case strings.HasPrefix(r, "VELO-"):
+		if strings.Contains(hay, "mimikatz") || strings.Contains(hay, "lsass") || strings.Contains(hay, "sekurlsa") {
+			add(Technique{ID: "T1003.001", Name: "OS Credential Dumping: LSASS Memory", Tactic: "Credential Access"})
+		}
+		if strings.Contains(hay, "-enc") || strings.Contains(hay, "frombase64string") {
+			add(techScripting)
+		}
+		if strings.Contains(hay, "wevtutil cl") || strings.Contains(hay, "vssadmin delete") {
+			add(techIndicatorRemoval)
+		}
 	case strings.HasPrefix(r, "TRIVY-SECRET-"):
 		add(techCredentialsInFiles)
 	case strings.HasPrefix(r, "TRIVY-CVE-"), strings.HasPrefix(r, "TRIVY-GHSA-"), strings.HasPrefix(r, "SBOM-VULN-"):
@@ -134,4 +169,37 @@ func MapFact(ruleID, title, detail string) []Technique {
 		add(techScripting)
 	}
 	return out
+}
+
+func inferTacticByID(tid string) string {
+	base := tid
+	if idx := strings.IndexByte(tid, '.'); idx > 0 {
+		base = tid[:idx]
+	}
+	switch base {
+	case "T1190", "T1195", "T1078", "T1566", "T1133":
+		return "Initial Access"
+	case "T1059", "T1204", "T1106", "T1053", "T1047", "T1569":
+		return "Execution"
+	case "T1098", "T1136", "T1543", "T1547", "T1546", "T1505", "T1574":
+		return "Persistence"
+	case "T1548", "T1134":
+		return "Privilege Escalation"
+	case "T1070", "T1055", "T1562", "T1112", "T1027", "T1036", "T1218", "T1140", "T1564":
+		return "Defense Evasion"
+	case "T1003", "T1552", "T1555", "T1558", "T1110":
+		return "Credential Access"
+	case "T1082", "T1083", "T1057", "T1016", "T1049", "T1069", "T1087":
+		return "Discovery"
+	case "T1021", "T1570", "T1563":
+		return "Lateral Movement"
+	case "T1071", "T1105", "T1095", "T1573", "T1572":
+		return "Command and Control"
+	case "T1041", "T1567", "T1048":
+		return "Exfiltration"
+	case "T1486", "T1490", "T1489":
+		return "Impact"
+	default:
+		return "Upstream Tag"
+	}
 }

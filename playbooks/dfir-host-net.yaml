@@ -11,4 +11,7 @@ parsers:
   - yara
   - suricata-eve
   - zeek-jsonl
+  - cloudtrail-json
+  - nuclei-jsonl
+  - velociraptor-jsonl
   - ocsf-jsonl

@@ -18,10 +18,14 @@ func FuzzAdapters(f *testing.F) {
 	f.Add("zeek-jsonl", []byte(`{"ts":1766491200.5,"uid":"C1","id.orig_h":"10.0.0.5","id.resp_h":"203.0.113.9","query":"c2.example"}`))
 	f.Add("trivy-json", []byte(`{"ArtifactName":"app","Results":[{"Target":"go.sum","Vulnerabilities":[{"VulnerabilityID":"CVE-2026-1111","PkgName":"foo","InstalledVersion":"1.0.0","Severity":"HIGH"}]}]}`))
 	f.Add("cyclonedx-json", []byte(`{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"bom-ref":"a","name":"foo","version":"1.0.0","purl":"pkg:golang/example.com/foo@1.0.0"}]}`))
+	f.Add("cloudtrail-json", []byte(`{"Records":[{"eventID":"1","eventTime":"2026-12-23T10:00:00Z","eventSource":"cloudtrail.amazonaws.com","eventName":"StopLogging","awsRegion":"us-east-1","sourceIPAddress":"198.51.100.10","userIdentity":{"arn":"arn:aws:iam::111122223333:user/alice"}}]}`))
+	f.Add("nuclei-jsonl", []byte(`{"template-id":"exposed-env","host":"https://app.example","matched-at":"https://app.example/.env","ip":"203.0.113.10","info":{"name":"Exposed .env","severity":"high"}}`))
+	f.Add("osv-json", []byte(`{"results":[{"source":{"path":"go.mod","type":"lockfile"},"packages":[{"package":{"name":"golang.org/x/net","version":"0.1.0","ecosystem":"Go"},"vulnerabilities":[{"id":"GHSA-1","aliases":["CVE-2026-9999"],"summary":"test"}]}]}]}`))
+	f.Add("velociraptor-jsonl", []byte(`{"_Source":"Windows.Sys.Pslist","Fqdn":"HOST1","Exe":"C:\\Windows\\cmd.exe","CommandLine":"cmd /c whoami","Timestamp":"2026-12-23T10:01:00Z"}`))
 
 	f.Fuzz(func(t *testing.T, parserID string, data []byte) {
 		switch parserID {
-		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "mcp-diff", "yara", "ocsf-jsonl", "sarif", "suricata-eve", "zeek-jsonl", "trivy-json", "cyclonedx-json":
+		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "mcp-diff", "yara", "ocsf-jsonl", "sarif", "suricata-eve", "zeek-jsonl", "trivy-json", "cyclonedx-json", "cloudtrail-json", "nuclei-jsonl", "osv-json", "velociraptor-jsonl":
 			_, _ = Parse(parserID, data, ParseContext{TargetPath: "fuzz"})
 		}
 	})

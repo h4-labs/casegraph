@@ -1,0 +1,8 @@
+id: CORR-013
+title: Active Nuclei exposure confirmed on domain/IP observed in IDS or Zeek telemetry
+severity: HIGH
+kind: shared_entity_rule_pair
+description: A Nuclei template hit targets the same domain or IP observable flagged in Suricata alerts or Zeek logs.
+entity_kind: domain
+primary_rule_prefixes: ["NUCLEI-"]
+secondary_rule_prefixes: ["SURICATA-ALERT", "ZEEK-"]

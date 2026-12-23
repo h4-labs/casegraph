@@ -1,0 +1,8 @@
+id: CORR-014
+title: OSV vulnerability matches CycloneDX SBOM component or Trivy finding
+severity: HIGH
+kind: shared_entity_rule_pair
+description: A vulnerable package reported by osv-scanner is confirmed in CycloneDX SBOM inventory or Trivy scan results.
+entity_kind: package
+primary_rule_prefixes: ["OSV-"]
+secondary_rule_prefixes: ["SBOM-COMP", "TRIVY-"]

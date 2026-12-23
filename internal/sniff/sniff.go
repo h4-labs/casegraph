@@ -83,6 +83,26 @@ func sniffJSON(raw []byte) Result {
 		if bf, ok := obj["bomFormat"].(string); ok && strings.EqualFold(bf, "CycloneDX") {
 			return Result{Kind: "report", ParserID: "cyclonedx-json", Format: "cyclonedx-json", Reason: "bomFormat=CycloneDX"}
 		}
+		// AWS CloudTrail Records[] JSON envelope
+		if recs, ok := obj["Records"].([]any); ok && len(recs) > 0 {
+			if m, ok := recs[0].(map[string]any); ok {
+				if _, hasES := m["eventSource"]; hasES {
+					if _, hasEN := m["eventName"]; hasEN {
+						return Result{Kind: "report", ParserID: "cloudtrail-json", Format: "cloudtrail-json", Reason: "CloudTrail Records[] eventSource + eventName"}
+					}
+				}
+			}
+		}
+		// Google osv-scanner JSON
+		if resArr, ok := obj["results"].([]any); ok && len(resArr) > 0 {
+			if m, ok := resArr[0].(map[string]any); ok {
+				if _, hasPkgs := m["packages"]; hasPkgs {
+					if _, hasSrc := m["source"]; hasSrc {
+						return Result{Kind: "report", ParserID: "osv-json", Format: "osv-json", Reason: "osv-scanner results[].source + packages"}
+					}
+				}
+			}
+		}
 		// Trivy native JSON
 		if _, hasRes := obj["Results"]; hasRes {
 			if _, hasArt := obj["ArtifactName"]; hasArt {
@@ -177,6 +197,24 @@ func sniffJSONL(raw []byte) Result {
 			if hasAnyKey(m, "id.orig_h", "uid", "fuid", "query", "note", "server_name") {
 				return Result{Kind: "report", ParserID: "zeek-jsonl", Format: "zeek-jsonl", Reason: "Zeek ts + protocol keys"}
 			}
+		}
+		// ProjectDiscovery Nuclei JSONL
+		if _, hasTID := m["template-id"]; hasTID {
+			if _, hasInfo := m["info"]; hasInfo {
+				return Result{Kind: "report", ParserID: "nuclei-jsonl", Format: "nuclei-jsonl", Reason: "Nuclei template-id + info"}
+			}
+		}
+		// AWS CloudTrail JSONL
+		if _, hasES := m["eventSource"]; hasES {
+			if _, hasEN := m["eventName"]; hasEN {
+				if _, hasUI := m["userIdentity"]; hasUI {
+					return Result{Kind: "report", ParserID: "cloudtrail-json", Format: "cloudtrail-json", Reason: "CloudTrail eventSource + eventName + userIdentity"}
+				}
+			}
+		}
+		// Velociraptor artifact/hunt JSONL
+		if hasAnyKey(m, "_Source", "Artifact") && hasAnyKey(m, "Fqdn", "ClientId", "Hostname", "ComputerName") {
+			return Result{Kind: "report", ParserID: "velociraptor-jsonl", Format: "velociraptor-jsonl", Reason: "Velociraptor _Source/Artifact + host key"}
 		}
 		if t, _ := m["type"].(string); t == "fact" || t == "node" || t == "edge" {
 			if _, ok := m["source_path"]; ok {

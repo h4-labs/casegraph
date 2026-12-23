@@ -11,5 +11,6 @@ parsers:
   - zizmor
   - secretscan
   - trivy-json
+  - osv-json
   - cyclonedx-json
   - agentir-leakcheck

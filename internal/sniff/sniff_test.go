@@ -24,6 +24,11 @@ func TestDetectFormatsByContent(t *testing.T) {
 		{"ocsf", "events.log", `{"class_uid":2004,"severity":"HIGH"}`, "ocsf-jsonl"},
 		{"yara", "hits.txt", "RuleA [severity=\"HIGH\"] a.bin\n0x4:$s: foo\n", "yara"},
 		{"tshark", "cap.tsv", "1\t1766491200.123\t10.0.0.1\t1.1.1.1\t\t\texample.com\n", "tshark-tsv"},
+		{"cloudtrail-env", "ct.dat", `{"Records":[{"eventSource":"cloudtrail.amazonaws.com","eventName":"StopLogging"}]}`, "cloudtrail-json"},
+		{"cloudtrail-jsonl", "ct.log", `{"eventSource":"iam.amazonaws.com","eventName":"CreateAccessKey","userIdentity":{"type":"IAMUser"}}`, "cloudtrail-json"},
+		{"nuclei", "n.log", `{"template-id":"exposed-env","info":{"name":"Env","severity":"high"}}`, "nuclei-jsonl"},
+		{"osv", "o.bin", `{"results":[{"source":{"path":"go.mod"},"packages":[]}]}`, "osv-json"},
+		{"velociraptor", "v.log", `{"_Source":"Windows.Sys.Pslist","Fqdn":"HOST1"}`, "velociraptor-jsonl"},
 	}
 	for _, tc := range cases {
 		res := Detect(tc.path, []byte(tc.body))
