@@ -29,6 +29,6 @@ jobs:
         with:
           target: dogfood-in
           playbook: supply-chain-ci
-          version: v0.8.2
+          version: v0.8.3
           fail-on-chain-severity: none
           out-dir: dogfood-out
