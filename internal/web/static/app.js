@@ -322,13 +322,13 @@ function renderCorrelations() {
   const tbody = el("tbody");
   for (const f of state.correlations) {
     const tr = el("tr", { class: "clickable" });
-    const tdSev = el("td");
+    const tdSev = el("td", { class: "nw" });
     tdSev.appendChild(el("span", { class: `sev sev-${f.severity}` }, f.severity));
     tr.appendChild(tdSev);
     tr.appendChild(el("td", { class: "mono" }, f.rule_id));
     tr.appendChild(el("td", null, f.title));
     tr.appendChild(el("td", { class: "mono" }, f.anchor_ref));
-    tr.appendChild(el("td", { class: "mono" }, f.evidence_sha256.slice(0, 12)));
+    tr.appendChild(el("td", { class: "mono nw" }, f.evidence_sha256.slice(0, 12)));
     tr.addEventListener("click", () => inspectFact(f));
     tbody.appendChild(tr);
   }
@@ -346,12 +346,12 @@ function renderTimeline() {
   const tbody = el("tbody");
   for (const ev of state.timeline) {
     const tr = el("tr");
-    tr.appendChild(el("td", { class: "mono" }, ev.timestamp));
-    tr.appendChild(el("td", { class: "mono" }, ev.kind));
-    const tdSev = el("td");
+    tr.appendChild(el("td", { class: "mono nw" }, ev.timestamp));
+    tr.appendChild(el("td", { class: "mono nw" }, ev.kind));
+    const tdSev = el("td", { class: "nw" });
     tdSev.appendChild(el("span", { class: `sev sev-${ev.severity || "INFO"}` }, ev.severity || "INFO"));
     tr.appendChild(tdSev);
-    tr.appendChild(el("td", { class: "mono" }, ev.collector || "-"));
+    tr.appendChild(el("td", { class: "mono nw" }, ev.collector || "-"));
     tr.appendChild(el("td", null, ev.title));
     tr.appendChild(el("td", { class: "mono" }, ev.anchor_ref || "-"));
     tbody.appendChild(tr);
@@ -374,10 +374,10 @@ function renderAttack() {
   const tbody = el("tbody");
   for (const t of state.attack) {
     const tr = el("tr");
-    tr.appendChild(el("td", { class: "mono" }, t.id));
+    tr.appendChild(el("td", { class: "mono nw" }, t.id));
     tr.appendChild(el("td", null, t.name));
-    tr.appendChild(el("td", null, t.tactic));
-    tr.appendChild(el("td", { class: "mono" }, t.count));
+    tr.appendChild(el("td", { class: "nw" }, t.tactic));
+    tr.appendChild(el("td", { class: "mono nw" }, t.count));
     tr.appendChild(el("td", { class: "mono" }, (t.rules || []).join(", ")));
     tbody.appendChild(tr);
   }
@@ -396,14 +396,14 @@ function renderFactsTable(snap) {
   const tbody = el("tbody");
   for (const f of facts) {
     const tr = el("tr", { class: "clickable" });
-    const tdSev = el("td");
+    const tdSev = el("td", { class: "nw" });
     tdSev.appendChild(el("span", { class: `sev sev-${f.severity}` }, f.severity));
     tr.appendChild(tdSev);
     tr.appendChild(el("td", { class: "mono" }, f.rule_id));
     tr.appendChild(el("td", null, f.title));
     tr.appendChild(el("td", { class: "mono" }, f.source_path));
     tr.appendChild(el("td", { class: "mono" }, f.anchor_ref));
-    tr.appendChild(el("td", { class: "mono" }, f.evidence_sha256.slice(0, 12)));
+    tr.appendChild(el("td", { class: "mono nw" }, f.evidence_sha256.slice(0, 12)));
     tr.addEventListener("click", () => inspectFact(f));
     tbody.appendChild(tr);
   }
@@ -433,9 +433,9 @@ function renderSkills() {
   const tbody = el("tbody");
   for (const sp of state.skills) {
     const tr = el("tr");
-    tr.appendChild(el("td", { class: "mono" }, sp.id));
-    tr.appendChild(el("td", { class: "mono" }, sp.parser));
-    tr.appendChild(el("td", { class: "mono" }, sp.available ? "READY" : "UNAVAILABLE"));
+    tr.appendChild(el("td", { class: "mono nw" }, sp.id));
+    tr.appendChild(el("td", { class: "mono nw" }, sp.parser));
+    tr.appendChild(el("td", { class: "mono nw" }, sp.available ? "READY" : "UNAVAILABLE"));
     tr.appendChild(el("td", { class: "mono" }, sp.binary_path || sp.install_hint || "-"));
     tr.appendChild(el("td", null, sp.description));
     tbody.appendChild(tr);
@@ -471,9 +471,9 @@ function renderChains() {
     for (const cp of rep.choke_points) {
       const tr = el("tr", { class: "clickable" });
       tr.appendChild(el("td", { class: "mono" }, cp.label));
-      tr.appendChild(el("td", { class: "mono" }, cp.kind));
-      tr.appendChild(el("td", { class: "mono" }, `${cp.disconnected_high_crit} / ${cp.fact_count}`));
-      tr.appendChild(el("td", { class: "mono" }, cp.chain_count));
+      tr.appendChild(el("td", { class: "mono nw" }, cp.kind));
+      tr.appendChild(el("td", { class: "mono nw" }, `${cp.disconnected_high_crit} / ${cp.fact_count}`));
+      tr.appendChild(el("td", { class: "mono nw" }, cp.chain_count));
       tr.appendChild(el("td", { class: "mono" }, (cp.collectors || []).join(", ")));
       tr.appendChild(el("td", null, cp.action));
       tr.addEventListener("click", () => {

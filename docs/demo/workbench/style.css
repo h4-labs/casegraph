@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #0f1115;
   --panel: #161920;
   --panel-alt: #1d212b;
@@ -145,7 +146,7 @@ html, body {
 .graph-edge-label { fill: var(--muted); font-family: ui-monospace, monospace; font-size: 9px; }
 .col-header { fill: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
 
-.table-wrap { padding: 12px; }
+.table-wrap { padding: 12px; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 th, td {
   text-align: left;
@@ -153,9 +154,10 @@ th, td {
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
-th { color: var(--muted); font-weight: 600; background: var(--panel); position: sticky; top: 0; }
+th { color: var(--muted); font-weight: 600; background: var(--panel); position: sticky; top: 0; white-space: nowrap; }
 tr.clickable:hover { background: var(--panel-alt); cursor: pointer; }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; word-break: break-all; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; overflow-wrap: anywhere; }
+.nw { white-space: nowrap; overflow-wrap: normal; }
 
 .sev {
   display: inline-block;
@@ -187,7 +189,7 @@ tr.clickable:hover { background: var(--panel-alt); cursor: pointer; }
 .inspector-body { color: var(--muted); line-height: 1.5; }
 .kv { margin-bottom: 8px; }
 .kv-k { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; }
-.kv-v { color: var(--text); font-family: ui-monospace, monospace; font-size: 11.5px; word-break: break-all; }
+.kv-v { color: var(--text); font-family: ui-monospace, monospace; font-size: 11.5px; overflow-wrap: anywhere; }
 .trace-btn { margin-top: 8px; width: 100%; }
 .trace-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
 .trace-pre {
@@ -199,7 +201,7 @@ tr.clickable:hover { background: var(--panel-alt); cursor: pointer; }
   font-size: 10.5px;
   color: var(--text);
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: break-word;
   margin: 4px 0 8px 0;
 }
 
