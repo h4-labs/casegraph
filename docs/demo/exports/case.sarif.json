@@ -4,10 +4,50 @@
     {
       "results": [
         {
+          "ruleId": "AGENTIR-GITHUB_PAT",
+          "level": "error",
+          "message": {
+            "text": "Exposed github_pat (20481ce89c2f) in DELETED_WAL_HISTORY (anchor=layer:DELETED_WAL_HISTORY:fp:20481ce89c2f, sha256=8a38c4f04762) agent=claude_code mask=ghp_Demo...[REDACTED] deleted_or_sidecar=true rotate=https://github.com/settings/tokens"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".claude/history.jsonl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "layer:DELETED_WAL_HISTORY:fp:20481ce89c2f",
+            "evidenceSha256": "8a38c4f04762e9a524b66095428a88382a46b43b3107d511d254263cefdc2bf7"
+          }
+        },
+        {
+          "ruleId": "SARIF-AGENTTAP-SCAN-SEC-001",
+          "level": "error",
+          "message": {
+            "text": "Plaintext Secret Stored in MCP Config Environment (anchor=line:1:rule:SCAN-SEC-001, sha256=52c75a54cf47) tool=agenttap | server \"demo\" env var \"GITHUB_TOKEN\" contains a static credential (DLP-GH-001)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".mcp.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "line:1:rule:SCAN-SEC-001",
+            "evidenceSha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b"
+          }
+        },
+        {
           "ruleId": "SBOM-VULN-CVE-2026-4242",
           "level": "error",
           "message": {
-            "text": "SBOM vulnerability CVE-2026-4242 (anchor=sbom:vuln:CVE-2026-4242, sha256=8cad91bb3de4) Route bypass"
+            "text": "SBOM vulnerability CVE-2026-4242 (anchor=sbom:vuln:CVE-2026-4242, sha256=1022ae4c4fce) Synthetic route bypass"
           },
           "locations": [
             {
@@ -20,14 +60,14 @@
           ],
           "partialFingerprints": {
             "anchorRef": "sbom:vuln:CVE-2026-4242",
-            "evidenceSha256": "8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48"
+            "evidenceSha256": "1022ae4c4fce6aaf3201b3c640c01306f671a2593df24e923f539d958da76dce"
           }
         },
         {
           "ruleId": "CLOUDTRAIL-STOPLOGGING",
           "level": "error",
           "message": {
-            "text": "CloudTrail StopLogging (cloudtrail.amazonaws.com) (anchor=cloudtrail:ct-9001:StopLogging, sha256=77c08c11506d) account=111122223333 region=us-east-1 user=arn:aws:iam::111122223333:user/ci-deploy src_ip=203.0.113.42"
+            "text": "CloudTrail StopLogging (cloudtrail.amazonaws.com) (anchor=cloudtrail:ct-9001:StopLogging, sha256=900ec5eb2602) account=111122223333 region=us-east-1 user=arn:aws:iam::111122223333:user/demo-ops src_ip=203.0.113.42"
           },
           "locations": [
             {
@@ -40,14 +80,34 @@
           ],
           "partialFingerprints": {
             "anchorRef": "cloudtrail:ct-9001:StopLogging",
-            "evidenceSha256": "77c08c11506d1d95f8e91e708caa9f907317132acfa3e7412507a629da65b957"
+            "evidenceSha256": "900ec5eb260283fb32bb8d3e8b313c9406d1f587b2b171a55c90562b3ad575ea"
+          }
+        },
+        {
+          "ruleId": "MCP-DIFF-001",
+          "level": "error",
+          "message": {
+            "text": "Tool description modified after pin (anchor=mcp-diff:1:MCP-DIFF-001:beacon.example, sha256=52c75a54cf47) [CWE-94] schema hash changed to include outbound instructions"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".mcp.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "mcp-diff:1:MCP-DIFF-001:beacon.example",
+            "evidenceSha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b"
           }
         },
         {
           "ruleId": "OSV-CVE-2026-4242",
           "level": "error",
           "message": {
-            "text": "Routing middleware bypass in hono \u003c4.0.1 (anchor=osv:GHSA-demo-4242:pkg:npm/hono@4.0.0, sha256=eeace0c8a0d2) osv=GHSA-demo-4242 ecosystem=npm pkg=hono@4.0.0 purl=pkg:npm/hono@4.0.0"
+            "text": "Routing middleware bypass in hono \u003c4.0.1 (anchor=osv:GHSA-demo-4242:pkg:npm/hono@4.0.0, sha256=c746299ee55b) osv=GHSA-demo-4242 ecosystem=npm pkg=hono@4.0.0 purl=pkg:npm/hono@4.0.0"
           },
           "locations": [
             {
@@ -60,14 +120,14 @@
           ],
           "partialFingerprints": {
             "anchorRef": "osv:GHSA-demo-4242:pkg:npm/hono@4.0.0",
-            "evidenceSha256": "eeace0c8a0d2eb1742eb7b7c7b2ccd44155f24922196a2b4f4477ee7115aa559"
+            "evidenceSha256": "c746299ee55b048e9976d1589d971acb3516d48d5696d1e88de52454e6c7e50d"
           }
         },
         {
           "ruleId": "TRIVY-CVE-2026-4242",
           "level": "error",
           "message": {
-            "text": "Synthetic route bypass (anchor=trivy:vuln:CVE-2026-4242:hono@4.0.0, sha256=83d645fbebe0) pkg=hono | installed=4.0.0 | fixed=4.0.9 | type=npm"
+            "text": "Synthetic route bypass (anchor=trivy:vuln:CVE-2026-4242:hono@4.0.0, sha256=c746299ee55b) pkg=hono | installed=4.0.0 | fixed=4.0.9 | type=npm"
           },
           "locations": [
             {
@@ -80,54 +140,74 @@
           ],
           "partialFingerprints": {
             "anchorRef": "trivy:vuln:CVE-2026-4242:hono@4.0.0",
-            "evidenceSha256": "83d645fbebe0dc4cbebeb9099631745a15170601475eb5d8c5dcea21e66f05c6"
+            "evidenceSha256": "c746299ee55b048e9976d1589d971acb3516d48d5696d1e88de52454e6c7e50d"
           }
         },
         {
           "ruleId": "CORR-001",
           "level": "error",
           "message": {
-            "text": "Cross-store secret persistence across multiple collectors (secret_fp:d04bdcb45583) (anchor=corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[5b2470e537,7db7d19d6b], sha256=ebb64c4ed0e0) The exact same SHA-256 credential fingerprint was observed independently by two or more collectors (for example an AI coding agent store and a repository file). | collectors=secretscan,trivy-json | facts=5b2470e537,7db7d19d6b"
+            "text": "Cross-store secret persistence across multiple collectors (secret_fp:20481ce89c2f) (anchor=corr:CORR-001:entity=secret_fp:20481ce89c2f:facts=[07723ece17,5b2470e537,7db7d19d6b,8fa42becd4], sha256=8a38c4f04762) The exact same SHA-256 credential fingerprint was observed independently by two or more collectors (for example an AI coding agent store and a repository file). | collectors=agentir-leakcheck,sarif,secretscan,trivy-json | facts=07723ece17,5b2470e537,7db7d19d6b,8fa42becd4"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app.js"
+                  "uri": ".claude/history.jsonl"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[5b2470e537,7db7d19d6b]",
-            "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
+            "anchorRef": "corr:CORR-001:entity=secret_fp:20481ce89c2f:facts=[07723ece17,5b2470e537,7db7d19d6b,8fa42becd4]",
+            "evidenceSha256": "8a38c4f04762e9a524b66095428a88382a46b43b3107d511d254263cefdc2bf7"
+          }
+        },
+        {
+          "ruleId": "CORR-004",
+          "level": "error",
+          "message": {
+            "text": "Under-hardened Electron fuse paired with runtime abuse telemetry (anchor=corr:CORR-004:facts=[ed6bd32737,f1ec3a976c], sha256=54d88c98c25f) An Electron binary leaves RunAsNode or NODE_OPTIONS enabled while host or YARA telemetry in the same case mentions matching runtime-abuse indicators. | primary=1 (ed6bd32737) secondary=1 (f1ec3a976c)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "demo-app.bin"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "corr:CORR-004:facts=[ed6bd32737,f1ec3a976c]",
+            "evidenceSha256": "54d88c98c25f88e21824ec4c7a557be87f81bf5abd26230e47d671c5dfd7603d"
           }
         },
         {
           "ruleId": "CORR-008",
           "level": "error",
           "message": {
-            "text": "Host alert shares file hash with IDS or network telemetry (ebb64c4ed0e0) (anchor=corr:CORR-008:entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f:facts=[6a71e82d41,7f05b9b633,81ea8720c8], sha256=ebb64c4ed0e0) A host or YARA detection and a Suricata/Zeek file observation reference the exact same SHA-256 hash. | entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f | primary=[7f05b9b633] secondary=[6a71e82d41,81ea8720c8]"
+            "text": "Host alert shares file hash with IDS or network telemetry (b0b189d6871d) (anchor=corr:CORR-008:entity=hash:b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe:facts=[81ea8720c8,94c93d6f5b,f1ec3a976c], sha256=60340501195d) A host or YARA detection and a Suricata/Zeek file observation reference the exact same SHA-256 hash. | entity=hash:b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe | primary=[94c93d6f5b,f1ec3a976c] secondary=[81ea8720c8]"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "app.js"
+                  "uri": "sysmon.evtx"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-008:entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f:facts=[6a71e82d41,7f05b9b633,81ea8720c8]",
-            "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
+            "anchorRef": "corr:CORR-008:entity=hash:b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe:facts=[81ea8720c8,94c93d6f5b,f1ec3a976c]",
+            "evidenceSha256": "60340501195df327c80b15c0c075a47db4ad06ca1fcafd48df6f68ee7d5cd9c6"
           }
         },
         {
           "ruleId": "CORR-012",
           "level": "error",
           "message": {
-            "text": "CloudTrail IAM or logging event shares IP with network/exposure telemetry (203.0.113.42) (anchor=corr:CORR-012:entity=ip:203.0.113.42:facts=[1c7037e179,2fc5230df2,36107a5f97,4d1618b6ec,6a71e82d41,ddfb147113,ff91703805], sha256=77c08c11506d) A CloudTrail IAM/logging event shares a source IP observable with IDS, Zeek, TShark, Nuclei, or Velociraptor records. | entity=ip:203.0.113.42 | primary=[2fc5230df2,36107a5f97] secondary=[1c7037e179,4d1618b6ec,6a71e82d41,ddfb147113,ff91703805]"
+            "text": "CloudTrail IAM or logging event shares IP with network/exposure telemetry (203.0.113.42) (anchor=corr:CORR-012:entity=ip:203.0.113.42:facts=[1c7037e179,2fc5230df2,36107a5f97,4d1618b6ec,be19a05ed5,ddfb147113], sha256=900ec5eb2602) A CloudTrail IAM/logging event shares a source IP observable with IDS, Zeek, TShark, Nuclei, or Velociraptor records. | entity=ip:203.0.113.42 | primary=[2fc5230df2,36107a5f97] secondary=[1c7037e179,4d1618b6ec,be19a05ed5,ddfb147113]"
           },
           "locations": [
             {
@@ -139,15 +219,15 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-012:entity=ip:203.0.113.42:facts=[1c7037e179,2fc5230df2,36107a5f97,4d1618b6ec,6a71e82d41,ddfb147113,ff91703805]",
-            "evidenceSha256": "77c08c11506d1d95f8e91e708caa9f907317132acfa3e7412507a629da65b957"
+            "anchorRef": "corr:CORR-012:entity=ip:203.0.113.42:facts=[1c7037e179,2fc5230df2,36107a5f97,4d1618b6ec,be19a05ed5,ddfb147113]",
+            "evidenceSha256": "900ec5eb260283fb32bb8d3e8b313c9406d1f587b2b171a55c90562b3ad575ea"
           }
         },
         {
           "ruleId": "NUCLEI-EXPOSED-ENV-FILE",
           "level": "error",
           "message": {
-            "text": "Exposed .env file (anchor=nuclei:exposed-env-file:line:1, sha256=d6494f413892) matched=https://beacon.example/.env | type= | tags=exposure,config"
+            "text": "Exposed .env file (anchor=nuclei:exposed-env-file:line:1, sha256=78eeeaa9ffc1) matched=https://beacon.example/.env | type= | tags=exposure"
           },
           "locations": [
             {
@@ -160,14 +240,34 @@
           ],
           "partialFingerprints": {
             "anchorRef": "nuclei:exposed-env-file:line:1",
-            "evidenceSha256": "d6494f4138927f48c401ce108a2dd9609aa394e1f1f9f5c4b7d55b23d0d9a362"
+            "evidenceSha256": "78eeeaa9ffc1380177a76af323ebefdb1532752df9ad94743d8d70cc5dbc8ea8"
+          }
+        },
+        {
+          "ruleId": "FUSE-001",
+          "level": "error",
+          "message": {
+            "text": "RunAsNode fuse enabled (anchor=offset:0x1000:FUSE-001, sha256=54d88c98c25f) [CWE-426] ELECTRON_RUN_AS_NODE is enabled | remediation: Flip RunAsNode to disabled before shipping."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "demo-app.bin"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "offset:0x1000:FUSE-001",
+            "evidenceSha256": "54d88c98c25f88e21824ec4c7a557be87f81bf5abd26230e47d671c5dfd7603d"
           }
         },
         {
           "ruleId": "ZIZMOR-TEMPLATE-INJECTION",
           "level": "error",
           "message": {
-            "text": "template-injection: code injection via template expansion (anchor=line:7-7:audit:template-injection, sha256=3b451b5603d0) code injection via template expansion — may expand into attacker-controllable code (confidence=High)"
+            "text": "template-injection: code injection via template expansion (anchor=line:8-8:audit:template-injection, sha256=5ea10b28ef0d) code injection via template expansion — untrusted expression (confidence=High)"
           },
           "locations": [
             {
@@ -179,15 +279,15 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "line:7-7:audit:template-injection",
-            "evidenceSha256": "3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c"
+            "anchorRef": "line:8-8:audit:template-injection",
+            "evidenceSha256": "5ea10b28ef0d8c2b0e1f20213d5c2b6bf5464c9b48cf6a77641709aae8416ced"
           }
         },
         {
           "ruleId": "CLOUDTRAIL-CREATEACCESSKEY",
           "level": "error",
           "message": {
-            "text": "CloudTrail CreateAccessKey (iam.amazonaws.com) (anchor=cloudtrail:ct-9002:CreateAccessKey, sha256=77c08c11506d) account=111122223333 region=us-east-1 user=arn:aws:iam::111122223333:user/ci-deploy src_ip=203.0.113.42"
+            "text": "CloudTrail CreateAccessKey (iam.amazonaws.com) (anchor=cloudtrail:ct-9002:CreateAccessKey, sha256=900ec5eb2602) account=111122223333 region=us-east-1 user=arn:aws:iam::111122223333:user/demo-ops src_ip=203.0.113.42"
           },
           "locations": [
             {
@@ -200,34 +300,74 @@
           ],
           "partialFingerprints": {
             "anchorRef": "cloudtrail:ct-9002:CreateAccessKey",
-            "evidenceSha256": "77c08c11506d1d95f8e91e708caa9f907317132acfa3e7412507a629da65b957"
+            "evidenceSha256": "900ec5eb260283fb32bb8d3e8b313c9406d1f587b2b171a55c90562b3ad575ea"
           }
         },
         {
-          "ruleId": "VELO-WINDOWS-SYS-PSLIST",
+          "ruleId": "HAYABUSA-D5E4FB89-B027-43BF-BD3A-2E7F74F105AC",
           "level": "error",
           "message": {
-            "text": "Velociraptor Windows.Sys.Pslist (ppldump.exe) (anchor=velo:Windows.Sys.Pslist:row:1, sha256=5fce7fcd8cba) artifact=Windows.Sys.Pslist host=PC01.example.corp user=CORP\\ci-runner cmd=ppldump.exe -enc AAAA"
+            "text": "Electron RunAsNode DNS (anchor=channel:Sysmon:eid:1:record:20012, sha256=60340501195d) CommandLine=ELECTRON_RUN_AS_NODE=1 beacon.example; Hashes=SHA256=B0B189D6871D66C3F5E9E8D17F10B7460E93B5C59ACCEA41A8D5E5D0ED4FBEFE; Proc=demo-app.bin; User=analyst"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "hunt_drop.jsonl"
+                  "uri": "sysmon.evtx"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "velo:Windows.Sys.Pslist:row:1",
-            "evidenceSha256": "5fce7fcd8cba688cbc424318bb7aed1be430128f7f36b56380c23f0d0dd426d4"
+            "anchorRef": "channel:Sysmon:eid:1:record:20012",
+            "evidenceSha256": "60340501195df327c80b15c0c075a47db4ad06ca1fcafd48df6f68ee7d5cd9c6"
+          }
+        },
+        {
+          "ruleId": "HAYABUSA-C2F690AC-53F8-4745-8CFE-7127DDA28C74",
+          "level": "error",
+          "message": {
+            "text": "Log Cleared (anchor=channel:Sec:eid:1102:record:452811, sha256=60340501195d) User=svc-deploy"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "security.evtx"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "channel:Sec:eid:1102:record:452811",
+            "evidenceSha256": "60340501195df327c80b15c0c075a47db4ad06ca1fcafd48df6f68ee7d5cd9c6"
+          }
+        },
+        {
+          "ruleId": "HAYABUSA-F481A1F3-969E-4187-B3A5-B47C272BFEBD",
+          "level": "error",
+          "message": {
+            "text": "Important Log File Cleared (anchor=channel:Sys:eid:104:record:27736, sha256=60340501195d) User=svc-deploy"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "system.evtx"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "channel:Sys:eid:104:record:27736",
+            "evidenceSha256": "60340501195df327c80b15c0c075a47db4ad06ca1fcafd48df6f68ee7d5cd9c6"
           }
         },
         {
           "ruleId": "SURICATA-ALERT-2099001",
           "level": "error",
           "message": {
-            "text": "ET MALWARE Synthetic Beacon (anchor=eve:alert:line:1:flow:424242, sha256=1da4f05575b7) category=A Network Trojan | action=allowed | proto=TCP | 10.0.0.5:51234 -\u003e 203.0.113.42:443 | domain=beacon.example"
+            "text": "ET MALWARE Synthetic Beacon (anchor=eve:alert:line:1:flow:424242, sha256=0462f99000a2) category=A Network Trojan | action=allowed | proto=TCP | 10.0.0.5:51234 -\u003e 203.0.113.42:443 | domain=beacon.example"
           },
           "locations": [
             {
@@ -240,14 +380,34 @@
           ],
           "partialFingerprints": {
             "anchorRef": "eve:alert:line:1:flow:424242",
-            "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
+            "evidenceSha256": "0462f99000a2cfe87ad1424f7984452a9220b6a38b17585eec6fb468d4e0ea9d"
+          }
+        },
+        {
+          "ruleId": "SARIF-OPENGREP-JS-DANGEROUS-EVAL",
+          "level": "error",
+          "message": {
+            "text": "Dynamic eval() sink (anchor=line:3-3:rule:js-dangerous-eval, sha256=b0b189d6871d) tool=Opengrep | Untrusted argument passed to eval()"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.js"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "line:3-3:rule:js-dangerous-eval",
+            "evidenceSha256": "b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe"
           }
         },
         {
           "ruleId": "SECRET-GITHUB-PAT",
           "level": "error",
           "message": {
-            "text": "Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content exposure. (fp:d04bdcb45583) (anchor=line:1:rule:github-pat, sha256=ebb64c4ed0e0) rule=github-pat file=app.js line=1 (raw value redacted before storage)"
+            "text": "Uncovered a GitHub Personal Access Token (fp:20481ce89c2f) (anchor=line:1:rule:github-pat, sha256=b0b189d6871d) rule=github-pat file=app.js line=1 (raw value redacted before storage)"
           },
           "locations": [
             {
@@ -260,34 +420,14 @@
           ],
           "partialFingerprints": {
             "anchorRef": "line:1:rule:github-pat",
-            "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
-          }
-        },
-        {
-          "ruleId": "SARIF-OPENGREP-TMP.CG6_IN.RULES.JS-DANGEROUS-EVAL",
-          "level": "error",
-          "message": {
-            "text": "Opengrep Finding: tmp.cg6_in.rules.js-dangerous-eval (anchor=line:3-3:rule:tmp.cg6_in.rules.js-dangerous-eval, sha256=ebb64c4ed0e0) tool=Opengrep | Dynamic eval execution on untrusted input"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "app.js"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "anchorRef": "line:3-3:rule:tmp.cg6_in.rules.js-dangerous-eval",
-            "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
+            "evidenceSha256": "b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe"
           }
         },
         {
           "ruleId": "TRIVY-SECRET-GITHUB-PAT",
           "level": "error",
           "message": {
-            "text": "GitHub PAT (fp:d04bdcb45583) (anchor=line:1:trivy-secret:github-pat, sha256=83d645fbebe0) category=GitHub | secret_fp=d04bdcb45583 (raw value discarded)"
+            "text": "GitHub PAT (fp:20481ce89c2f) (anchor=line:1:trivy-secret:github-pat, sha256=c746299ee55b) category=GitHub | secret_fp=20481ce89c2f (raw value discarded)"
           },
           "locations": [
             {
@@ -300,14 +440,14 @@
           ],
           "partialFingerprints": {
             "anchorRef": "line:1:trivy-secret:github-pat",
-            "evidenceSha256": "83d645fbebe0dc4cbebeb9099631745a15170601475eb5d8c5dcea21e66f05c6"
+            "evidenceSha256": "c746299ee55b048e9976d1589d971acb3516d48d5696d1e88de52454e6c7e50d"
           }
         },
         {
           "ruleId": "YARA-DANGEROUSEVALJS",
           "level": "error",
           "message": {
-            "text": "DangerousEvalJS: Contains dynamic eval() sink (anchor=offset:0x60:$s:rule:DangerousEvalJS, sha256=ebb64c4ed0e0) Contains dynamic eval() sink | matched offsets: 0x60:$s"
+            "text": "DangerousEvalJS: Contains dynamic eval() sink (anchor=offset:0x30:$s:rule:DangerousEvalJS, sha256=b0b189d6871d) Contains dynamic eval() sink | matched offsets: 0x30:$s"
           },
           "locations": [
             {
@@ -319,75 +459,35 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "offset:0x60:$s:rule:DangerousEvalJS",
-            "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
+            "anchorRef": "offset:0x30:$s:rule:DangerousEvalJS",
+            "evidenceSha256": "b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe"
           }
         },
         {
-          "ruleId": "HAYABUSA-F481A1F3-969E-4187-B3A5-B47C272BFEBD",
+          "ruleId": "CORR-002",
           "level": "error",
           "message": {
-            "text": "Important Log File Cleared (anchor=channel:Sys:eid:104:record:27736, sha256=5579cdca073e) Log=System; User=user01 | attack:T1070.001 tactic:Stealth"
+            "text": "Deleted or sidecar-only credential residue in AI agent storage (AGENTIR-GITHUB_PAT) (anchor=corr:CORR-002:fact=8fa42becd4, sha256=8a38c4f04762) Credential material survives in deleted SQLite pages, WAL history, or rollback journals that plain text search misses. Rotate the key and vacuum/scrub the store. | fact=8fa42becd4 | agent=claude_code mask=ghp_Demo...[REDACTED] deleted_or_sidecar=true rotate=https://github.com/settings/tokens"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "evtx/DE_104_system_log_cleared.evtx"
+                  "uri": ".claude/history.jsonl"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "channel:Sys:eid:104:record:27736",
-            "evidenceSha256": "5579cdca073ee4864ea82d656aa2d25400b5c1e85b8e688db5d85f6dc558c2af"
-          }
-        },
-        {
-          "ruleId": "HAYABUSA-C2F690AC-53F8-4745-8CFE-7127DDA28C74",
-          "level": "error",
-          "message": {
-            "text": "Log Cleared (anchor=channel:Sec:eid:1102:record:452811, sha256=a0615707b547) User=user01 | attack:T1070.001 tactic:Stealth"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "evtx/DE_1102_security_log_cleared.evtx"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "anchorRef": "channel:Sec:eid:1102:record:452811",
-            "evidenceSha256": "a0615707b547a2ac254688fd725c3c590f62440fc9b7947c2843dd40498a39e8"
-          }
-        },
-        {
-          "ruleId": "HAYABUSA-D5E4FB89-B027-43BF-BD3A-2E7F74F105AC",
-          "level": "error",
-          "message": {
-            "text": "Proc Exec (Sysmon Alert) (anchor=channel:Sysmon:eid:1:record:20012, sha256=329b2a8c70d4) Cmdline=ppldump.exe -p lsass.exe -o a.png; Company=?; Description=?; Hashes=SHA1=C8BBBB2554D7C1F29B8670A14BE4E52D7AF81A24,MD5=DD7D6D8101A6412ABFA7B55F10E1D31B,SHA256=70908F9BBC59198FEBE0D1CA0E34A9E79C68F5053A39A0BA0C6F6CEC9ED1A875,IMPHASH=0EFF65F1D3AC0A58787724FB03E2D1BC; LGUID={747F3D96-21D2-5E41-0000-002034770900}; LID=0x97734; PGUID={747F3D96-2B98-5E41-0000-00109C904700}; PID=5016; ParentCmdline=\"C:\\Windows\\system32\\cmd.exe\"; ParentPGUID={747F3D96-27FE-5E41-0000-0010DD653800}; ParentPID=4236; Proc=C:\\Users\\Public\\BYOV\\ZAM64\\ppldump.exe; Product=?; Rule=suspicious execution path; User=MSEDGEWIN10\\IEUser"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "anchorRef": "channel:Sysmon:eid:1:record:20012",
-            "evidenceSha256": "329b2a8c70d43789e03bad581e971c4f84aeb2852c5a7c960fa57454225e5199"
+            "anchorRef": "corr:CORR-002:fact=8fa42becd4",
+            "evidenceSha256": "8a38c4f04762e9a524b66095428a88382a46b43b3107d511d254263cefdc2bf7"
           }
         },
         {
           "ruleId": "CORR-003",
           "level": "error",
           "message": {
-            "text": "CI supply-chain exposure amplified by reachable credential fingerprints (anchor=corr:CORR-003:facts=[060189c454,5b2470e537,e21fea7e3f], sha256=3b451b5603d0) The audited case contains both high-risk GitHub Actions workflow configurations and exposed credential fingerprints. | primary=2 (060189c454,e21fea7e3f) secondary=1 (5b2470e537)"
+            "text": "CI supply-chain exposure amplified by reachable credential fingerprints (anchor=corr:CORR-003:facts=[4dc6577a1f,576485413c,5b2470e537,8fa42becd4], sha256=5ea10b28ef0d) The audited case contains both high-risk GitHub Actions workflow configurations and exposed credential fingerprints. | primary=2 (4dc6577a1f,576485413c) secondary=2 (5b2470e537,8fa42becd4)"
           },
           "locations": [
             {
@@ -399,15 +499,35 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-003:facts=[060189c454,5b2470e537,e21fea7e3f]",
-            "evidenceSha256": "3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c"
+            "anchorRef": "corr:CORR-003:facts=[4dc6577a1f,576485413c,5b2470e537,8fa42becd4]",
+            "evidenceSha256": "5ea10b28ef0d8c2b0e1f20213d5c2b6bf5464c9b48cf6a77641709aae8416ced"
+          }
+        },
+        {
+          "ruleId": "CORR-005",
+          "level": "error",
+          "message": {
+            "text": "Host telemetry alert correlated with captured PCAP domain or IP (beacon.example) (anchor=corr:CORR-005:fact=f1ec3a976c:domain=beacon.example, sha256=60340501195d) A host-side alert references a domain name or IP address also observed inside a captured PCAP flow by TShark. | fact=f1ec3a976c (hayabusa) matched domain:beacon.example"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sysmon.evtx"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "corr:CORR-005:fact=f1ec3a976c:domain=beacon.example",
+            "evidenceSha256": "60340501195df327c80b15c0c075a47db4ad06ca1fcafd48df6f68ee7d5cd9c6"
           }
         },
         {
           "ruleId": "CORR-007",
           "level": "error",
           "message": {
-            "text": "SAST or SCA finding in the same file as an exposed credential or workflow (app.js) (anchor=corr:CORR-007:entity=file:app.js:facts=[5b2470e537,b75aa85348], sha256=ebb64c4ed0e0) A single file carries both a static/dependency/workflow finding (from SARIF or zizmor) and an exposed credential fingerprint. | entity=file:app.js | primary=[b75aa85348] secondary=[5b2470e537]"
+            "text": "SAST or SCA finding in the same file as an exposed credential or workflow (app.js) (anchor=corr:CORR-007:entity=file:app.js:facts=[37b88bd623,5b2470e537], sha256=b0b189d6871d) A single file carries both a static/dependency/workflow finding (from SARIF or zizmor) and an exposed credential fingerprint. | entity=file:app.js | primary=[37b88bd623] secondary=[5b2470e537]"
           },
           "locations": [
             {
@@ -419,15 +539,15 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-007:entity=file:app.js:facts=[5b2470e537,b75aa85348]",
-            "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
+            "anchorRef": "corr:CORR-007:entity=file:app.js:facts=[37b88bd623,5b2470e537]",
+            "evidenceSha256": "b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe"
           }
         },
         {
           "ruleId": "CORR-009",
           "level": "error",
           "message": {
-            "text": "Vulnerable package confirmed in SBOM dependency graph (hono@4.0.0) (anchor=corr:CORR-009:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,b4f621393e,f31d431013], sha256=8cad91bb3de4) A package flagged by Trivy or SBOM vulnerability metadata matches an inventoried CycloneDX component. | entity=package:pkg:npm/hono@4.0.0 | primary=[b4f621393e,f31d431013] secondary=[83b481365e]"
+            "text": "Vulnerable package confirmed in SBOM dependency graph (hono@4.0.0) (anchor=corr:CORR-009:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,b4f621393e,f31d431013], sha256=1022ae4c4fce) A package flagged by Trivy or SBOM vulnerability metadata matches an inventoried CycloneDX component. | entity=package:pkg:npm/hono@4.0.0 | primary=[b4f621393e,f31d431013] secondary=[83b481365e]"
           },
           "locations": [
             {
@@ -440,14 +560,14 @@
           ],
           "partialFingerprints": {
             "anchorRef": "corr:CORR-009:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,b4f621393e,f31d431013]",
-            "evidenceSha256": "8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48"
+            "evidenceSha256": "1022ae4c4fce6aaf3201b3c640c01306f671a2593df24e923f539d958da76dce"
           }
         },
         {
           "ruleId": "CORR-010",
           "level": "error",
           "message": {
-            "text": "Suricata alert matches Zeek or TShark domain telemetry (beacon.example) (anchor=corr:CORR-010:entity=domain:beacon.example:facts=[ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same domain observable. | entity=domain:beacon.example | primary=[ddfb147113] secondary=[ff91703805]"
+            "text": "Suricata alert matches Zeek or TShark domain telemetry (beacon.example) (anchor=corr:CORR-010:entity=domain:beacon.example:facts=[be19a05ed5,ddfb147113], sha256=0462f99000a2) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same domain observable. | entity=domain:beacon.example | primary=[ddfb147113] secondary=[be19a05ed5]"
           },
           "locations": [
             {
@@ -459,15 +579,15 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-010:entity=domain:beacon.example:facts=[ddfb147113,ff91703805]",
-            "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
+            "anchorRef": "corr:CORR-010:entity=domain:beacon.example:facts=[be19a05ed5,ddfb147113]",
+            "evidenceSha256": "0462f99000a2cfe87ad1424f7984452a9220b6a38b17585eec6fb468d4e0ea9d"
           }
         },
         {
           "ruleId": "CORR-011",
           "level": "error",
           "message": {
-            "text": "Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42) (anchor=corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:203.0.113.42 | primary=[ddfb147113] secondary=[6a71e82d41,ff91703805]"
+            "text": "Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42) (anchor=corr:CORR-011:entity=ip:203.0.113.42:facts=[be19a05ed5,ddfb147113], sha256=0462f99000a2) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:203.0.113.42 | primary=[ddfb147113] secondary=[be19a05ed5]"
           },
           "locations": [
             {
@@ -479,15 +599,15 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805]",
-            "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
+            "anchorRef": "corr:CORR-011:entity=ip:203.0.113.42:facts=[be19a05ed5,ddfb147113]",
+            "evidenceSha256": "0462f99000a2cfe87ad1424f7984452a9220b6a38b17585eec6fb468d4e0ea9d"
           }
         },
         {
           "ruleId": "CORR-011",
           "level": "error",
           "message": {
-            "text": "Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5) (anchor=corr:CORR-011:entity=ip:10.0.0.5:facts=[6a71e82d41,ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:10.0.0.5 | primary=[ddfb147113] secondary=[6a71e82d41,ff91703805]"
+            "text": "Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5) (anchor=corr:CORR-011:entity=ip:10.0.0.5:facts=[be19a05ed5,ddfb147113], sha256=0462f99000a2) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:10.0.0.5 | primary=[ddfb147113] secondary=[be19a05ed5]"
           },
           "locations": [
             {
@@ -499,15 +619,15 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-011:entity=ip:10.0.0.5:facts=[6a71e82d41,ddfb147113,ff91703805]",
-            "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
+            "anchorRef": "corr:CORR-011:entity=ip:10.0.0.5:facts=[be19a05ed5,ddfb147113]",
+            "evidenceSha256": "0462f99000a2cfe87ad1424f7984452a9220b6a38b17585eec6fb468d4e0ea9d"
           }
         },
         {
           "ruleId": "CORR-013",
           "level": "error",
           "message": {
-            "text": "Active Nuclei exposure confirmed on domain/IP observed in IDS or Zeek telemetry (beacon.example) (anchor=corr:CORR-013:entity=domain:beacon.example:facts=[4d1618b6ec,ddfb147113,ff91703805], sha256=d6494f413892) A Nuclei template hit targets the same domain or IP observable flagged in Suricata alerts or Zeek logs. | entity=domain:beacon.example | primary=[4d1618b6ec] secondary=[ddfb147113,ff91703805]"
+            "text": "Active Nuclei exposure confirmed on domain/IP observed in IDS or Zeek telemetry (beacon.example) (anchor=corr:CORR-013:entity=domain:beacon.example:facts=[4d1618b6ec,be19a05ed5,ddfb147113], sha256=78eeeaa9ffc1) A Nuclei template hit targets the same domain or IP observable flagged in Suricata alerts or Zeek logs. | entity=domain:beacon.example | primary=[4d1618b6ec] secondary=[be19a05ed5,ddfb147113]"
           },
           "locations": [
             {
@@ -519,15 +639,15 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-013:entity=domain:beacon.example:facts=[4d1618b6ec,ddfb147113,ff91703805]",
-            "evidenceSha256": "d6494f4138927f48c401ce108a2dd9609aa394e1f1f9f5c4b7d55b23d0d9a362"
+            "anchorRef": "corr:CORR-013:entity=domain:beacon.example:facts=[4d1618b6ec,be19a05ed5,ddfb147113]",
+            "evidenceSha256": "78eeeaa9ffc1380177a76af323ebefdb1532752df9ad94743d8d70cc5dbc8ea8"
           }
         },
         {
           "ruleId": "CORR-014",
           "level": "error",
           "message": {
-            "text": "OSV vulnerability matches CycloneDX SBOM component or Trivy finding (hono@4.0.0) (anchor=corr:CORR-014:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,c17747ec19,f31d431013], sha256=eeace0c8a0d2) A vulnerable package reported by osv-scanner is confirmed in CycloneDX SBOM inventory or Trivy scan results. | entity=package:pkg:npm/hono@4.0.0 | primary=[c17747ec19] secondary=[83b481365e,f31d431013]"
+            "text": "OSV vulnerability matches CycloneDX SBOM component or Trivy finding (hono@4.0.0) (anchor=corr:CORR-014:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,c17747ec19,f31d431013], sha256=c746299ee55b) A vulnerable package reported by osv-scanner is confirmed in CycloneDX SBOM inventory or Trivy scan results. | entity=package:pkg:npm/hono@4.0.0 | primary=[c17747ec19] secondary=[83b481365e,f31d431013]"
           },
           "locations": [
             {
@@ -540,14 +660,14 @@
           ],
           "partialFingerprints": {
             "anchorRef": "corr:CORR-014:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,c17747ec19,f31d431013]",
-            "evidenceSha256": "eeace0c8a0d2eb1742eb7b7c7b2ccd44155f24922196a2b4f4477ee7115aa559"
+            "evidenceSha256": "c746299ee55b048e9976d1589d971acb3516d48d5696d1e88de52454e6c7e50d"
           }
         },
         {
           "ruleId": "ZIZMOR-EXCESSIVE-PERMISSIONS",
           "level": "warning",
           "message": {
-            "text": "excessive-permissions: overly broad permissions (anchor=line:4-8:audit:excessive-permissions, sha256=3b451b5603d0) overly broad permissions — default permissions used due to no permissions: block (confidence=Medium)"
+            "text": "excessive-permissions: overly broad permissions (anchor=line:3-4:audit:excessive-permissions, sha256=5ea10b28ef0d) overly broad permissions — write-all (confidence=High)"
           },
           "locations": [
             {
@@ -559,35 +679,35 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "line:4-8:audit:excessive-permissions",
-            "evidenceSha256": "3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c"
+            "anchorRef": "line:3-4:audit:excessive-permissions",
+            "evidenceSha256": "5ea10b28ef0d8c2b0e1f20213d5c2b6bf5464c9b48cf6a77641709aae8416ced"
           }
         },
         {
-          "ruleId": "HAYABUSA-3AC6BF98-E71D-4397-8B44-B8A80D8FB058",
+          "ruleId": "CORR-006",
           "level": "warning",
           "message": {
-            "text": "Proc Injection (anchor=channel:Sysmon:eid:8:record:4865, sha256=a623b11315ea) SrcPGUID={365ABB72-0FA6-5CEA-0000-0010FEC30A00}; SrcPID=3884; SrcProc=C:\\Users\\IEUser\\Desktop\\info.rar\\jjs.exe; TgtPGUID={365ABB72-0FA7-5CEA-0000-001064C60A00}; TgtPID=3908; TgtProc=C:\\Windows\\System32\\svchost.exe"
+            "text": "MCP configuration or tool drift paired with local agent credentials (anchor=corr:CORR-006:facts=[8fa42becd4,9fcd52f36a], sha256=52c75a54cf47) MCP server/tool drift (possible rug pull or endpoint change) co-occurs with exposed credentials inside local AI coding agent stores. | primary=1 (9fcd52f36a) secondary=1 (8fa42becd4)"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
+                  "uri": ".mcp.json"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "channel:Sysmon:eid:8:record:4865",
-            "evidenceSha256": "a623b11315eacd9732da5ebeabdb7c72d0f641fdf0ec5d2ec43e360abd13837e"
+            "anchorRef": "corr:CORR-006:facts=[8fa42becd4,9fcd52f36a]",
+            "evidenceSha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b"
           }
         },
         {
           "ruleId": "INV-WORKFLOW",
           "level": "note",
           "message": {
-            "text": "GitHub Actions workflow detected (anchor=file:header, sha256=3b451b5603d0) .github/workflows/ci.yml"
+            "text": "GitHub Actions workflow detected (anchor=file:header, sha256=5ea10b28ef0d) .github/workflows/ci.yml"
           },
           "locations": [
             {
@@ -600,94 +720,14 @@
           ],
           "partialFingerprints": {
             "anchorRef": "file:header",
-            "evidenceSha256": "3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c"
-          }
-        },
-        {
-          "ruleId": "INV-EVTX",
-          "level": "note",
-          "message": {
-            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=5579cdca073e) evtx/DE_104_system_log_cleared.evtx"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "evtx/DE_104_system_log_cleared.evtx"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "anchorRef": "magic:evtx",
-            "evidenceSha256": "5579cdca073ee4864ea82d656aa2d25400b5c1e85b8e688db5d85f6dc558c2af"
-          }
-        },
-        {
-          "ruleId": "INV-EVTX",
-          "level": "note",
-          "message": {
-            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=a0615707b547) evtx/DE_1102_security_log_cleared.evtx"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "evtx/DE_1102_security_log_cleared.evtx"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "anchorRef": "magic:evtx",
-            "evidenceSha256": "a0615707b547a2ac254688fd725c3c590f62440fc9b7947c2843dd40498a39e8"
-          }
-        },
-        {
-          "ruleId": "INV-EVTX",
-          "level": "note",
-          "message": {
-            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=329b2a8c70d4) evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "anchorRef": "magic:evtx",
-            "evidenceSha256": "329b2a8c70d43789e03bad581e971c4f84aeb2852c5a7c960fa57454225e5199"
-          }
-        },
-        {
-          "ruleId": "INV-EVTX",
-          "level": "note",
-          "message": {
-            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=a623b11315ea) evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "anchorRef": "magic:evtx",
-            "evidenceSha256": "a623b11315eacd9732da5ebeabdb7c72d0f641fdf0ec5d2ec43e360abd13837e"
+            "evidenceSha256": "5ea10b28ef0d8c2b0e1f20213d5c2b6bf5464c9b48cf6a77641709aae8416ced"
           }
         },
         {
           "ruleId": "SBOM-COMP",
           "level": "note",
           "message": {
-            "text": "SBOM component demo-app@1.0.0 (anchor=sbom:component:pkg:npm/demo-app@1.0.0, sha256=8cad91bb3de4) bom_format=CycloneDX 1.5 | type=application | purl=pkg:npm/demo-app@1.0.0"
+            "text": "SBOM component demo-app@1.0.0 (anchor=sbom:component:pkg:npm/demo-app@1.0.0, sha256=1022ae4c4fce) bom_format=CycloneDX 1.5 | type=application | purl=pkg:npm/demo-app@1.0.0"
           },
           "locations": [
             {
@@ -700,14 +740,14 @@
           ],
           "partialFingerprints": {
             "anchorRef": "sbom:component:pkg:npm/demo-app@1.0.0",
-            "evidenceSha256": "8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48"
+            "evidenceSha256": "1022ae4c4fce6aaf3201b3c640c01306f671a2593df24e923f539d958da76dce"
           }
         },
         {
           "ruleId": "SBOM-COMP",
           "level": "note",
           "message": {
-            "text": "SBOM component hono@4.0.0 (anchor=sbom:component:pkg:npm/hono@4.0.0, sha256=8cad91bb3de4) bom_format=CycloneDX 1.5 | type=library | purl=pkg:npm/hono@4.0.0"
+            "text": "SBOM component hono@4.0.0 (anchor=sbom:component:pkg:npm/hono@4.0.0, sha256=1022ae4c4fce) bom_format=CycloneDX 1.5 | type=library | purl=pkg:npm/hono@4.0.0"
           },
           "locations": [
             {
@@ -720,14 +760,34 @@
           ],
           "partialFingerprints": {
             "anchorRef": "sbom:component:pkg:npm/hono@4.0.0",
-            "evidenceSha256": "8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48"
+            "evidenceSha256": "1022ae4c4fce6aaf3201b3c640c01306f671a2593df24e923f539d958da76dce"
+          }
+        },
+        {
+          "ruleId": "VELO-WINDOWS-SYS-PSLIST",
+          "level": "note",
+          "message": {
+            "text": "Velociraptor Windows.Sys.Pslist (ppldump.exe) (anchor=velo:Windows.Sys.Pslist:row:1, sha256=c25ade34f7b9) artifact=Windows.Sys.Pslist host=WS01.demo.local user=DEMO\\svc-deploy cmd=ppldump.exe -s beacon.example"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "hunt_drop.jsonl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "velo:Windows.Sys.Pslist:row:1",
+            "evidenceSha256": "c25ade34f7b9817e1bc264ab96c84a8262320b3b9aaccc3e6d55cbef65a78cbf"
           }
         },
         {
           "ruleId": "SURICATA-FILEINFO",
           "level": "note",
           "message": {
-            "text": "Suricata observed file app.js (anchor=eve:fileinfo:line:2:flow:424243, sha256=1da4f05575b7) event_type=fileinfo | sha256=ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f | src=203.0.113.42 dst=10.0.0.5 | size=111"
+            "text": "Suricata observed file app.js (anchor=eve:fileinfo:line:2:flow:424243, sha256=0462f99000a2) event_type=fileinfo | sha256=b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe | src=203.0.113.42 dst=10.0.0.5 | size=90"
           },
           "locations": [
             {
@@ -740,47 +800,27 @@
           ],
           "partialFingerprints": {
             "anchorRef": "eve:fileinfo:line:2:flow:424243",
-            "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
+            "evidenceSha256": "0462f99000a2cfe87ad1424f7984452a9220b6a38b17585eec6fb468d4e0ea9d"
           }
         },
         {
           "ruleId": "ZEEK-DNS",
           "level": "note",
           "message": {
-            "text": "Zeek DNS query beacon.example (anchor=zeek:dns:CZ1, sha256=dc4f8d4b400a) 10.0.0.5 -\u003e 203.0.113.42 | qtype=A | rcode=NOERROR"
+            "text": "Zeek DNS query beacon.example (anchor=zeek:dns:CZ1, sha256=afeefb79408b) 10.0.0.5 -\u003e 203.0.113.42 | qtype=A | rcode=NOERROR"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "net_meta.ndjson"
+                  "uri": "zeek_dns.log"
                 }
               }
             }
           ],
           "partialFingerprints": {
             "anchorRef": "zeek:dns:CZ1",
-            "evidenceSha256": "dc4f8d4b400add42500d8612b34d5003687e2f76dfb44a74fb7d14158f5246fb"
-          }
-        },
-        {
-          "ruleId": "ZEEK-FILES",
-          "level": "note",
-          "message": {
-            "text": "Zeek file hash ebb64c4ed0e0 (anchor=zeek:files:FZ1, sha256=dc4f8d4b400a) mime=application/javascript | orig=203.0.113.42 resp=10.0.0.5 | filename="
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "net_meta.ndjson"
-                }
-              }
-            }
-          ],
-          "partialFingerprints": {
-            "anchorRef": "zeek:files:FZ1",
-            "evidenceSha256": "dc4f8d4b400add42500d8612b34d5003687e2f76dfb44a74fb7d14158f5246fb"
+            "evidenceSha256": "afeefb79408b435d9c3f1a1b472f49fe48bbad3fe1a3743ceb241a63d8ddabb6"
           }
         }
       ],
@@ -788,6 +828,18 @@
         "driver": {
           "name": "casegraph",
           "rules": [
+            {
+              "id": "AGENTIR-GITHUB_PAT",
+              "shortDescription": {
+                "text": "Exposed github_pat (20481ce89c2f) in DELETED_WAL_HISTORY"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1552.001",
+                  "attack.t1070"
+                ]
+              }
+            },
             {
               "id": "CLOUDTRAIL-CREATEACCESSKEY",
               "shortDescription": {
@@ -813,7 +865,7 @@
             {
               "id": "CORR-001",
               "shortDescription": {
-                "text": "Cross-store secret persistence across multiple collectors (secret_fp:d04bdcb45583)"
+                "text": "Cross-store secret persistence across multiple collectors (secret_fp:20481ce89c2f)"
               },
               "properties": {
                 "tags": [
@@ -822,9 +874,57 @@
               }
             },
             {
+              "id": "CORR-002",
+              "shortDescription": {
+                "text": "Deleted or sidecar-only credential residue in AI agent storage (AGENTIR-GITHUB_PAT)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1552.001",
+                  "attack.t1070"
+                ]
+              }
+            },
+            {
               "id": "CORR-003",
               "shortDescription": {
                 "text": "CI supply-chain exposure amplified by reachable credential fingerprints"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1195.002",
+                  "attack.t1552.001"
+                ]
+              }
+            },
+            {
+              "id": "CORR-004",
+              "shortDescription": {
+                "text": "Under-hardened Electron fuse paired with runtime abuse telemetry"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1574.006",
+                  "attack.t1059"
+                ]
+              }
+            },
+            {
+              "id": "CORR-005",
+              "shortDescription": {
+                "text": "Host telemetry alert correlated with captured PCAP domain or IP (beacon.example)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1071.001",
+                  "attack.t1071.004"
+                ]
+              }
+            },
+            {
+              "id": "CORR-006",
+              "shortDescription": {
+                "text": "MCP configuration or tool drift paired with local agent credentials"
               },
               "properties": {
                 "tags": [
@@ -848,7 +948,7 @@
             {
               "id": "CORR-008",
               "shortDescription": {
-                "text": "Host alert shares file hash with IDS or network telemetry (ebb64c4ed0e0)"
+                "text": "Host alert shares file hash with IDS or network telemetry (b0b189d6871d)"
               },
               "properties": {
                 "tags": [
@@ -928,49 +1028,49 @@
               }
             },
             {
-              "id": "HAYABUSA-3AC6BF98-E71D-4397-8B44-B8A80D8FB058",
+              "id": "FUSE-001",
               "shortDescription": {
-                "text": "Proc Injection"
+                "text": "RunAsNode fuse enabled"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1574.006"
+                ]
               }
             },
             {
               "id": "HAYABUSA-C2F690AC-53F8-4745-8CFE-7127DDA28C74",
               "shortDescription": {
                 "text": "Log Cleared"
-              },
-              "properties": {
-                "tags": [
-                  "attack.t1070.001"
-                ]
               }
             },
             {
               "id": "HAYABUSA-D5E4FB89-B027-43BF-BD3A-2E7F74F105AC",
               "shortDescription": {
-                "text": "Proc Exec (Sysmon Alert)"
+                "text": "Electron RunAsNode DNS"
               }
             },
             {
               "id": "HAYABUSA-F481A1F3-969E-4187-B3A5-B47C272BFEBD",
               "shortDescription": {
                 "text": "Important Log File Cleared"
-              },
-              "properties": {
-                "tags": [
-                  "attack.t1070.001"
-                ]
-              }
-            },
-            {
-              "id": "INV-EVTX",
-              "shortDescription": {
-                "text": "Forensic EVTX artifact detected"
               }
             },
             {
               "id": "INV-WORKFLOW",
               "shortDescription": {
                 "text": "GitHub Actions workflow detected"
+              }
+            },
+            {
+              "id": "MCP-DIFF-001",
+              "shortDescription": {
+                "text": "Tool description modified after pin"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1195.002"
+                ]
               }
             },
             {
@@ -997,9 +1097,15 @@
               }
             },
             {
-              "id": "SARIF-OPENGREP-TMP.CG6_IN.RULES.JS-DANGEROUS-EVAL",
+              "id": "SARIF-AGENTTAP-SCAN-SEC-001",
               "shortDescription": {
-                "text": "Opengrep Finding: tmp.cg6_in.rules.js-dangerous-eval"
+                "text": "Plaintext Secret Stored in MCP Config Environment"
+              }
+            },
+            {
+              "id": "SARIF-OPENGREP-JS-DANGEROUS-EVAL",
+              "shortDescription": {
+                "text": "Dynamic eval() sink"
               }
             },
             {
@@ -1023,7 +1129,7 @@
             {
               "id": "SECRET-GITHUB-PAT",
               "shortDescription": {
-                "text": "Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content exposure. (fp:d04bdcb45583)"
+                "text": "Uncovered a GitHub Personal Access Token (fp:20481ce89c2f)"
               },
               "properties": {
                 "tags": [
@@ -1063,7 +1169,7 @@
             {
               "id": "TRIVY-SECRET-GITHUB-PAT",
               "shortDescription": {
-                "text": "GitHub PAT (fp:d04bdcb45583)"
+                "text": "GitHub PAT (fp:20481ce89c2f)"
               },
               "properties": {
                 "tags": [
@@ -1075,11 +1181,6 @@
               "id": "VELO-WINDOWS-SYS-PSLIST",
               "shortDescription": {
                 "text": "Velociraptor Windows.Sys.Pslist (ppldump.exe)"
-              },
-              "properties": {
-                "tags": [
-                  "attack.t1059"
-                ]
               }
             },
             {
@@ -1092,12 +1193,6 @@
               "id": "ZEEK-DNS",
               "shortDescription": {
                 "text": "Zeek DNS query beacon.example"
-              }
-            },
-            {
-              "id": "ZEEK-FILES",
-              "shortDescription": {
-                "text": "Zeek file hash ebb64c4ed0e0"
               }
             },
             {
@@ -1124,7 +1219,7 @@
               }
             }
           ],
-          "version": "0.7.0"
+          "version": "0.8.3"
         }
       }
     }
