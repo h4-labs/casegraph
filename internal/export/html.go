@@ -9,6 +9,7 @@ import (
 	"github.com/h4-labs/casegraph/internal/attack"
 	"github.com/h4-labs/casegraph/internal/chains"
 	"github.com/h4-labs/casegraph/internal/store"
+	"github.com/h4-labs/casegraph/internal/timeline"
 )
 
 type htmlFactRow struct {
@@ -68,6 +69,12 @@ type htmlReportData struct {
 	HighCount          int
 	ChokePoints        []htmlChokeRow
 	Chains             []htmlChainCard
+	Phases             []timeline.PhaseCount
+	Clusters           []timeline.Cluster
+	BlindSpots         []string
+	DwellHuman         string
+	ObservedCount      int
+	UndatedCount       int
 	Facts              []htmlFactRow
 }
 
@@ -105,6 +112,11 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
   .badge-LOW { background:var(--low); }
   .badge-INFO { background:var(--info); }
   .pill { display:inline-block; padding:1px 6px; border:1px solid var(--border); border-radius:999px; font:10.5px ui-monospace,monospace; color:var(--muted); margin-left:6px; }
+  .phase-strip { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .phase-chip { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font:11.5px ui-monospace,monospace; }
+  .phase-chip strong { color:var(--accent); margin-left:6px; }
+  .blind-box { background:#2a1912; border:1px solid #8a4b1f; border-radius:6px; padding:10px 14px; margin:10px 0 14px; color:#f7c69d; font-size:12px; }
+  .blind-box ul { margin:4px 0 0 18px; padding:0; }
   .tbl-scroll { overflow-x:auto; border-radius:8px; border:1px solid var(--border); background:var(--card); }
   table { width:100%; border-collapse:collapse; }
   th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
@@ -155,6 +167,38 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
   </tbody>
 </table>
 </div>
+{{end}}
+
+{{if or .Phases .Clusters .BlindSpots}}
+<h2>Kill-Chain Phases &amp; Temporal Clusters ({{.ObservedCount}} observed · {{.UndatedCount}} undated{{if .DwellHuman}} · dwell={{.DwellHuman}}{{end}})</h2>
+{{if .Phases}}
+<div class="phase-strip">
+  {{range .Phases}}<div class="phase-chip">{{.Phase}}<strong>{{.Count}}</strong></div>{{end}}
+</div>
+{{end}}
+{{if .Clusters}}
+<div class="tbl-scroll">
+<table>
+  <thead><tr><th>Cluster</th><th>Start (UTC)</th><th>End (UTC)</th><th>Dwell</th><th>Events</th><th>Max Sev</th><th>Tactic Progression</th></tr></thead>
+  <tbody>
+  {{range .Clusters}}
+    <tr>
+      <td class="mono nw">C-{{.ID}}</td>
+      <td class="mono nw">{{.Start}}</td>
+      <td class="mono nw">{{.End}}</td>
+      <td class="mono nw">{{.DwellHuman}}</td>
+      <td class="mono nw">{{.EventCount}}</td>
+      <td class="nw"><span class="badge badge-{{.MaxSeverity}}">{{.MaxSeverity}}</span></td>
+      <td class="mono">{{.TacticSequence}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}
+{{if .BlindSpots}}
+<div class="blind-box"><strong>Telemetry Blind Spots</strong><ul>{{range .BlindSpots}}<li>{{.}}</li>{{end}}</ul></div>
+{{end}}
 {{end}}
 
 {{if .Chains}}
@@ -215,6 +259,7 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
 // chain diagrams, noise-reduction KPIs, choke-point rankings, and strict XSS escaping.
 func ToHTML(snap store.Snapshot, version string) ([]byte, error) {
 	rep := chains.Analyze(snap)
+	tl := timeline.Build(snap)
 
 	kindColors := map[string]string{
 		"cve": "#f85149", "package": "#fb7185", "workflow": "#3fb950",
@@ -335,6 +380,12 @@ func ToHTML(snap store.Snapshot, version string) ([]byte, error) {
 		HighCount:          high,
 		ChokePoints:        chokeRows,
 		Chains:             chainCards,
+		Phases:             tl.Phases,
+		Clusters:           tl.Clusters,
+		BlindSpots:         tl.BlindSpots,
+		DwellHuman:         tl.DwellHuman,
+		ObservedCount:      tl.ObservedCount,
+		UndatedCount:       tl.UndatedCount,
 		Facts:              rows,
 	}
 

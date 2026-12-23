@@ -25,6 +25,7 @@ import (
 	"github.com/h4-labs/casegraph/internal/skill"
 	"github.com/h4-labs/casegraph/internal/sniff"
 	"github.com/h4-labs/casegraph/internal/store"
+	"github.com/h4-labs/casegraph/internal/timeline"
 	"github.com/h4-labs/casegraph/playbooks"
 	"gopkg.in/yaml.v3"
 )
@@ -620,10 +621,19 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	writeExport("case.dot", []byte(export.ToDOT(snap)), nil)
 	writeExport("casegraph-report.md", []byte(export.ToMarkdown(snap)), nil)
 
+	tlRep := timeline.Build(snap)
 	sumDoc := map[string]any{
-		"version":  version,
-		"summary":  snap.Summary,
-		"chains":   rep,
+		"version": version,
+		"summary": snap.Summary,
+		"chains":  rep,
+		"timeline": map[string]any{
+			"observed_count": tlRep.ObservedCount,
+			"undated_count":  tlRep.UndatedCount,
+			"dwell_human":    tlRep.DwellHuman,
+			"clusters":       tlRep.Clusters,
+			"phases":         tlRep.Phases,
+			"blind_spots":    tlRep.BlindSpots,
+		},
 		"policy":   polAudit,
 		"baseline": diffRep,
 	}

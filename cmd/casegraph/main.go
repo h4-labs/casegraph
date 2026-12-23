@@ -20,12 +20,13 @@ import (
 	"github.com/h4-labs/casegraph/internal/planner"
 	"github.com/h4-labs/casegraph/internal/skill"
 	"github.com/h4-labs/casegraph/internal/store"
+	"github.com/h4-labs/casegraph/internal/timeline"
 	"github.com/h4-labs/casegraph/internal/trace"
 	"github.com/h4-labs/casegraph/internal/web"
 	"github.com/h4-labs/casegraph/skills"
 )
 
-var version = "0.6.0"
+var version = "0.7.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -43,6 +44,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdSniff(args[1:], stdout, stderr)
 	case "chains":
 		return cmdChains(args[1:], stdout, stderr)
+	case "fleet":
+		return cmdFleet(args[1:], stdout, stderr)
+	case "policy":
+		return cmdPolicy(args[1:], stdout, stderr)
 	case "playbooks":
 		return cmdPlaybooks(args[1:], stdout, stderr)
 	case "init":
@@ -91,12 +96,14 @@ Usage:
   casegraph auto      <dir|file|archive|-> [--out-dir casegraph-out] [--playbook <id>] [--policy .casegraph.yml] [--baseline prev.db] [--fail-on-chain HIGH]
   casegraph sniff     <file-or-dir|archive|->
   casegraph chains    --db case.db [--format text|json]
+  casegraph fleet     <dir|db1 ...> [--format text|json|md]
+  casegraph policy    init [--out .casegraph.yml]
   casegraph playbooks
   casegraph init      --db case.db --name <case> --target <path> [--notes "..."]
   casegraph run       --db case.db [--skill <id|all>] [--target <override>] [--skills-dir <dir>] [--auto-correlate=true]
   casegraph import    --db case.db --parser <id> --file <report> [--source <artifact>] [--auto-correlate=true]
   casegraph correlate --db case.db [--correlations-dir <dir>]
-  casegraph timeline  --db case.db [--format text|json]
+  casegraph timeline  --db case.db [--format text|json|md]
   casegraph diff      --before a.db --after b.db [--format text|json|md]
   casegraph trace     --db case.db --entity <kind:key|query> [--depth 2] [--format text|json]
   casegraph status    --db case.db [--format text|json]
@@ -510,15 +517,52 @@ func cmdTimeline(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "timeline: %v\n", err)
 		return 1
 	}
-	events := web.BuildTimeline(snap)
-	if strings.EqualFold(*format, "json") {
+	tlRep := timeline.Build(snap)
+	switch strings.ToLower(*format) {
+	case "json":
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
-		_ = enc.Encode(events)
+		_ = enc.Encode(tlRep)
+		return 0
+	case "md", "markdown":
+		fmt.Fprintf(stdout, "# Incident Timeline\n\n- Observed: `%d` | Undated: `%d`", tlRep.ObservedCount, tlRep.UndatedCount)
+		if tlRep.DwellHuman != "" {
+			fmt.Fprintf(stdout, " | Dwell: `%s`", tlRep.DwellHuman)
+		}
+		fmt.Fprint(stdout, "\n\n")
+		for _, cl := range tlRep.Clusters {
+			fmt.Fprintf(stdout, "- **C-%d**: `%s` -> `%s` (`%s`, `%d` event(s), max `%s`)\n",
+				cl.ID, cl.Start, cl.End, cl.DwellHuman, cl.EventCount, cl.MaxSeverity)
+		}
+		if len(tlRep.BlindSpots) > 0 {
+			fmt.Fprintln(stdout, "\n## Telemetry Blind Spots")
+			for _, bs := range tlRep.BlindSpots {
+				fmt.Fprintf(stdout, "- %s\n", bs)
+			}
+		}
 		return 0
 	}
-	for _, ev := range events {
-		fmt.Fprintf(stdout, "%s  [%-8s] %-16s %s (%s)\n", ev.Timestamp, ev.Severity, ev.RuleID, ev.Title, ev.AnchorRef)
+	fmt.Fprintf(stdout, "TIMELINE: %d observed | %d undated | %d cluster(s)", tlRep.ObservedCount, tlRep.UndatedCount, len(tlRep.Clusters))
+	if tlRep.DwellHuman != "" {
+		fmt.Fprintf(stdout, " | dwell=%s", tlRep.DwellHuman)
+	}
+	fmt.Fprintln(stdout)
+	for _, cl := range tlRep.Clusters {
+		fmt.Fprintf(stdout, "  CLUSTER C-%d  %s .. %s  (%s | %d events | max=%s) %s\n",
+			cl.ID, cl.Start, cl.End, cl.DwellHuman, cl.EventCount, cl.MaxSeverity, cl.TacticSequence)
+	}
+	if len(tlRep.BlindSpots) > 0 {
+		fmt.Fprintln(stdout, "  BLIND SPOTS:")
+		for _, bs := range tlRep.BlindSpots {
+			fmt.Fprintf(stdout, "    - %s\n", bs)
+		}
+	}
+	for _, ev := range tlRep.Events {
+		tag := "OBS"
+		if !ev.Observed {
+			tag = "UND"
+		}
+		fmt.Fprintf(stdout, "%-20s [%s] [%-8s] %-16s %s (%s)\n", ev.Timestamp, tag, ev.Severity, ev.RuleID, ev.Title, ev.AnchorRef)
 	}
 	return 0
 }

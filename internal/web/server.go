@@ -18,6 +18,7 @@ import (
 	"github.com/h4-labs/casegraph/internal/planner"
 	"github.com/h4-labs/casegraph/internal/skill"
 	"github.com/h4-labs/casegraph/internal/store"
+	"github.com/h4-labs/casegraph/internal/timeline"
 	"github.com/h4-labs/casegraph/internal/trace"
 )
 
@@ -33,50 +34,12 @@ type Config struct {
 	Addr    string
 }
 
-// TimelineEvent merges observed facts and evidence recordings into chronological order.
-type TimelineEvent struct {
-	Timestamp  string `json:"timestamp"`
-	Kind       string `json:"kind"` // fact | correlation | evidence
-	Severity   string `json:"severity,omitempty"`
-	RuleID     string `json:"rule_id,omitempty"`
-	Collector  string `json:"collector,omitempty"`
-	Title      string `json:"title"`
-	SourcePath string `json:"source_path"`
-	AnchorRef  string `json:"anchor_ref,omitempty"`
-	SHA256     string `json:"sha256"`
-}
+// TimelineEvent aliases timeline.Event for backwards compatibility.
+type TimelineEvent = timeline.Event
 
 // BuildTimeline produces a sorted chronological timeline from a snapshot.
 func BuildTimeline(snap store.Snapshot) []TimelineEvent {
-	var out []TimelineEvent
-	for _, f := range snap.Facts {
-		ts := f.ObservedAt
-		if ts == "" {
-			ts = f.CreatedAt
-		}
-		k := "fact"
-		if strings.HasPrefix(f.RuleID, "CORR-") {
-			k = "correlation"
-		}
-		out = append(out, TimelineEvent{
-			Timestamp:  ts,
-			Kind:       k,
-			Severity:   f.Severity,
-			RuleID:     f.RuleID,
-			Collector:  f.SkillID,
-			Title:      f.Title,
-			SourcePath: f.SourcePath,
-			AnchorRef:  f.AnchorRef,
-			SHA256:     f.EvidenceSHA256,
-		})
-	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].Timestamp != out[j].Timestamp {
-			return out[i].Timestamp < out[j].Timestamp
-		}
-		return out[i].RuleID < out[j].RuleID
-	})
-	return out
+	return timeline.Build(snap).Events
 }
 
 // NewHandler constructs the HTTP handler with strict CSP, nosniff, and Host checks.
@@ -130,11 +93,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		tl := BuildTimeline(snap)
-		if tl == nil {
-			tl = []TimelineEvent{}
-		}
-		writeJSON(w, http.StatusOK, map[string]any{"events": tl})
+		writeJSON(w, http.StatusOK, timeline.Build(snap))
 	})
 
 	mux.HandleFunc("GET /api/trace", func(w http.ResponseWriter, r *http.Request) {

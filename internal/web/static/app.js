@@ -32,6 +32,7 @@ let state = {
   correlations: [],
   chains: null,
   timeline: [],
+  timelineReport: null,
   attack: [],
   nodeById: new Map(),
   highlightNodeIds: new Set(),
@@ -393,15 +394,57 @@ function renderCorrelations() {
 function renderTimeline() {
   const wrap = document.getElementById("timeline-wrap");
   wrap.textContent = "";
+  const rep = state.timelineReport;
+  if (rep) {
+    const hero = el("div", { class: "collapse-hero" });
+    const left = el("div");
+    const dwellTxt = rep.dwell_human ? ` \u00b7 dwell=${rep.dwell_human}` : "";
+    left.appendChild(el("strong", null, `${rep.observed_count || 0} observed \u00b7 ${rep.undated_count || 0} undated \u00b7 ${(rep.clusters || []).length} session cluster(s)${dwellTxt}`));
+    if ((rep.phases || []).length) {
+      left.appendChild(el("div", { class: "chain-meta", style: "margin:3px 0 0 0" }, "Kill-chain phases: " + rep.phases.map((p) => `${p.phase} (${p.count})`).join(" \u2192 ")));
+    }
+    hero.appendChild(left);
+    wrap.appendChild(hero);
+    if ((rep.blind_spots || []).length) {
+      const box = el("div", { class: "banner warn" });
+      box.textContent = "Telemetry Blind Spots: " + rep.blind_spots.join(" | ");
+      wrap.appendChild(box);
+    }
+    if ((rep.clusters || []).length) {
+      wrap.appendChild(el("h3", null, "Temporal Session Clusters (split on >24h gap)"));
+      const ct = el("table");
+      const chr = el("tr");
+      for (const h of ["Cluster", "Start (UTC)", "End (UTC)", "Dwell", "Events", "Max Sev", "Tactics"]) chr.appendChild(el("th", null, h));
+      ct.appendChild(el("thead")).appendChild(chr);
+      const ctb = el("tbody");
+      for (const cl of rep.clusters) {
+        const tr = el("tr");
+        tr.appendChild(el("td", { class: "mono nw" }, `C-${cl.id}`));
+        tr.appendChild(el("td", { class: "mono nw" }, cl.start));
+        tr.appendChild(el("td", { class: "mono nw" }, cl.end));
+        tr.appendChild(el("td", { class: "mono nw" }, cl.dwell_human));
+        tr.appendChild(el("td", { class: "mono nw" }, cl.event_count));
+        const sTd = el("td", { class: "nw" });
+        sTd.appendChild(el("span", { class: `sev sev-${cl.max_severity}` }, cl.max_severity));
+        tr.appendChild(sTd);
+        tr.appendChild(el("td", { class: "mono" }, cl.tactic_sequence || "-"));
+        ctb.appendChild(tr);
+      }
+      ct.appendChild(ctb);
+      wrap.appendChild(ct);
+    }
+  }
+  wrap.appendChild(el("h3", null, `All Timeline Events (${state.timeline.length})`));
   const table = el("table");
   const hr = el("tr");
-  for (const h of ["Timestamp", "Kind", "Severity", "Collector", "Title", "Anchor"]) hr.appendChild(el("th", null, h));
+  for (const h of ["Timestamp", "Cluster", "Phase", "Severity", "Collector", "Title", "Anchor"]) hr.appendChild(el("th", null, h));
   table.appendChild(el("thead")).appendChild(hr);
   const tbody = el("tbody");
   for (const ev of state.timeline) {
     const tr = el("tr");
     tr.appendChild(el("td", { class: "mono nw" }, ev.timestamp));
-    tr.appendChild(el("td", { class: "mono nw" }, ev.kind));
+    tr.appendChild(el("td", { class: "mono nw" }, ev.cluster_id ? `C-${ev.cluster_id}` : (ev.observed === false ? "undated" : ev.kind)));
+    tr.appendChild(el("td", { class: "mono nw" }, ev.phase || "-"));
     const tdSev = el("td", { class: "nw" });
     tdSev.appendChild(el("span", { class: `sev sev-${ev.severity || "INFO"}` }, ev.severity || "INFO"));
     tr.appendChild(tdSev);
@@ -629,7 +672,9 @@ async function boot() {
   state.plan = (await planRes.json()).recommendations || [];
   state.correlations = (await corrRes.json()).correlations || [];
   state.chains = await chainsRes.json();
-  state.timeline = (await tlRes.json()).events || [];
+  const tlBody = await tlRes.json();
+  state.timelineReport = tlBody;
+  state.timeline = tlBody.events || [];
   state.attack = (await attRes.json()).techniques || [];
 
   const kindSel = document.getElementById("filter-kind");
