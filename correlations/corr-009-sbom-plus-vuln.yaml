@@ -1,0 +1,12 @@
+id: CORR-009
+title: Vulnerable package confirmed in SBOM dependency graph
+severity: HIGH
+kind: shared_entity_rule_pair
+description: A package flagged by Trivy or SBOM vulnerability metadata matches an inventoried CycloneDX component.
+entity_kind: package
+primary_rule_prefixes:
+  - TRIVY-CVE-
+  - TRIVY-GHSA-
+  - SBOM-VULN-
+secondary_rule_prefixes:
+  - SBOM-COMP

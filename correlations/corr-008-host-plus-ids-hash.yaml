@@ -1,0 +1,13 @@
+id: CORR-008
+title: Host alert shares file hash with IDS or network telemetry
+severity: CRITICAL
+kind: shared_entity_rule_pair
+description: A host or YARA detection and a Suricata/Zeek file observation reference the exact same SHA-256 hash.
+entity_kind: hash
+primary_rule_prefixes:
+  - HAYABUSA-
+  - YARA-
+  - OCSF-
+secondary_rule_prefixes:
+  - SURICATA-
+  - ZEEK-

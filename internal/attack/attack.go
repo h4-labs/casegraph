@@ -64,6 +64,25 @@ func MapFact(ruleID, title, detail string) []Technique {
 	case r == "CORR-007":
 		add(techSupplyChain)
 		add(techCredentialsInFiles)
+	case r == "CORR-008":
+		add(techAppProtocolWeb)
+	case r == "CORR-009":
+		add(techSupplyChain)
+		add(techExploitPublic)
+	case r == "CORR-010":
+		add(techAppProtocolDNS)
+		add(techAppProtocolWeb)
+	case r == "CORR-011":
+		add(techAppProtocolWeb)
+	case strings.HasPrefix(r, "TRIVY-SECRET-"):
+		add(techCredentialsInFiles)
+	case strings.HasPrefix(r, "TRIVY-CVE-"), strings.HasPrefix(r, "TRIVY-GHSA-"), strings.HasPrefix(r, "SBOM-VULN-"):
+		add(techSupplyChain)
+		add(techExploitPublic)
+	case strings.HasPrefix(r, "SURICATA-ALERT"):
+		add(techAppProtocolWeb)
+	case r == "ZEEK-NOTICE":
+		add(techAppProtocolWeb)
 	case strings.HasPrefix(r, "AGENTIR-"):
 		add(techCredentialsInFiles)
 		if strings.Contains(hay, "deleted_or_sidecar=true") ||

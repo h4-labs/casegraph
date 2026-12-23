@@ -1,0 +1,11 @@
+id: CORR-011
+title: Suricata alert matches Zeek or TShark IP telemetry
+severity: HIGH
+kind: shared_entity_rule_pair
+description: A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address.
+entity_kind: ip
+primary_rule_prefixes:
+  - SURICATA-ALERT
+secondary_rule_prefixes:
+  - ZEEK-
+  - NET-
