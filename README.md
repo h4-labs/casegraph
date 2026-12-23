@@ -62,7 +62,7 @@ Generate a starter policy with `casegraph policy init --out .casegraph.yml`. Unk
 ## GitHub Action (`action.yml`)
 
 ```yaml
-- uses: h4-labs/casegraph@v0.6.0
+- uses: h4-labs/casegraph@v0.7.0
   with:
     target: .
     playbook: supply-chain-ci
