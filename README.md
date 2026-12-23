@@ -36,6 +36,8 @@ casegraph diff --before mon.db --after fri.db --format md
 casegraph verify --db case.db
 casegraph export --db case.db --format ocsf --out case.ocsf.jsonl
 casegraph export --db case.db --format sarif --out case.sarif.json
+casegraph export --db case.db --format html --out case.html
+casegraph import --db case.db --parser sarif --file opengrep.sarif.json
 casegraph serve --db case.db --addr 127.0.0.1:8477
 ```
 
@@ -69,6 +71,7 @@ Running `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, imported `yara 4.6.0`, 
 | `mcp-diff` | `mcp-diff` (`0.3.x` JSON report) | `import` |
 | `yara` | `yara` (`4.6.x`, `-r -m -s`, strips matched bytes) | `import` |
 | `ocsf-jsonl` | OCSF 1.3 `class_uid: 2004` (incl. `agenttap` logs) | `import` |
+| `sarif` | Universal SARIF 2.1.0 (CodeQL, Opengrep, Semgrep, Trivy, `asar-census`, etc.) | `import` |
 | `casegraph-jsonl` | Open custom tool JSONL (`docs/SKILL_SPEC.md`) | `import` / custom YAML |
 
 ## Embedded Multi-Tool Correlation Rules (`correlations/*.yaml`)
@@ -79,13 +82,15 @@ Running `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, imported `yara 4.6.0`, 
 - `CORR-004` (`CRITICAL`, `T1574.006`): `RunAsNode` or `NODE_OPTIONS` fuse enabled paired with matching Hayabusa/YARA telemetry.
 - `CORR-005` (`HIGH`, `T1071.001`/`T1071.004`): Host alert text referencing a domain or IP captured by `tshark`.
 - `CORR-006` (`MEDIUM`, `T1195.002`): `mcp-diff` rug-pull/endpoint drift paired with exposed AI coding agent credentials.
+- `CORR-007` (`HIGH`, `T1552.001`/`T1059`): Static analysis finding (`SARIF-`/`ZIZMOR-`) and exposed secret (`SECRET-`/`AGENTIR-`) anchored to the same file path.
 
 Custom YAML correlation rules can be overlaid with `--correlations-dir`.
 
 ## Exports & Web Console
 
-- Exports: `json`, `sarif` (2.1.0 with `attack.*` tags), `ocsf` (OCSF 1.3 `class_uid: 2004` JSONL), `dot`, and `md`.
-- Web UI (`127.0.0.1:8477` default): tabs for `Investigation`, `Entities` (with cross-graph click highlighting), `Correlations`, `Timeline`, `ATT&CK`, `Facts`, and `Skills`.
+- Exports: `json`, `sarif` (2.1.0 with `attack.*` tags), `ocsf` (OCSF 1.3 `class_uid: 2004` JSONL), `html` (self-contained static report, zero CDN/JS, inline CSP), `dot`, and `md`.
+- Web UI (`127.0.0.1:8477` default): tabs for `Investigation`, `Entities` (with cross-graph click highlighting), `Correlations`, `Timeline`, `ATT&CK`, `Facts`, and `Skills`, plus `JSON`/`SARIF`/`OCSF`/`HTML`/`MD` export links.
+- Real-world benchmark: [docs/evtx-benchmark-2026-12.md](docs/evtx-benchmark-2026-12.md) (`hayabusa v4.5.2` + `hayabusa-rules` over six public `sbousseaden/EVTX-ATTACK-SAMPLES` logs).
 
 ## Verification & Fuzzing
 
@@ -97,11 +102,11 @@ go test -run='^$' -fuzz=FuzzParseRule -fuzztime=4s ./internal/correlate
 go test -run='^$' -fuzz=FuzzAdapters -fuzztime=4s ./internal/adapters
 ```
 
-Local run results (`v0.2.0`): `diff` 96.9%, `correlate` 89.8%, `export` 83.9%, `adapters` 81.5%, `planner` 74.7%, `store` 74.2%, `skill` 62.8%, `web` 58.4%; `FuzzParseRule` 284,615 execs and `FuzzAdapters` 467,303 execs (plus `FuzzParseSpec` 319,260 execs in `v0.1.0`), zero crashes.
+Local run results (`v0.3.0`): `diff` 96.9%, `correlate` 90.6%, `export` 85.6%, `adapters` 80.6%, `planner` 74.7%, `store` 74.2%, `skill` 62.8%, `web` 58.9%, `redact` 55.3%, `cmd/casegraph` 50.5%, `attack` 42.0%; cumulative fuzz runs across `v0.1.0`–`v0.3.0`: `FuzzAdapters` 869,944 execs (incl. `sarif`), `FuzzParseRule` 413,678 execs, `FuzzParseSpec` 319,260 execs (1.60M+ total, zero crashes).
 
 ## Limitations
 
-- Tested live against `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, `yara 4.6.0`, `zizmor 1.33.1`, and `betterleaks 2.0.3` on synthetic fixtures. `hayabusa` (`4.5.x`) requires its `rules/` config directory at runtime and is currently covered by unit tests rather than a real EVTX capture in this repo; `gitleaks` (`8.x`), `mcp-diff`, and `ocsf-jsonl` import formats are unit-tested.
+- Tested live against `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, `yara 4.6.0`, `zizmor 1.33.1`, `betterleaks 2.0.3`, and `hayabusa v4.5.2` (with `Yamato-Security/hayabusa-rules` over six public `sbousseaden/EVTX-ATTACK-SAMPLES` logs, plus `asar-census --format sarif` round-trip via `--parser sarif`). `gitleaks` (`8.x`), `mcp-diff`, and `ocsf-jsonl` import formats are unit-tested; `hayabusa` requires `HAYABUSA_RULES_DIR` (or `rules/` in CWD) when run directly via `casegraph run`.
 - The embedded web console is read-only and has no authentication; it binds to `127.0.0.1` by default and rejects foreign `Host` headers. Do not expose it directly on untrusted networks.
 - `builtin-inventory` skips symlinks, `.git`/`node_modules`/`__pycache__`/`.venv`/`venv`, files larger than 256 MiB, and stops after 5,000 files.
 
