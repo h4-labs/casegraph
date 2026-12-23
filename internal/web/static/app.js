@@ -1,0 +1,412 @@
+"use strict";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const SEV_COLORS = {
+  CRITICAL: "#ef5350",
+  HIGH: "#f59e0b",
+  MEDIUM: "#eab308",
+  LOW: "#60a5fa",
+  INFO: "#94a3b8",
+};
+const KIND_COLORS = {
+  file: "#60a5fa",
+  hash: "#94a3b8",
+  secret_fp: "#ef5350",
+  agent_session: "#c084fc",
+  electron_app: "#f59e0b",
+  workflow: "#34d399",
+  host: "#38bdf8",
+  ip: "#fb923c",
+  domain: "#a3e635",
+  event: "#f472b6",
+  user: "#2dd4bf",
+  process: "#facc15",
+};
+
+let state = { snap: null, skills: [], plan: [], nodeById: new Map(), view: "investigation" };
+
+function el(tag, attrs, text) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+  }
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+function svgEl(tag, attrs, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+  }
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+function clip(s, n) {
+  const str = String(s || "");
+  return str.length > n ? str.slice(0, n - 1) + "\u2026" : str;
+}
+
+function inspect(title, pairs) {
+  const body = document.getElementById("inspector-body");
+  body.textContent = "";
+  body.appendChild(el("div", { class: "kv" }, ""));
+  const h = el("div", { class: "kv-v" }, title);
+  h.style.fontWeight = "700";
+  h.style.marginBottom = "10px";
+  body.appendChild(h);
+  for (const [k, v] of pairs) {
+    const row = el("div", { class: "kv" });
+    row.appendChild(el("div", { class: "kv-k" }, k));
+    row.appendChild(el("div", { class: "kv-v" }, v === undefined || v === null || v === "" ? "-" : String(v)));
+    body.appendChild(row);
+  }
+}
+
+function describeLinkedNodes(ids) {
+  if (!ids || !ids.length) return "-";
+  return ids.map((id) => {
+    const n = state.nodeById.get(id);
+    return n ? `#${id} ${n.kind}:${n.label}` : `#${id}`;
+  }).join(", ");
+}
+
+function filters() {
+  return {
+    q: document.getElementById("filter-search").value.trim().toLowerCase(),
+    sev: document.getElementById("filter-sev").value,
+    kind: document.getElementById("filter-kind").value,
+  };
+}
+
+function filteredFacts(snap) {
+  const f = filters();
+  return (snap.facts || []).filter((it) => {
+    if (f.sev !== "ALL" && it.severity !== f.sev) return false;
+    if (f.q) {
+      const hay = `${it.rule_id} ${it.title} ${it.detail || ""} ${it.source_path} ${it.anchor_ref} ${it.evidence_sha256}`.toLowerCase();
+      if (!hay.includes(f.q)) return false;
+    }
+    return true;
+  });
+}
+
+function filteredNodes(snap) {
+  const f = filters();
+  return (snap.nodes || []).filter((n) => {
+    if (f.kind !== "ALL" && n.kind !== f.kind) return false;
+    if (f.q) {
+      const hay = `${n.kind} ${n.key} ${n.label}`.toLowerCase();
+      if (!hay.includes(f.q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderMetrics(snap) {
+  const s = snap.summary;
+  document.getElementById("case-title").textContent = `${s.case.name} (${s.case.target_path})`;
+  const m = document.getElementById("metrics");
+  m.textContent = "";
+  const items = [
+    ["Evidence", s.evidence_count],
+    ["Entities", s.node_count],
+    ["Edges", s.edge_count],
+    ["Skill Runs", s.run_count],
+    ["Facts", s.fact_count],
+    ["CRITICAL", (s.facts_by_severity || {}).CRITICAL || 0],
+    ["HIGH", (s.facts_by_severity || {}).HIGH || 0],
+    ["MEDIUM", (s.facts_by_severity || {}).MEDIUM || 0],
+  ];
+  for (const [label, val] of items) {
+    const box = el("div", { class: "metric" });
+    box.appendChild(el("strong", null, val));
+    box.appendChild(document.createTextNode(label));
+    m.appendChild(box);
+  }
+}
+
+function renderInvestigationGraph(snap) {
+  const svg = document.getElementById("svg-investigation");
+  svg.textContent = "";
+  const hyps = snap.hypotheses || [];
+  const runs = snap.skill_runs || [];
+  const facts = filteredFacts(snap).slice(0, 60);
+
+  const rowH = 54;
+  const maxRows = Math.max(hyps.length, runs.length, facts.length, 4);
+  const height = Math.max(540, 72 + maxRows * rowH);
+  svg.setAttribute("viewBox", `0 0 1120 ${height}`);
+
+  svg.appendChild(svgEl("text", { x: 24, y: 26, class: "col-header" }, `Hypotheses (${hyps.length})`));
+  svg.appendChild(svgEl("text", { x: 380, y: 26, class: "col-header" }, `Skill Runs (${runs.length})`));
+  svg.appendChild(svgEl("text", { x: 710, y: 26, class: "col-header" }, `Anchored Facts (${facts.length})`));
+
+  const hPos = new Map();
+  const rPos = new Map();
+  const fPos = new Map();
+  hyps.forEach((h, i) => hPos.set(h.id, { x: 24, y: 44 + i * rowH, w: 300, h: 42 }));
+  runs.forEach((r, i) => rPos.set(r.id, { x: 380, y: 44 + i * rowH, w: 270, h: 42 }));
+  facts.forEach((f, i) => fPos.set(f.id, { x: 710, y: 44 + i * rowH, w: 386, h: 42 }));
+
+  for (const r of runs) {
+    if (r.hypothesis_id && hPos.has(r.hypothesis_id)) {
+      const a = hPos.get(r.hypothesis_id);
+      const b = rPos.get(r.id);
+      svg.appendChild(svgEl("path", { d: `M ${a.x + a.w} ${a.y + 21} C ${a.x + a.w + 30} ${a.y + 21}, ${b.x - 30} ${b.y + 21}, ${b.x} ${b.y + 21}`, class: "graph-edge" }));
+    }
+  }
+  for (const f of facts) {
+    if (rPos.has(f.skill_run_id)) {
+      const a = rPos.get(f.skill_run_id);
+      const b = fPos.get(f.id);
+      svg.appendChild(svgEl("path", { d: `M ${a.x + a.w} ${a.y + 21} C ${a.x + a.w + 30} ${a.y + 21}, ${b.x - 30} ${b.y + 21}, ${b.x} ${b.y + 21}`, class: "graph-edge" }));
+    }
+  }
+
+  for (const h of hyps) {
+    const p = hPos.get(h.id);
+    const g = svgEl("g", { class: "graph-node" });
+    g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: p.w, height: p.h }));
+    const barColor = h.status === "supported" ? "#34d399" : "#64748b";
+    g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: 4, height: p.h, fill: barColor, stroke: "none" }));
+    g.appendChild(svgEl("text", { x: p.x + 12, y: p.y + 18, class: "graph-label" }, clip(h.title, 38)));
+    g.appendChild(svgEl("text", { x: p.x + 12, y: p.y + 33, class: "graph-sub" }, `${h.status} · ${h.source}`));
+    g.addEventListener("click", () => inspect(`Hypothesis #${h.id}`, [
+      ["Title", h.title],
+      ["Status", h.status],
+      ["Source", h.source],
+      ["Rationale", h.rationale],
+    ]));
+    svg.appendChild(g);
+  }
+
+  for (const r of runs) {
+    const p = rPos.get(r.id);
+    const g = svgEl("g", { class: "graph-node" });
+    g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: p.w, height: p.h }));
+    const col = r.status === "FINDINGS" ? "#f59e0b" : r.status === "OK" ? "#34d399" : r.status === "UNAVAILABLE" ? "#64748b" : "#ef5350";
+    g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: 4, height: p.h, fill: col, stroke: "none" }));
+    g.appendChild(svgEl("text", { x: p.x + 12, y: p.y + 18, class: "graph-label" }, clip(r.skill_id, 32)));
+    g.appendChild(svgEl("text", { x: p.x + 12, y: p.y + 33, class: "graph-sub" }, `${r.status} · exit ${r.exit_code} · ${(r.stdout_sha256 || "").slice(0, 10)}`));
+    g.addEventListener("click", () => inspect(`Skill Run #${r.id}`, [
+      ["Skill", `${r.skill_id} ${r.skill_version || ""}`],
+      ["Status", `${r.status} (exit ${r.exit_code})`],
+      ["Binary", r.binary_path],
+      ["Binary SHA-256", r.binary_sha256],
+      ["Args", (r.args || []).join(" ")],
+      ["Stdout SHA-256", r.stdout_sha256],
+      ["Error", r.error_text],
+      ["Started", r.started_at],
+    ]));
+    svg.appendChild(g);
+  }
+
+  for (const f of facts) {
+    const p = fPos.get(f.id);
+    const g = svgEl("g", { class: "graph-node" });
+    g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: p.w, height: p.h }));
+    g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: 4, height: p.h, fill: SEV_COLORS[f.severity] || "#94a3b8", stroke: "none" }));
+    g.appendChild(svgEl("text", { x: p.x + 12, y: p.y + 18, class: "graph-label" }, clip(`[${f.severity}] ${f.title}`, 50)));
+    g.appendChild(svgEl("text", { x: p.x + 12, y: p.y + 33, class: "graph-sub" }, `${clip(f.anchor_ref, 28)} · sha:${f.evidence_sha256.slice(0, 10)}`));
+    g.addEventListener("click", () => inspect(`Fact #${f.id} (${f.rule_id})`, [
+      ["Severity", f.severity],
+      ["Title", f.title],
+      ["Detail", f.detail],
+      ["Collector", `${f.skill_id} (run #${f.skill_run_id})`],
+      ["Source Path", f.source_path],
+      ["Anchor Ref", f.anchor_ref],
+      ["Evidence SHA-256", f.evidence_sha256],
+      ["Linked Entities", describeLinkedNodes(f.linked_node_ids)],
+    ]));
+    svg.appendChild(g);
+  }
+}
+
+function renderEntityGraph(snap) {
+  const svg = document.getElementById("svg-entities");
+  svg.textContent = "";
+  const nodes = filteredNodes(snap).slice(0, 90);
+  const groups = new Map();
+  for (const n of nodes) {
+    if (!groups.has(n.kind)) groups.set(n.kind, []);
+    groups.get(n.kind).push(n);
+  }
+  const kinds = Array.from(groups.keys());
+  const colW = Math.max(200, Math.floor(1080 / Math.max(kinds.length, 1)));
+  const maxLen = Math.max(4, ...Array.from(groups.values()).map((a) => a.length));
+  const height = Math.max(540, 76 + maxLen * 48);
+  const width = Math.max(1100, 40 + kinds.length * colW);
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+  const pos = new Map();
+  kinds.forEach((k, ci) => {
+    const x = 20 + ci * colW;
+    svg.appendChild(svgEl("text", { x, y: 26, class: "col-header" }, `${k} (${groups.get(k).length})`));
+    groups.get(k).forEach((n, ri) => {
+      pos.set(n.id, { x, y: 44 + ri * 48, w: Math.min(182, colW - 22), h: 36 });
+    });
+  });
+
+  for (const e of snap.edges || []) {
+    if (pos.has(e.src_node_id) && pos.has(e.dst_node_id)) {
+      const a = pos.get(e.src_node_id);
+      const b = pos.get(e.dst_node_id);
+      const d = `M ${a.x + a.w} ${a.y + 18} C ${a.x + a.w + 20} ${a.y + 18}, ${b.x - 20} ${b.y + 18}, ${b.x} ${b.y + 18}`;
+      svg.appendChild(svgEl("path", { d, class: "graph-edge" }));
+    }
+  }
+
+  for (const n of nodes) {
+    const p = pos.get(n.id);
+    const g = svgEl("g", { class: "graph-node" });
+    g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: p.w, height: p.h }));
+    g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: 4, height: p.h, fill: KIND_COLORS[n.kind] || "#94a3b8", stroke: "none" }));
+    g.appendChild(svgEl("text", { x: p.x + 10, y: p.y + 22, class: "graph-label" }, clip(n.label, 22)));
+    g.addEventListener("click", () => inspect(`Entity #${n.id} (${n.kind})`, [
+      ["Key", n.key],
+      ["Label", n.label],
+      ["Metadata", JSON.stringify(n.meta || {})],
+      ["First Seen", n.first_seen],
+      ["Last Seen", n.last_seen],
+    ]));
+    svg.appendChild(g);
+  }
+}
+
+function renderFactsTable(snap) {
+  const wrap = document.getElementById("facts-table-wrap");
+  wrap.textContent = "";
+  const facts = filteredFacts(snap);
+  const table = el("table");
+  const thead = el("thead");
+  const hr = el("tr");
+  for (const h of ["Severity", "Rule", "Title", "Source", "Anchor", "SHA-256"]) hr.appendChild(el("th", null, h));
+  thead.appendChild(hr);
+  table.appendChild(thead);
+
+  const tbody = el("tbody");
+  for (const f of facts) {
+    const tr = el("tr", { class: "clickable" });
+    const tdSev = el("td");
+    tdSev.appendChild(el("span", { class: `sev sev-${f.severity}` }, f.severity));
+    tr.appendChild(tdSev);
+    tr.appendChild(el("td", { class: "mono" }, f.rule_id));
+    tr.appendChild(el("td", null, f.title));
+    tr.appendChild(el("td", { class: "mono" }, f.source_path));
+    tr.appendChild(el("td", { class: "mono" }, f.anchor_ref));
+    tr.appendChild(el("td", { class: "mono" }, f.evidence_sha256.slice(0, 12)));
+    tr.addEventListener("click", () => inspect(`Fact #${f.id} (${f.rule_id})`, [
+      ["Severity", f.severity],
+      ["Title", f.title],
+      ["Detail", f.detail],
+      ["Collector", `${f.skill_id} (run #${f.skill_run_id})`],
+      ["Source Path", f.source_path],
+      ["Anchor Ref", f.anchor_ref],
+      ["Evidence SHA-256", f.evidence_sha256],
+    ]));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+function renderSkills() {
+  const wrap = document.getElementById("skills-wrap");
+  wrap.textContent = "";
+  const h1 = el("h3", null, "Recommended Next Collectors");
+  wrap.appendChild(h1);
+  if (!state.plan.length) {
+    wrap.appendChild(el("p", { class: "mono" }, "No additional collectors recommended for current evidence inventory."));
+  } else {
+    const ul = el("ul");
+    for (const p of state.plan) {
+      ul.appendChild(el("li", { class: "mono" }, `${p.skill_id} (${p.available ? "installed" : "missing"}): ${p.reason}`));
+    }
+    wrap.appendChild(ul);
+  }
+
+  wrap.appendChild(el("h3", null, "Registered YAML Skills"));
+  const table = el("table");
+  const thead = el("thead");
+  const hr = el("tr");
+  for (const h of ["ID", "Parser", "Status", "Binary", "Description"]) hr.appendChild(el("th", null, h));
+  thead.appendChild(hr);
+  table.appendChild(thead);
+  const tbody = el("tbody");
+  for (const sp of state.skills) {
+    const tr = el("tr");
+    tr.appendChild(el("td", { class: "mono" }, sp.id));
+    tr.appendChild(el("td", { class: "mono" }, sp.parser));
+    tr.appendChild(el("td", { class: "mono" }, sp.available ? "READY" : "UNAVAILABLE"));
+    tr.appendChild(el("td", { class: "mono" }, sp.binary_path || sp.install_hint || "-"));
+    tr.appendChild(el("td", null, sp.description));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+function renderAll() {
+  if (!state.snap) return;
+  renderMetrics(state.snap);
+  renderInvestigationGraph(state.snap);
+  renderEntityGraph(state.snap);
+  renderFactsTable(state.snap);
+  renderSkills();
+}
+
+async function boot() {
+  const [snapRes, skillsRes, planRes] = await Promise.all([
+    fetch("/api/snapshot"),
+    fetch("/api/skills"),
+    fetch("/api/plan"),
+  ]);
+  state.snap = await snapRes.json();
+  state.nodeById = new Map((state.snap.nodes || []).map((n) => [n.id, n]));
+  state.skills = await skillsRes.json();
+  state.plan = (await planRes.json()).recommendations || [];
+
+  const kindSel = document.getElementById("filter-kind");
+  for (const k of Object.keys(state.snap.summary.nodes_by_kind || {}).sort()) {
+    kindSel.appendChild(el("option", { value: k }, k));
+  }
+  renderAll();
+}
+
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    btn.classList.add("active");
+    const target = btn.getAttribute("data-view");
+    state.view = target;
+    document.getElementById("view-" + target).classList.add("active");
+  });
+});
+
+document.getElementById("filter-search").addEventListener("input", renderAll);
+document.getElementById("filter-sev").addEventListener("change", renderAll);
+document.getElementById("filter-kind").addEventListener("change", renderAll);
+document.getElementById("btn-verify").addEventListener("click", async () => {
+  const res = await fetch("/api/verify");
+  const data = await res.json();
+  const banner = document.getElementById("verify-banner");
+  banner.classList.remove("hidden", "ok", "warn");
+  if (data.modified === 0 && data.missing === 0) {
+    banner.classList.add("ok");
+    banner.textContent = `Chain of custody verified: ${data.ok} OK, 0 modified, 0 missing.`;
+  } else {
+    banner.classList.add("warn");
+    banner.textContent = `Integrity mismatch: ${data.ok} OK, ${data.modified} modified, ${data.missing} missing.`;
+  }
+});
+
+boot().catch((err) => {
+  document.getElementById("case-title").textContent = "failed to load case: " + err.message;
+});

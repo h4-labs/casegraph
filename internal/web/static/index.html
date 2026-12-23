@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>casegraph — Dual-Graph Evidence Workbench</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">casegraph</span>
+      <span id="case-title" class="brand-meta">loading case...</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="investigation" type="button">Investigation Graph</button>
+      <button class="tab" data-view="entities" type="button">Entity Graph</button>
+      <button class="tab" data-view="facts" type="button">Anchored Facts</button>
+      <button class="tab" data-view="skills" type="button">Skills &amp; Plan</button>
+    </nav>
+    <div class="actions">
+      <button id="btn-verify" class="btn" type="button">Verify Hashes</button>
+      <a class="btn" href="/api/export/sarif">SARIF</a>
+      <a class="btn" href="/api/export/dot">DOT</a>
+      <a class="btn" href="/api/export/md">Report</a>
+    </div>
+  </header>
+
+  <section id="metrics" class="metrics"></section>
+  <section id="verify-banner" class="banner hidden"></section>
+
+  <main class="workspace">
+    <section class="canvas-pane">
+      <div class="toolbar">
+        <input id="filter-search" type="search" placeholder="Filter by rule, path, hash, host, domain...">
+        <select id="filter-sev">
+          <option value="ALL">All severities</option>
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+          <option value="INFO">INFO</option>
+        </select>
+        <select id="filter-kind">
+          <option value="ALL">All entity kinds</option>
+        </select>
+      </div>
+      <div id="view-investigation" class="view active">
+        <svg id="svg-investigation" class="graph-svg" viewBox="0 0 1100 620"></svg>
+      </div>
+      <div id="view-entities" class="view">
+        <svg id="svg-entities" class="graph-svg" viewBox="0 0 1100 620"></svg>
+      </div>
+      <div id="view-facts" class="view">
+        <div id="facts-table-wrap" class="table-wrap"></div>
+      </div>
+      <div id="view-skills" class="view">
+        <div id="skills-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <h2>Evidence Inspector</h2>
+      <div id="inspector-body" class="inspector-body">
+        Select a hypothesis, skill run, fact, or entity node to inspect its SHA-256 provenance and links.
+      </div>
+    </aside>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
