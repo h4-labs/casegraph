@@ -1,8 +1,10 @@
 # casegraph
 
+[![CI](https://github.com/h4-labs/casegraph/actions/workflows/ci.yml/badge.svg)](https://github.com/h4-labs/casegraph/actions/workflows/ci.yml)
+
 ![casegraph architecture](docs/architecture.svg)
 
-`casegraph` collapses noisy outputs from existing DFIR, AppSec, cloud, secret, CI, SBOM, and IDS tools into ranked attack chains, kill-chain session clusters, and single-fix choke points — inside one static pure-Go binary (`CGO_ENABLED=0`) over SQLite WAL (`modernc.org/sqlite`), with zero Docker, zero database server, zero CDN, and zero raw secrets stored.
+`casegraph` merges outputs from DFIR, AppSec, cloud, secret, CI, SBOM, and IDS tools into ranked chains, temporal session clusters, and choke-point observables inside a local SQLite WAL database (`modernc.org/sqlite`) — no server, no Docker, no CDN, and no raw secrets stored.
 
 **[Interactive 8-Tab Workbench Demo](https://h4-labs.github.io/casegraph/workbench/)** · **[Static SVG Report](https://h4-labs.github.io/casegraph/)** · [Architecture](docs/ARCHITECTURE.md) · [v0.7.0 Scale & Fleet Benchmark](docs/v070-scale-benchmark-2026-12.md) · [v0.6.0 Benchmark](docs/v060-benchmark-2026-12.md) · [Real-Repo Dogfood](docs/real-repo-dogfood-2026-12.md) · [EVTX Benchmark](docs/evtx-benchmark-2026-12.md)
 
@@ -116,7 +118,7 @@ Measured (`v0.7.0`): **`diff` 97.2%, `trace` 94.8%, `correlate` 92.3%, `chains` 
 
 ## Limitations
 
-- Tested live against `opengrep 2.1.0` (`OPENGREP_RULES` auto-run), `zizmor 1.33.1`, `betterleaks 2.0.3`, `yara 4.6.0`, `tshark 4.6.10`, `agentir 0.8.0`, `asar-census`, and `hayabusa v4.5.2` (with `hayabusa-rules` over `83` public `EVTX-ATTACK-SAMPLES` files). `trivy`, `osv-scanner`, `syft`, and `agenttap` skill specs are validated structurally here; `suricata-eve`, `zeek-jsonl`, `trivy-json`, `osv-json`, `cyclonedx-json`, `cloudtrail-json`, `nuclei-jsonl`, `velociraptor-jsonl`, `gitleaks`, `mcp-diff`, and `ocsf-jsonl` are validated against schema-accurate fixtures and fuzzing rather than live daemons here.
+- Tested live against `opengrep 2.1.0` (`OPENGREP_RULES` auto-run), `zizmor 1.33.1`, `betterleaks 2.0.3`, `yara 4.6.0`, `tshark 4.6.10`, `agentir 0.8.1`, `agenttap 0.7.5`, `asar-census`, and `hayabusa v4.5.2` (with `hayabusa-rules` over `83` public `EVTX-ATTACK-SAMPLES` files). `trivy`, `osv-scanner`, and `syft` skill specs are validated structurally here; `suricata-eve`, `zeek-jsonl`, `trivy-json`, `osv-json`, `cyclonedx-json`, `cloudtrail-json`, `nuclei-jsonl`, `velociraptor-jsonl`, `gitleaks`, `mcp-diff`, and `ocsf-jsonl` are validated against schema-accurate fixtures and fuzzing rather than live daemons here.
 - `hayabusa` auto-execution requires `HAYABUSA_RULES_DIR` pointing at `hayabusa-rules/hayabusa`; `opengrep` auto-execution requires `OPENGREP_RULES` pointing at local rule YAML files.
 - The embedded web console is read-only with no authentication (binds to `127.0.0.1` and rejects foreign `Host` headers). Do not expose it directly on untrusted networks.
 
