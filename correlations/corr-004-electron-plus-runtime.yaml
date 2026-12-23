@@ -1,0 +1,16 @@
+id: CORR-004
+title: Under-hardened Electron fuse paired with runtime abuse telemetry
+severity: CRITICAL
+kind: co_occurrence
+primary_rule_prefixes:
+  - FUSE-001
+  - FUSE-002
+secondary_rule_prefixes:
+  - HAYABUSA-
+  - YARA-
+secondary_contains_any:
+  - "electron_run_as_node"
+  - "node_options"
+  - "inspect"
+  - "electron"
+description: An Electron binary leaves RunAsNode or NODE_OPTIONS enabled while host or YARA telemetry in the same case mentions matching runtime-abuse indicators.

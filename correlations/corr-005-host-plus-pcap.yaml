@@ -1,0 +1,12 @@
+id: CORR-005
+title: Host telemetry alert correlated with captured PCAP domain or IP
+severity: HIGH
+kind: text_hits_network_entity
+source_skills:
+  - hayabusa
+  - ocsf-jsonl
+  - yara
+network_kinds:
+  - domain
+  - ip
+description: A host-side alert references a domain name or IP address also observed inside a captured PCAP flow by TShark.
