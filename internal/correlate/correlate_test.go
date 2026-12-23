@@ -13,8 +13,8 @@ func TestEmbeddedRulesAndEvaluators(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadWithOverlay: %v", err)
 	}
-	if len(rules) < 11 {
-		t.Fatalf("expected >= 11 embedded correlation rules, got %d", len(rules))
+	if len(rules) < 14 {
+		t.Fatalf("expected >= 14 embedded correlation rules, got %d", len(rules))
 	}
 
 	sha := strings.Repeat("a", 64)
@@ -42,6 +42,9 @@ func TestEmbeddedRulesAndEvaluators(t *testing.T) {
 			{ID: 10, SkillID: "zeek-jsonl", RuleID: "ZEEK-DNS", Severity: "INFO", Title: "dns", Detail: "beacon.example", SourcePath: "dns.log", EvidenceSHA256: sha, AnchorRef: "zeek:dns:1", LinkedNodeIDs: []int64{2, 7}},
 			{ID: 11, SkillID: "trivy-json", RuleID: "TRIVY-CVE-2026-4242", Severity: "CRITICAL", Title: "bypass", Detail: "pkg", SourcePath: "lock", EvidenceSHA256: sha, AnchorRef: "trivy:1", LinkedNodeIDs: []int64{6}},
 			{ID: 12, SkillID: "cyclonedx-json", RuleID: "SBOM-COMP", Severity: "INFO", Title: "hono", Detail: "comp", SourcePath: "sbom.json", EvidenceSHA256: sha, AnchorRef: "sbom:1", LinkedNodeIDs: []int64{6}},
+			{ID: 13, SkillID: "cloudtrail-json", RuleID: "CLOUDTRAIL-STOPLOGGING", Severity: "CRITICAL", Title: "stop", Detail: "ct", SourcePath: "ct.json", EvidenceSHA256: sha, AnchorRef: "ct:1", LinkedNodeIDs: []int64{7}},
+			{ID: 14, SkillID: "nuclei-jsonl", RuleID: "NUCLEI-EXPOSED-ENV", Severity: "HIGH", Title: "env", Detail: "nuc", SourcePath: "nuc.jsonl", EvidenceSHA256: sha, AnchorRef: "nuc:1", LinkedNodeIDs: []int64{2}},
+			{ID: 15, SkillID: "osv-json", RuleID: "OSV-CVE-2026-4242", Severity: "HIGH", Title: "vuln", Detail: "osv", SourcePath: "osv.json", EvidenceSHA256: sha, AnchorRef: "osv:1", LinkedNodeIDs: []int64{6}},
 		},
 	}
 
@@ -53,7 +56,7 @@ func TestEmbeddedRulesAndEvaluators(t *testing.T) {
 			t.Fatalf("correlation fact missing anchor invariant: %+v", f)
 		}
 	}
-	for _, id := range []string{"CORR-001", "CORR-002", "CORR-003", "CORR-004", "CORR-005", "CORR-006", "CORR-007", "CORR-008", "CORR-009", "CORR-010", "CORR-011"} {
+	for _, id := range []string{"CORR-001", "CORR-002", "CORR-003", "CORR-004", "CORR-005", "CORR-006", "CORR-007", "CORR-008", "CORR-009", "CORR-010", "CORR-011", "CORR-012", "CORR-013", "CORR-014"} {
 		if !got[id] {
 			t.Fatalf("expected %s to fire, got %v", id, got)
 		}
