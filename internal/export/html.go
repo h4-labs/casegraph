@@ -2,184 +2,338 @@ package export
 
 import (
 	"bytes"
+	"fmt"
 	"html/template"
 	"strings"
 
 	"github.com/h4-labs/casegraph/internal/attack"
+	"github.com/h4-labs/casegraph/internal/chains"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
-const htmlReportTmpl = `<!doctype html>
+type htmlFactRow struct {
+	Severity   string
+	RuleID     string
+	Attack     string
+	Title      string
+	SourcePath string
+	AnchorRef  string
+	SHA12      string
+}
+
+type htmlChainSVGNode struct {
+	X       int
+	ArrowX1 int
+	ArrowX2 int
+	Label   string
+	Kind    string
+	Color   string
+}
+
+type htmlChainCard struct {
+	ID         string
+	Title      string
+	Severity   string
+	Score      int
+	Summary    string
+	Correlated bool
+	Collectors string
+	Techniques string
+	SVGWidth   int
+	Nodes      []htmlChainSVGNode
+}
+
+type htmlChokeRow struct {
+	Kind         string
+	Label        string
+	FactCount    int
+	ChainCount   int
+	Disconnected int
+	Collectors   string
+	Action       string
+}
+
+type htmlReportData struct {
+	Version            string
+	CaseName           string
+	TargetPath         string
+	EvidenceCount      int
+	NodeCount          int
+	EdgeCount          int
+	FactCount          int
+	ChainCount         int
+	CorrelatedChains   int
+	CompressionPercent int
+	CriticalCount      int
+	HighCount          int
+	ChokePoints        []htmlChokeRow
+	Chains             []htmlChainCard
+	Facts              []htmlFactRow
+}
+
+var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
 <title>casegraph report — {{.CaseName}}</title>
 <style>
-  body { margin: 0; padding: 28px 32px; background: #0f1115; color: #e2e6ee; font: 13px/1.5 ui-sans-serif, system-ui, sans-serif; }
-  h1 { margin: 0 0 6px; font-size: 20px; font-family: ui-monospace, Menlo, monospace; }
-  h2 { margin: 26px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: #8b93a6; border-bottom: 1px solid #2a303c; padding-bottom: 4px; }
-  .meta { color: #8b93a6; font-family: ui-monospace, Menlo, monospace; font-size: 12px; margin-bottom: 16px; }
-  .cards { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
-  .card { background: #161920; border: 1px solid #2a303c; border-radius: 4px; padding: 8px 14px; font-family: ui-monospace, Menlo, monospace; }
-  .card b { display: block; font-size: 18px; color: #5fa8d3; }
-  table { width: 100%; border-collapse: collapse; background: #161920; border: 1px solid #2a303c; font-size: 12px; }
-  th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid #2a303c; vertical-align: top; }
-  th { color: #8b93a6; font-weight: 600; background: #1d212b; }
-  .mono { font-family: ui-monospace, Menlo, monospace; word-break: break-all; font-size: 11px; }
-  .sev { display: inline-block; padding: 2px 6px; border-radius: 3px; font: 600 10.5px ui-monospace, Menlo, monospace; color: #0b0d10; }
-  .sev-CRITICAL { background: #ef5350; }
-  .sev-HIGH { background: #f59e0b; }
-  .sev-MEDIUM { background: #eab308; }
-  .sev-LOW { background: #60a5fa; }
-  .sev-INFO { background: #94a3b8; }
+  :root { --bg:#0b0d12; --card:#131722; --alt:#191f2e; --border:#273043; --text:#e5e9f2; --muted:#93a0b8; --accent:#58a6ff; --crit:#f85149; --high:#f0883e; --med:#d29922; --low:#58a6ff; --info:#8b949e; --ok:#3fb950; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:28px; background:var(--bg); color:var(--text); font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; max-width:1280px; margin-inline:auto; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+  h1 { margin:0; font:700 22px ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:-0.02em; }
+  h2 { margin:26px 0 12px; font:600 15px ui-sans-serif,system-ui,sans-serif; color:var(--text); border-left:3px solid var(--accent); padding-left:10px; }
+  .meta { color:var(--muted); font:12px ui-monospace,monospace; }
+  .hero { display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1fr; gap:12px; margin-bottom:22px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; }
+  .kpi.collapse { border-color:var(--accent); background:linear-gradient(135deg,#131b2c,#131722); }
+  .kpi .num { display:block; font:700 22px ui-monospace,monospace; color:var(--text); }
+  .kpi.collapse .num { color:var(--accent); font-size:20px; }
+  .kpi .lbl { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+  .chain-card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .chain-card.correlated { border-left:4px solid var(--crit); }
+  .chain-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .chain-title { font:600 14px ui-sans-serif,system-ui,sans-serif; }
+  .chain-meta { color:var(--muted); font:11.5px ui-monospace,monospace; margin-bottom:10px; }
+  .svg-scroll { overflow-x:auto; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:8px; }
+  .badge { display:inline-block; padding:2px 7px; border-radius:4px; font:700 10.5px ui-monospace,monospace; color:#0b0d12; }
+  .badge-CRITICAL { background:var(--crit); }
+  .badge-HIGH { background:var(--high); }
+  .badge-MEDIUM { background:var(--med); }
+  .badge-LOW { background:var(--low); }
+  .badge-INFO { background:var(--info); }
+  .pill { display:inline-block; padding:1px 6px; border:1px solid var(--border); border-radius:999px; font:10.5px ui-monospace,monospace; color:var(--muted); margin-left:6px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { background:var(--alt); color:var(--muted); font:600 11px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.04em; }
+  .mono { font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; }
+  footer { margin-top:26px; padding-top:12px; border-top:1px solid var(--border); color:var(--muted); font:11.5px ui-monospace,monospace; }
+  @media (max-width:900px) { .hero { grid-template-columns:1fr 1fr; } }
 </style>
 </head>
 <body>
-  <h1>casegraph report — {{.CaseName}}</h1>
-  <div class="meta">Target: {{.TargetPath}} · Generated by casegraph {{.Version}} · Offline, zero external assets</div>
-  <div class="cards">
-    <div class="card"><b>{{.EvidenceCount}}</b>Evidence</div>
-    <div class="card"><b>{{.NodeCount}}</b>Entities</div>
-    <div class="card"><b>{{.EdgeCount}}</b>Edges</div>
-    <div class="card"><b>{{.RunCount}}</b>Skill Runs</div>
-    <div class="card"><b>{{.FactCount}}</b>Anchored Facts</div>
-    <div class="card"><b>{{.CorrCount}}</b>Correlations</div>
-    <div class="card"><b>{{.CritCount}}</b>CRITICAL</div>
-    <div class="card"><b>{{.HighCount}}</b>HIGH</div>
+<header>
+  <div>
+    <h1>casegraph</h1>
+    <div class="meta">case={{.CaseName}} · target={{.TargetPath}} · engine=v{{.Version}}</div>
   </div>
+  <div class="meta">Zero-CDN static report · CSP default-src 'none' · SHA-256 anchored facts</div>
+</header>
 
-  {{if .Correlations}}
-  <h2>Cross-Tool Correlations</h2>
-  <table>
-    <thead><tr><th>Severity</th><th>Rule</th><th>ATT&amp;CK</th><th>Title</th><th>Anchor</th><th>SHA-256</th></tr></thead>
-    <tbody>
-    {{range .Correlations}}
-      <tr>
-        <td><span class="sev sev-{{.Severity}}">{{.Severity}}</span></td>
-        <td class="mono">{{.RuleID}}</td>
-        <td class="mono">{{.Attack}}</td>
-        <td>{{.Title}}</td>
-        <td class="mono">{{.AnchorRef}}</td>
-        <td class="mono">{{.ShortSHA}}</td>
-      </tr>
-    {{end}}
-    </tbody>
-  </table>
+<section class="hero">
+  <div class="kpi collapse">
+    <span class="num">{{.FactCount}} facts → {{.ChainCount}} chains ({{.CompressionPercent}}% collapsed)</span>
+    <span class="lbl">Cross-tool noise reduction · {{.CorrelatedChains}} correlated multi-tool chain(s)</span>
+  </div>
+  <div class="kpi"><span class="num">{{.CriticalCount}} / {{.HighCount}}</span><span class="lbl">Critical / High</span></div>
+  <div class="kpi"><span class="num">{{.NodeCount}}</span><span class="lbl">Entities</span></div>
+  <div class="kpi"><span class="num">{{.EdgeCount}}</span><span class="lbl">Directed Edges</span></div>
+  <div class="kpi"><span class="num">{{.EvidenceCount}}</span><span class="lbl">Evidence Files</span></div>
+</section>
+
+{{if .ChokePoints}}
+<h2>Choke-Point Remediation Priority</h2>
+<table>
+  <thead><tr><th>Observable</th><th>Kind</th><th>High/Crit Facts</th><th>Chains</th><th>Collectors</th><th>Recommended Action</th></tr></thead>
+  <tbody>
+  {{range .ChokePoints}}
+    <tr>
+      <td class="mono">{{.Label}}</td>
+      <td class="mono">{{.Kind}}</td>
+      <td class="mono">{{.Disconnected}} / {{.FactCount}}</td>
+      <td class="mono">{{.ChainCount}}</td>
+      <td class="mono">{{.Collectors}}</td>
+      <td>{{.Action}}</td>
+    </tr>
   {{end}}
+  </tbody>
+</table>
+{{end}}
 
-  <h2>Anchored Facts</h2>
-  <table>
-    <thead><tr><th>Severity</th><th>Collector</th><th>Rule</th><th>ATT&amp;CK</th><th>Title</th><th>Source</th><th>Anchor</th><th>SHA-256</th></tr></thead>
-    <tbody>
-    {{range .Facts}}
-      <tr>
-        <td><span class="sev sev-{{.Severity}}">{{.Severity}}</span></td>
-        <td class="mono">{{.SkillID}}</td>
-        <td class="mono">{{.RuleID}}</td>
-        <td class="mono">{{.Attack}}</td>
-        <td>{{.Title}}</td>
-        <td class="mono">{{.SourcePath}}</td>
-        <td class="mono">{{.AnchorRef}}</td>
-        <td class="mono">{{.ShortSHA}}</td>
-      </tr>
-    {{end}}
-    </tbody>
-  </table>
+{{if .Chains}}
+<h2>Ranked Attack &amp; Exposure Chains ({{.ChainCount}})</h2>
+{{range .Chains}}
+<article class="chain-card {{if .Correlated}}correlated{{end}}">
+  <div class="chain-head">
+    <div class="chain-title"><span class="badge badge-{{.Severity}}">{{.Severity}}</span> {{.ID}} — {{.Title}}{{if .Correlated}}<span class="pill">CORRELATED</span>{{end}}</div>
+    <div class="meta">score={{.Score}}</div>
+  </div>
+  <div class="chain-meta">{{.Summary}} · collectors=[{{.Collectors}}]{{if .Techniques}} · ATT&amp;CK=[{{.Techniques}}]{{end}}</div>
+  {{if .Nodes}}
+  <div class="svg-scroll">
+    <svg width="{{.SVGWidth}}" height="68" viewBox="0 0 {{.SVGWidth}} 68" xmlns="http://www.w3.org/2000/svg">
+      {{range $i, $n := .Nodes}}
+        {{if $i}}
+          <line x1="{{$n.ArrowX1}}" y1="34" x2="{{$n.ArrowX2}}" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
+          <path d="M {{$n.ArrowX2}} 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
+        {{end}}
+        <rect x="{{$n.X}}" y="12" width="168" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
+        <rect x="{{$n.X}}" y="12" width="4" height="44" rx="2" fill="{{$n.Color}}"/>
+        <text x="{{$n.X}}" y="29" dx="12" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">{{$n.Kind}}</text>
+        <text x="{{$n.X}}" y="45" dx="12" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">{{$n.Label}}</text>
+      {{end}}
+    </svg>
+  </div>
+  {{end}}
+</article>
+{{end}}
+{{end}}
 
-  <h2>Collector Execution Provenance</h2>
-  <table>
-    <thead><tr><th>ID</th><th>Skill</th><th>Status</th><th>Exit</th><th>Stdout SHA-256</th></tr></thead>
-    <tbody>
-    {{range .Runs}}
-      <tr>
-        <td class="mono">{{.ID}}</td>
-        <td class="mono">{{.SkillID}}</td>
-        <td class="mono">{{.Status}}</td>
-        <td class="mono">{{.ExitCode}}</td>
-        <td class="mono">{{.ShortSHA}}</td>
-      </tr>
-    {{end}}
-    </tbody>
-  </table>
+<h2>Anchored Facts ({{len .Facts}})</h2>
+<table>
+  <thead><tr><th>Severity</th><th>Rule</th><th>ATT&amp;CK</th><th>Title</th><th>Source</th><th>Anchor</th><th>SHA-256</th></tr></thead>
+  <tbody>
+  {{range .Facts}}
+    <tr>
+      <td><span class="badge badge-{{.Severity}}">{{.Severity}}</span></td>
+      <td class="mono">{{.RuleID}}</td>
+      <td class="mono">{{.Attack}}</td>
+      <td>{{.Title}}</td>
+      <td class="mono">{{.SourcePath}}</td>
+      <td class="mono">{{.AnchorRef}}</td>
+      <td class="mono">{{.SHA12}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+
+<footer>Generated offline by casegraph v{{.Version}} (MIT). All credential values are hashed to canonical 12-hex SHA-256 fingerprints before storage.</footer>
 </body>
 </html>
-`
+`))
 
-var parsedHTMLReport = template.Must(template.New("report").Parse(htmlReportTmpl))
-
-// ToHTML renders a self-contained, zero-CDN, zero-JS static HTML report escaped by html/template.
+// ToHTML renders a self-contained static HTML attack-path report with inline pure-SVG
+// chain diagrams, noise-reduction KPIs, choke-point rankings, and strict XSS escaping.
 func ToHTML(snap store.Snapshot, version string) ([]byte, error) {
-	type factRow struct {
-		Severity   string
-		SkillID    string
-		RuleID     string
-		Attack     string
-		Title      string
-		SourcePath string
-		AnchorRef  string
-		ShortSHA   string
+	rep := chains.Analyze(snap)
+
+	kindColors := map[string]string{
+		"cve": "#f85149", "package": "#fb7185", "workflow": "#3fb950",
+		"electron_app": "#f0883e", "file": "#58a6ff", "secret_fp": "#f85149",
+		"process": "#d29922", "hash": "#8b949e", "domain": "#a3e635",
+		"ip": "#fb923c", "user": "#2dd4bf", "host": "#38bdf8",
 	}
-	type runRow struct {
-		ID       int64
-		SkillID  string
-		Status   string
-		ExitCode int
-		ShortSHA string
+
+	var chainCards []htmlChainCard
+	for _, ch := range rep.Chains {
+		var tIDs []string
+		for _, t := range ch.Techniques {
+			tIDs = append(tIDs, t.ID)
+		}
+		var svgNodes []htmlChainSVGNode
+		for i, step := range ch.PathSteps {
+			kind, lbl := splitStep(step)
+			if len(lbl) > 20 {
+				lbl = lbl[:19] + "…"
+			}
+			col := kindColors[kind]
+			if col == "" {
+				col = "#93a0b8"
+			}
+			x := 8 + i*188
+			svgNodes = append(svgNodes, htmlChainSVGNode{
+				X:       x,
+				ArrowX1: x - 20,
+				ArrowX2: x - 1,
+				Kind:    kind,
+				Label:   lbl,
+				Color:   col,
+			})
+		}
+		w := 16 + len(svgNodes)*188
+		if w < 220 {
+			w = 220
+		}
+		chainCards = append(chainCards, htmlChainCard{
+			ID:         ch.ID,
+			Title:      ch.Title,
+			Severity:   ch.Severity,
+			Score:      ch.Score,
+			Summary:    ch.Summary,
+			Correlated: ch.Correlated,
+			Collectors: strings.Join(ch.Collectors, ", "),
+			Techniques: strings.Join(tIDs, ", "),
+			SVGWidth:   w,
+			Nodes:      svgNodes,
+		})
 	}
-	var facts, corrs []factRow
+
+	var chokeRows []htmlChokeRow
+	for _, cp := range rep.ChokePoints {
+		chokeRows = append(chokeRows, htmlChokeRow{
+			Kind:         cp.Kind,
+			Label:        cp.Label,
+			FactCount:    cp.FactCount,
+			ChainCount:   cp.ChainCount,
+			Disconnected: cp.Disconnected,
+			Collectors:   strings.Join(cp.Collectors, ", "),
+			Action:       cp.Action,
+		})
+	}
+
+	rows := make([]htmlFactRow, 0, len(snap.Facts))
+	crit, high := 0, 0
 	for _, f := range snap.Facts {
+		switch strings.ToUpper(f.Severity) {
+		case "CRITICAL":
+			crit++
+		case "HIGH":
+			high++
+		}
 		techs := attack.MapFact(f.RuleID, f.Title, f.Detail)
-		var tids []string
+		var ids []string
 		for _, t := range techs {
-			tids = append(tids, t.ID)
+			ids = append(ids, t.ID)
 		}
 		att := "-"
-		if len(tids) > 0 {
-			att = strings.Join(tids, ", ")
+		if len(ids) > 0 {
+			att = strings.Join(ids, ", ")
 		}
-		short := f.EvidenceSHA256
-		if len(short) > 12 {
-			short = short[:12]
+		sha12 := f.EvidenceSHA256
+		if len(sha12) > 12 {
+			sha12 = sha12[:12]
 		}
-		row := factRow{
-			Severity: f.Severity, SkillID: f.SkillID, RuleID: f.RuleID,
-			Attack: att, Title: f.Title, SourcePath: f.SourcePath,
-			AnchorRef: f.AnchorRef, ShortSHA: short,
-		}
-		facts = append(facts, row)
-		if f.SkillID == "correlate" || strings.HasPrefix(f.RuleID, "CORR-") {
-			corrs = append(corrs, row)
-		}
+		rows = append(rows, htmlFactRow{
+			Severity:   f.Severity,
+			RuleID:     f.RuleID,
+			Attack:     att,
+			Title:      f.Title,
+			SourcePath: f.SourcePath,
+			AnchorRef:  f.AnchorRef,
+			SHA12:      sha12,
+		})
 	}
-	runs := make([]runRow, 0, len(snap.SkillRuns))
-	for _, r := range snap.SkillRuns {
-		short := r.StdoutSHA256
-		if len(short) > 12 {
-			short = short[:12]
-		}
-		runs = append(runs, runRow{ID: r.ID, SkillID: r.SkillID, Status: r.Status, ExitCode: r.ExitCode, ShortSHA: short})
+
+	data := htmlReportData{
+		Version:            version,
+		CaseName:           snap.Summary.Case.Name,
+		TargetPath:         snap.Summary.Case.TargetPath,
+		EvidenceCount:      snap.Summary.EvidenceCount,
+		NodeCount:          snap.Summary.NodeCount,
+		EdgeCount:          snap.Summary.EdgeCount,
+		FactCount:          len(snap.Facts),
+		ChainCount:         rep.ChainCount,
+		CorrelatedChains:   rep.CorrelatedChains,
+		CompressionPercent: rep.CompressionPercent,
+		CriticalCount:      crit,
+		HighCount:          high,
+		ChokePoints:        chokeRows,
+		Chains:             chainCards,
+		Facts:              rows,
 	}
-	data := map[string]any{
-		"CaseName":      snap.Summary.Case.Name,
-		"TargetPath":    snap.Summary.Case.TargetPath,
-		"Version":       version,
-		"EvidenceCount": snap.Summary.EvidenceCount,
-		"NodeCount":     snap.Summary.NodeCount,
-		"EdgeCount":     snap.Summary.EdgeCount,
-		"RunCount":      snap.Summary.RunCount,
-		"FactCount":     snap.Summary.FactCount,
-		"CorrCount":     len(corrs),
-		"CritCount":     snap.Summary.FactsBySev["CRITICAL"],
-		"HighCount":     snap.Summary.FactsBySev["HIGH"],
-		"Correlations":  corrs,
-		"Facts":         facts,
-		"Runs":          runs,
-	}
+
 	var buf bytes.Buffer
-	if err := parsedHTMLReport.Execute(&buf, data); err != nil {
-		return nil, err
+	if err := htmlTmpl.Execute(&buf, data); err != nil {
+		return nil, fmt.Errorf("render html report: %w", err)
 	}
 	return buf.Bytes(), nil
+}
+
+func splitStep(s string) (string, string) {
+	if idx := strings.IndexByte(s, ':'); idx > 0 {
+		return s[:idx], s[idx+1:]
+	}
+	return "node", s
 }
