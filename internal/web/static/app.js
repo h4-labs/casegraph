@@ -508,29 +508,34 @@ function renderChains() {
     const steps = ch.path_steps || [];
     if (steps.length) {
       const sw = el("div", { class: "chain-svg-wrap" });
-      const width = Math.max(220, 16 + steps.length * 188);
+      const width = Math.max(200, 12 + steps.length * 164);
       const svg = svgEl("svg", { width, height: 68, viewBox: `0 0 ${width} 68` });
       steps.forEach((st, i) => {
         const ci = st.indexOf(":");
         const kind = ci > 0 ? st.slice(0, ci) : "node";
-        const lbl = ci > 0 ? st.slice(ci + 1) : st;
-        const x = 8 + i * 188;
+        let lbl = ci > 0 ? st.slice(ci + 1) : st;
+        const fullLbl = lbl;
+        if (lbl.includes("/") && (kind === "file" || kind === "workflow" || kind === "electron_app")) {
+          const parts = lbl.split("/");
+          if (parts[parts.length - 1]) lbl = parts[parts.length - 1];
+        }
+        const x = 6 + i * 164;
         if (i > 0) {
-          svg.appendChild(svgEl("line", { x1: x - 20, y1: 34, x2: x - 2, y2: 34, stroke: "#5fa8d3", "stroke-width": 1.6 }));
-          svg.appendChild(svgEl("path", { d: `M ${x - 2} 34 l -5 -3.5 l 0 7 z`, fill: "#5fa8d3" }));
+          svg.appendChild(svgEl("line", { x1: x - 18, y1: 34, x2: x - 1, y2: 34, stroke: "#5fa8d3", "stroke-width": 1.6 }));
+          svg.appendChild(svgEl("path", { d: `M ${x - 1} 34 l -5 -3.5 l 0 7 z`, fill: "#5fa8d3" }));
         }
         const g = svgEl("g", { class: "graph-node" });
-        g.appendChild(svgEl("rect", { x, y: 12, width: 168, height: 44 }));
+        g.appendChild(svgEl("rect", { x, y: 12, width: 146, height: 44 }));
         g.appendChild(svgEl("rect", { x, y: 12, width: 4, height: 44, fill: KIND_COLORS[kind] || "#94a3b8", stroke: "none" }));
-        g.appendChild(svgEl("text", { x: x + 12, y: 29, class: "graph-sub" }, kind));
-        g.appendChild(svgEl("text", { x: x + 12, y: 45, class: "graph-label" }, clip(lbl, 20)));
+        g.appendChild(svgEl("text", { x: x + 10, y: 29, class: "graph-sub" }, kind));
+        g.appendChild(svgEl("text", { x: x + 10, y: 45, class: "graph-label" }, clip(lbl, 19)));
         g.addEventListener("click", () => {
           inspect(`${ch.id} (${kind})`, [
             ["Step", st],
             ["Chain Score", ch.score],
             ["Facts", (ch.facts || []).map((f) => `[${f.severity}] ${f.rule_id}`).join("\n")],
           ]);
-          runTrace(`${kind}:${lbl}`);
+          runTrace(`${kind}:${fullLbl}`);
         });
         svg.appendChild(g);
       });

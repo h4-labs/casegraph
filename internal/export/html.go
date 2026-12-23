@@ -79,7 +79,7 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
 <title>casegraph report — {{.CaseName}}</title>
 <style>
-  :root { --bg:#0b0d12; --card:#131722; --alt:#191f2e; --border:#273043; --text:#e5e9f2; --muted:#93a0b8; --accent:#58a6ff; --crit:#f85149; --high:#f0883e; --med:#d29922; --low:#58a6ff; --info:#8b949e; --ok:#3fb950; }
+  :root { color-scheme:dark; --bg:#0b0d12; --card:#131722; --alt:#191f2e; --border:#273043; --text:#e5e9f2; --muted:#93a0b8; --accent:#58a6ff; --crit:#f85149; --high:#f0883e; --med:#d29922; --low:#58a6ff; --info:#8b949e; --ok:#3fb950; }
   * { box-sizing:border-box; }
   body { margin:0; padding:28px; background:var(--bg); color:var(--text); font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; max-width:1280px; margin-inline:auto; }
   header { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
@@ -105,10 +105,13 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
   .badge-LOW { background:var(--low); }
   .badge-INFO { background:var(--info); }
   .pill { display:inline-block; padding:1px 6px; border:1px solid var(--border); border-radius:999px; font:10.5px ui-monospace,monospace; color:var(--muted); margin-left:6px; }
-  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .tbl-scroll { overflow-x:auto; border-radius:8px; border:1px solid var(--border); background:var(--card); }
+  table { width:100%; border-collapse:collapse; }
   th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
-  th { background:var(--alt); color:var(--muted); font:600 11px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.04em; }
-  .mono { font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; }
+  th { background:var(--alt); color:var(--muted); font:600 11px ui-monospace,monospace; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+  .mono { font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .nw { white-space:nowrap; }
+  .wrap { overflow-wrap:anywhere; }
   footer { margin-top:26px; padding-top:12px; border-top:1px solid var(--border); color:var(--muted); font:11.5px ui-monospace,monospace; }
   @media (max-width:900px) { .hero { grid-template-columns:1fr 1fr; } }
 </style>
@@ -135,21 +138,23 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
 
 {{if .ChokePoints}}
 <h2>Choke-Point Remediation Priority</h2>
+<div class="tbl-scroll">
 <table>
-  <thead><tr><th>Observable</th><th>Kind</th><th>High/Crit Facts</th><th>Chains</th><th>Collectors</th><th>Recommended Action</th></tr></thead>
+  <thead><tr><th>Observable</th><th>Kind</th><th>High/Crit</th><th>Chains</th><th>Collectors</th><th>Recommended Action</th></tr></thead>
   <tbody>
   {{range .ChokePoints}}
     <tr>
-      <td class="mono">{{.Label}}</td>
-      <td class="mono">{{.Kind}}</td>
-      <td class="mono">{{.Disconnected}} / {{.FactCount}}</td>
-      <td class="mono">{{.ChainCount}}</td>
+      <td class="mono wrap">{{.Label}}</td>
+      <td class="mono nw">{{.Kind}}</td>
+      <td class="mono nw">{{.Disconnected}} / {{.FactCount}}</td>
+      <td class="mono nw">{{.ChainCount}}</td>
       <td class="mono">{{.Collectors}}</td>
       <td>{{.Action}}</td>
     </tr>
   {{end}}
   </tbody>
 </table>
+</div>
 {{end}}
 
 {{if .Chains}}
@@ -169,10 +174,10 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
           <line x1="{{$n.ArrowX1}}" y1="34" x2="{{$n.ArrowX2}}" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
           <path d="M {{$n.ArrowX2}} 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
         {{end}}
-        <rect x="{{$n.X}}" y="12" width="168" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
+        <rect x="{{$n.X}}" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
         <rect x="{{$n.X}}" y="12" width="4" height="44" rx="2" fill="{{$n.Color}}"/>
-        <text x="{{$n.X}}" y="29" dx="12" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">{{$n.Kind}}</text>
-        <text x="{{$n.X}}" y="45" dx="12" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">{{$n.Label}}</text>
+        <text x="{{$n.X}}" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">{{$n.Kind}}</text>
+        <text x="{{$n.X}}" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">{{$n.Label}}</text>
       {{end}}
     </svg>
   </div>
@@ -182,22 +187,24 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
 {{end}}
 
 <h2>Anchored Facts ({{len .Facts}})</h2>
+<div class="tbl-scroll">
 <table>
   <thead><tr><th>Severity</th><th>Rule</th><th>ATT&amp;CK</th><th>Title</th><th>Source</th><th>Anchor</th><th>SHA-256</th></tr></thead>
   <tbody>
   {{range .Facts}}
     <tr>
-      <td><span class="badge badge-{{.Severity}}">{{.Severity}}</span></td>
-      <td class="mono">{{.RuleID}}</td>
-      <td class="mono">{{.Attack}}</td>
+      <td class="nw"><span class="badge badge-{{.Severity}}">{{.Severity}}</span></td>
+      <td class="mono wrap">{{.RuleID}}</td>
+      <td class="mono nw">{{.Attack}}</td>
       <td>{{.Title}}</td>
-      <td class="mono">{{.SourcePath}}</td>
-      <td class="mono">{{.AnchorRef}}</td>
-      <td class="mono">{{.SHA12}}</td>
+      <td class="mono wrap">{{.SourcePath}}</td>
+      <td class="mono wrap">{{.AnchorRef}}</td>
+      <td class="mono nw">{{.SHA12}}</td>
     </tr>
   {{end}}
   </tbody>
 </table>
+</div>
 
 <footer>Generated offline by casegraph v{{.Version}} (MIT). All credential values are hashed to canonical 12-hex SHA-256 fingerprints before storage.</footer>
 </body>
@@ -225,26 +232,33 @@ func ToHTML(snap store.Snapshot, version string) ([]byte, error) {
 		var svgNodes []htmlChainSVGNode
 		for i, step := range ch.PathSteps {
 			kind, lbl := splitStep(step)
-			if len(lbl) > 20 {
-				lbl = lbl[:19] + "…"
+			// Prefer crisp basenames for filesystem paths so SVG chain nodes stay unambiguous.
+			if strings.Contains(lbl, "/") && (kind == "file" || kind == "workflow" || kind == "electron_app") {
+				parts := strings.Split(lbl, "/")
+				if last := parts[len(parts)-1]; last != "" {
+					lbl = last
+				}
+			}
+			if len(lbl) > 19 {
+				lbl = lbl[:18] + "…"
 			}
 			col := kindColors[kind]
 			if col == "" {
 				col = "#93a0b8"
 			}
-			x := 8 + i*188
+			x := 6 + i*164
 			svgNodes = append(svgNodes, htmlChainSVGNode{
 				X:       x,
-				ArrowX1: x - 20,
+				ArrowX1: x - 18,
 				ArrowX2: x - 1,
 				Kind:    kind,
 				Label:   lbl,
 				Color:   col,
 			})
 		}
-		w := 16 + len(svgNodes)*188
-		if w < 220 {
-			w = 220
+		w := 12 + len(svgNodes)*164
+		if w < 200 {
+			w = 200
 		}
 		chainCards = append(chainCards, htmlChainCard{
 			ID:         ch.ID,
