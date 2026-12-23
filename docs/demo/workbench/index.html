@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>casegraph — Interactive Workbench Demo (Static, Zero Backend)</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">casegraph</span>
+      <span id="case-title" class="brand-meta">loading demo bundle...</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="chains" type="button">Attack Chains</button>
+      <button class="tab" data-view="investigation" type="button">Investigation</button>
+      <button class="tab" data-view="entities" type="button">Entities</button>
+      <button class="tab" data-view="correlations" type="button">Correlations</button>
+      <button class="tab" data-view="timeline" type="button">Timeline</button>
+      <button class="tab" data-view="attack" type="button">ATT&amp;CK</button>
+      <button class="tab" data-view="facts" type="button">Facts</button>
+      <button class="tab" data-view="skills" type="button">Skills</button>
+    </nav>
+    <div class="actions">
+      <button id="btn-verify" class="btn" type="button">Verify Hashes</button>
+      <a class="btn" href="../">Static HTML</a>
+      <a class="btn" href="../exports/bloodhound-opengraph.json" download>OpenGraph</a>
+      <a class="btn" href="../exports/attack-navigator.json" download>Navigator</a>
+      <a class="btn" href="../exports/case.stix.json" download>STIX</a>
+      <a class="btn" href="../exports/case.ocsf.jsonl" download>OCSF</a>
+      <a class="btn" href="../exports/case.sarif.json" download>SARIF</a>
+      <a class="btn" href="https://github.com/h4-labs/casegraph">GitHub</a>
+    </div>
+  </header>
+
+  <section id="metrics" class="metrics"></section>
+  <section id="verify-banner" class="banner hidden"></section>
+
+  <main class="workspace">
+    <section class="canvas-pane">
+      <div class="toolbar">
+        <input id="filter-search" type="search" placeholder="Filter by rule, path, hash, host, domain, ATT&amp;CK...">
+        <select id="filter-sev">
+          <option value="ALL">All severities</option>
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+          <option value="INFO">INFO</option>
+        </select>
+        <select id="filter-kind">
+          <option value="ALL">All entity kinds</option>
+        </select>
+        <button id="btn-reset-zoom" class="btn" type="button">Reset View</button>
+      </div>
+      <div id="view-chains" class="view active">
+        <div id="chains-wrap" class="table-wrap"></div>
+      </div>
+      <div id="view-investigation" class="view">
+        <svg id="svg-investigation" class="graph-svg" viewBox="0 0 1120 620"></svg>
+      </div>
+      <div id="view-entities" class="view">
+        <svg id="svg-entities" class="graph-svg" viewBox="0 0 1120 620"></svg>
+      </div>
+      <div id="view-correlations" class="view">
+        <div id="correlations-wrap" class="table-wrap"></div>
+      </div>
+      <div id="view-timeline" class="view">
+        <div id="timeline-wrap" class="table-wrap"></div>
+      </div>
+      <div id="view-attack" class="view">
+        <div id="attack-wrap" class="table-wrap"></div>
+      </div>
+      <div id="view-facts" class="view">
+        <div id="facts-table-wrap" class="table-wrap"></div>
+      </div>
+      <div id="view-skills" class="view">
+        <div id="skills-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <h2>Evidence Inspector</h2>
+      <div id="inspector-body" class="inspector-body">
+        Click any attack chain node, choke-point row, fact, or entity to trace blast radius and generate SPL / KQL / Zeek hunt queries — running 100% locally in your browser against the verified v0.5.1 benchmark bundle.
+      </div>
+    </aside>
+  </main>
+
+  <script src="./demo-shim.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

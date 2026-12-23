@@ -4,7 +4,7 @@
 
 `casegraph` collapses noisy outputs from existing DFIR, AppSec, secret, CI, SBOM, and IDS tools into ranked attack chains and single-fix choke points — inside one static pure-Go binary (`CGO_ENABLED=0`) over SQLite WAL (`modernc.org/sqlite`), with zero Docker, zero database server, zero CDN, and zero raw secrets stored.
 
-**[Static HTML Demo Report (zero install)](https://h4-labs.github.io/casegraph/)** · [Architecture](docs/ARCHITECTURE.md) · [Skill Spec](docs/SKILL_SPEC.md) · [v0.5.0 Auto Benchmark](docs/v050-auto-benchmark-2026-12.md) · [EVTX Benchmark](docs/evtx-benchmark-2026-12.md)
+**[Interactive 8-Tab Workbench Demo](https://h4-labs.github.io/casegraph/workbench/)** · **[Static SVG Report](https://h4-labs.github.io/casegraph/)** · [Architecture](docs/ARCHITECTURE.md) · [v0.5.0 Auto Benchmark](docs/v050-auto-benchmark-2026-12.md) · [Real-Repo Dogfood](docs/real-repo-dogfood-2026-12.md) · [EVTX Benchmark](docs/evtx-benchmark-2026-12.md)
 
 ## Why It Exists
 

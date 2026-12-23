@@ -1,0 +1,2151 @@
+{
+  "id": "bundle--8b55f5b6-11c6-55a7-b5d0-0c7e656911c8",
+  "objects": [
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "id": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "identity_class": "system",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "casegraph (0.5.1)",
+      "spec_version": "2.1",
+      "type": "identity"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "id": "vulnerability--7d17812b-a25b-5824-99e6-3d54490ecbd6",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CVE-2026-4242",
+      "spec_version": "2.1",
+      "type": "vulnerability"
+    },
+    {
+      "id": "domain-name--a46f4057-cbb5-56c9-88aa-5eaa353683ef",
+      "spec_version": "2.1",
+      "type": "domain-name",
+      "value": "beacon.example"
+    },
+    {
+      "id": "file--69ed9337-cc90-5686-8758-1b1a094f2253",
+      "name": "/tmp/cg_wb_in/.github/workflows/ci.yml",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "name": "/tmp/cg_wb_in/app.js",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--f880a945-0bc4-5b04-b50f-db1f8db93cff",
+      "name": "bom_drop.whatever",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--07515dd6-8457-50f7-967e-413d769c5472",
+      "name": "ci_drop.txt",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--403a8cda-a991-55b3-a879-fe533e39f132",
+      "name": "DE_104_system_log_cleared.evtx",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--9979128b-7dc8-5aab-ad4d-2b054bd11e02",
+      "name": "DE_1102_security_log_cleared.evtx",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--4f97c8ea-98ef-5003-a686-31f6512e81a8",
+      "name": "DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--5e4b0eaf-a812-5fd4-9738-bff8fed4a7ce",
+      "name": "apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--6beb83fd-b7d8-511c-95f5-b39bc4b09607",
+      "name": "ids_stream.log",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--195f2e7d-300a-50f2-85d5-46fabbef4a86",
+      "name": "leaks_drop.json",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--1a4907d2-802b-5ae1-a1f4-51b28ff5d0c3",
+      "name": "net_meta.ndjson",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--7ebcd287-d1a6-5512-b07c-43f75d98f725",
+      "name": "js-eval.yaml",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--990fd32c-d23c-5854-ab99-8a8c357e3f52",
+      "name": "sast_drop.dat",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--ab2304dc-1ce0-5a12-b363-352a9ceae9fd",
+      "name": "sca_drop.bin",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--f92a6368-2c9f-52f4-8c0b-cc8fc7907ba4",
+      "name": "yara_rule.yar",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--c86a679e-4e7d-5498-b2e9-46c00633761a",
+      "name": "yr_hits.log",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "file--0e5bdc75-9f34-5beb-95e0-a5f4eb692cb1",
+      "name": "package-lock.json",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "11be815d9041bbfa86bd04154060cf28c0c4e8daaf1eda26dddc5c54db0165c8"
+      },
+      "id": "file--aa81f244-bafa-52c9-a810-1facd9711cf2",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
+      },
+      "id": "file--5d47fe65-13dc-5020-b6bf-8f0d0f049fc5",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "329b2a8c70d43789e03bad581e971c4f84aeb2852c5a7c960fa57454225e5199"
+      },
+      "id": "file--1e5340b2-5144-5595-9821-3022acc77262",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "35cb296bf433ae3604dff65b1cb1034a9002fa91b5c93eebb5797ec1af1a3846"
+      },
+      "id": "file--4ee695d9-42fa-5210-b016-454576be72f8",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c"
+      },
+      "id": "file--e17713dd-a2db-5cdf-b62d-342a648e7496",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "54d661a75ac65b29b42fef82c66adedc0857b00635a44d02222fbba282046f53"
+      },
+      "id": "file--277ad78f-341c-5380-9add-c19d6f750791",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "5579cdca073ee4864ea82d656aa2d25400b5c1e85b8e688db5d85f6dc558c2af"
+      },
+      "id": "file--8322bbfe-37cd-57aa-8a01-f10c96e7362f",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "5856d9ac4c58f4a5bbc6799dc57c04bb4b07bc850f0bd2b8e78f603990a4fab4"
+      },
+      "id": "file--fc86a02c-1d27-5055-82a6-b34912491399",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "70908f9bbc59198febe0d1ca0e34a9e79c68f5053a39a0ba0c6f6cec9ed1a875"
+      },
+      "id": "file--f7280f63-ae31-55cb-8b09-40a8e509073e",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "83d645fbebe0dc4cbebeb9099631745a15170601475eb5d8c5dcea21e66f05c6"
+      },
+      "id": "file--62b7f372-4681-5351-a662-011c04108a91",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48"
+      },
+      "id": "file--d4cfa3d9-a79d-54e8-94ca-c3d70074344b",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "a0615707b547a2ac254688fd725c3c590f62440fc9b7947c2843dd40498a39e8"
+      },
+      "id": "file--d0b58f7f-8d82-5f4b-bb43-d36887f0c258",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "a623b11315eacd9732da5ebeabdb7c72d0f641fdf0ec5d2ec43e360abd13837e"
+      },
+      "id": "file--bde5b4e8-b5c0-50a2-9393-65cc32993097",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "b4b57057671508147a75df631d5ae143b483044d7c0c8c2c78000268971382f7"
+      },
+      "id": "file--e996623d-1144-5e24-8aa5-c6b9c08f499f",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "dc4f8d4b400add42500d8612b34d5003687e2f76dfb44a74fb7d14158f5246fb"
+      },
+      "id": "file--f9270000-d6f4-5b0a-b70f-7e02d3c127cb",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "e2cb314c48685d9daf24c00e1d3bd072e0536ce8e7544c2f0b1ea47b916923f1"
+      },
+      "id": "file--95784ba7-4543-5f59-881b-17ab53641ee4",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "hashes": {
+        "SHA-256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
+      },
+      "id": "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+      "spec_version": "2.1",
+      "type": "file"
+    },
+    {
+      "id": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "spec_version": "2.1",
+      "type": "ipv4-addr",
+      "value": "10.0.0.5"
+    },
+    {
+      "id": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "spec_version": "2.1",
+      "type": "ipv4-addr",
+      "value": "203.0.113.42"
+    },
+    {
+      "id": "software--00034ecd-75c7-5daa-8a31-f5ed903af79a",
+      "name": "demo-app@1.0.0",
+      "spec_version": "2.1",
+      "type": "software",
+      "x_casegraph_purl": "pkg:npm/demo-app@1.0.0"
+    },
+    {
+      "id": "software--6847ca4f-0293-50d7-b785-2d6e2682e7ba",
+      "name": "pkg:npm/hono@4.0.0",
+      "spec_version": "2.1",
+      "type": "software",
+      "x_casegraph_purl": "pkg:npm/hono@4.0.0"
+    },
+    {
+      "command_line": "c:\\users\\ieuser\\desktop\\info.rar\\jjs.exe",
+      "id": "process--459f057c-64e8-5759-83cc-aa723714626b",
+      "spec_version": "2.1",
+      "type": "process"
+    },
+    {
+      "command_line": "c:\\users\\public\\byov\\zam64\\ppldump.exe",
+      "id": "process--a394294d-c326-5e73-afc6-b1390bc959cd",
+      "spec_version": "2.1",
+      "type": "process"
+    },
+    {
+      "command_line": "c:\\windows\\system32\\svchost.exe",
+      "id": "process--22194c5b-b85b-5e28-a946-13368c4a5d96",
+      "spec_version": "2.1",
+      "type": "process"
+    },
+    {
+      "account_login": "msedgewin10\\ieuser",
+      "id": "user-account--cef2ebba-c54b-526a-aa8c-a65a357ecdc7",
+      "spec_version": "2.1",
+      "type": "user-account"
+    },
+    {
+      "account_login": "user01",
+      "id": "user-account--601345a5-6545-59f8-bd53-7453789e087d",
+      "spec_version": "2.1",
+      "type": "user-account"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--c057bd4e-ac7f-552a-945e-ebc98307118f",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--69ed9337-cc90-5686-8758-1b1a094f2253",
+      "spec_version": "2.1",
+      "target_ref": "file--e17713dd-a2db-5cdf-b62d-342a648e7496",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--345425d6-34b8-5ed3-8d85-4aaa3bb88913",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "spec_version": "2.1",
+      "target_ref": "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--7519bf43-6746-521a-9a0d-cef335baca01",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--f880a945-0bc4-5b04-b50f-db1f8db93cff",
+      "spec_version": "2.1",
+      "target_ref": "file--d4cfa3d9-a79d-54e8-94ca-c3d70074344b",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--fb93287a-a643-5389-9845-316e3c46d207",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--07515dd6-8457-50f7-967e-413d769c5472",
+      "spec_version": "2.1",
+      "target_ref": "file--aa81f244-bafa-52c9-a810-1facd9711cf2",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--1d34d59a-2d2e-52e6-a076-554bf9b62072",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--403a8cda-a991-55b3-a879-fe533e39f132",
+      "spec_version": "2.1",
+      "target_ref": "file--8322bbfe-37cd-57aa-8a01-f10c96e7362f",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--14acb178-8882-52fa-bc2e-1be97b594488",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--9979128b-7dc8-5aab-ad4d-2b054bd11e02",
+      "spec_version": "2.1",
+      "target_ref": "file--d0b58f7f-8d82-5f4b-bb43-d36887f0c258",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--88e776c3-84c5-5312-aa57-ff8cfeb5f7f3",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--4f97c8ea-98ef-5003-a686-31f6512e81a8",
+      "spec_version": "2.1",
+      "target_ref": "file--1e5340b2-5144-5595-9821-3022acc77262",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--193d916c-e07c-5bc4-a93d-ab93f07f82ef",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--5e4b0eaf-a812-5fd4-9738-bff8fed4a7ce",
+      "spec_version": "2.1",
+      "target_ref": "file--bde5b4e8-b5c0-50a2-9393-65cc32993097",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--11a74fcc-d448-56d1-9677-6912ea4ce53a",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--6beb83fd-b7d8-511c-95f5-b39bc4b09607",
+      "spec_version": "2.1",
+      "target_ref": "file--5d47fe65-13dc-5020-b6bf-8f0d0f049fc5",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--576ed539-21b0-56bc-9045-b989fdac08a0",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--195f2e7d-300a-50f2-85d5-46fabbef4a86",
+      "spec_version": "2.1",
+      "target_ref": "file--4ee695d9-42fa-5210-b016-454576be72f8",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--be07ccf0-5ffb-5cc9-8550-d3acf4a43577",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--1a4907d2-802b-5ae1-a1f4-51b28ff5d0c3",
+      "spec_version": "2.1",
+      "target_ref": "file--f9270000-d6f4-5b0a-b70f-7e02d3c127cb",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--cb9849a2-3f27-54f7-9e4f-7e522e94f01e",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--7ebcd287-d1a6-5512-b07c-43f75d98f725",
+      "spec_version": "2.1",
+      "target_ref": "file--fc86a02c-1d27-5055-82a6-b34912491399",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--a24efde0-ffb8-5950-ab49-44002e36a735",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--990fd32c-d23c-5854-ab99-8a8c357e3f52",
+      "spec_version": "2.1",
+      "target_ref": "file--e996623d-1144-5e24-8aa5-c6b9c08f499f",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--5ccbb99e-6932-5da3-a416-050e0e91b2d6",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--ab2304dc-1ce0-5a12-b363-352a9ceae9fd",
+      "spec_version": "2.1",
+      "target_ref": "file--62b7f372-4681-5351-a662-011c04108a91",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--3ad4e809-da0a-57b6-9937-115a929fe5fd",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--f92a6368-2c9f-52f4-8c0b-cc8fc7907ba4",
+      "spec_version": "2.1",
+      "target_ref": "file--277ad78f-341c-5380-9add-c19d6f750791",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--4b82d4d2-f3e3-5ee4-b159-6ba013725a96",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--c86a679e-4e7d-5498-b2e9-46c00633761a",
+      "spec_version": "2.1",
+      "target_ref": "file--95784ba7-4543-5f59-881b-17ab53641ee4",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "depends_on",
+      "id": "relationship--f8ae93ab-3dd9-5179-9882-515731e7c821",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "software--00034ecd-75c7-5daa-8a31-f5ed903af79a",
+      "spec_version": "2.1",
+      "target_ref": "software--6847ca4f-0293-50d7-b785-2d6e2682e7ba",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "affected_by",
+      "id": "relationship--c4da259f-1e4f-58e6-ab25-b8c0d7324e9e",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "has",
+      "source_ref": "software--6847ca4f-0293-50d7-b785-2d6e2682e7ba",
+      "spec_version": "2.1",
+      "target_ref": "vulnerability--7d17812b-a25b-5824-99e6-3d54490ecbd6",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "connected_to",
+      "id": "relationship--d1902673-bd9b-59af-9ca4-b7c8e93c567e",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "queried_domain",
+      "id": "relationship--56f2f8d6-afef-595f-bf38-aaf117b1eb09",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "spec_version": "2.1",
+      "target_ref": "domain-name--a46f4057-cbb5-56c9-88aa-5eaa353683ef",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "connected_to",
+      "id": "relationship--94702294-30f0-5f2f-b5f4-4fb0897f8ecb",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "served_hash",
+      "id": "relationship--f09fda28-2449-590f-a166-25e82474d400",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "spec_version": "2.1",
+      "target_ref": "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "served_hash",
+      "id": "relationship--243850b2-749c-58c2-97d3-fe3d215d2bf4",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "spec_version": "2.1",
+      "target_ref": "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "contains_pkg",
+      "id": "relationship--cc7e6395-19c3-5271-877b-b0a25743f422",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "file--0e5bdc75-9f34-5beb-95e0-a5f4eb692cb1",
+      "spec_version": "2.1",
+      "target_ref": "software--6847ca4f-0293-50d7-b785-2d6e2682e7ba",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "has_sha256",
+      "id": "relationship--391b8261-e24f-519d-abf1-bc8897dd3772",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "process--a394294d-c326-5e73-afc6-b1390bc959cd",
+      "spec_version": "2.1",
+      "target_ref": "file--f7280f63-ae31-55cb-8b09-40a8e509073e",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "interacted_with",
+      "id": "relationship--84c128d2-e34f-5d99-b479-d2154b260eaa",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "process--459f057c-64e8-5759-83cc-aa723714626b",
+      "spec_version": "2.1",
+      "target_ref": "process--22194c5b-b85b-5e28-a946-13368c4a5d96",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "Route bypass (anchor=sbom:vuln:CVE-2026-4242)",
+      "id": "indicator--f4aa0cbf-5fac-583b-ae4c-ee8de7d40cbb",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "critical",
+        "cyclonedx-json"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "SBOM-VULN-CVE-2026-4242: SBOM vulnerability CVE-2026-4242",
+      "pattern": "[file:hashes.'SHA-256' = '8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "external_references": [
+        {
+          "external_id": "T1195.002",
+          "source_name": "mitre-attack"
+        }
+      ],
+      "id": "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "T1195.002 Supply Chain Compromise: Compromise Software Supply Chain",
+      "spec_version": "2.1",
+      "type": "attack-pattern"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--cd79e494-e816-5083-b3fd-b5ea17bd8cd2",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--f4aa0cbf-5fac-583b-ae4c-ee8de7d40cbb",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "external_references": [
+        {
+          "external_id": "T1190",
+          "source_name": "mitre-attack"
+        }
+      ],
+      "id": "attack-pattern--c08bc326-2228-5181-a2cf-2f2e54618a64",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "T1190 Exploit Public-Facing Application",
+      "spec_version": "2.1",
+      "type": "attack-pattern"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--552a5b24-027c-564d-bb2a-6a8de4fed9df",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--f4aa0cbf-5fac-583b-ae4c-ee8de7d40cbb",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--c08bc326-2228-5181-a2cf-2f2e54618a64",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--825d2cee-37a5-5eb5-9cd4-b2e1a61a6a9a",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--f4aa0cbf-5fac-583b-ae4c-ee8de7d40cbb",
+      "spec_version": "2.1",
+      "target_ref": "software--6847ca4f-0293-50d7-b785-2d6e2682e7ba",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--44b2bf57-7928-5c65-98c2-f09b96314fbf",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--f4aa0cbf-5fac-583b-ae4c-ee8de7d40cbb",
+      "spec_version": "2.1",
+      "target_ref": "vulnerability--7d17812b-a25b-5824-99e6-3d54490ecbd6",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "pkg=hono | installed=4.0.0 | fixed=4.0.9 | type=npm (anchor=trivy:vuln:CVE-2026-4242:hono@4.0.0)",
+      "id": "indicator--fa00acc1-3411-5e69-8bfd-91d3be5c163f",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "critical",
+        "trivy-json"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "TRIVY-CVE-2026-4242: Synthetic route bypass",
+      "pattern": "[file:hashes.'SHA-256' = '83d645fbebe0dc4cbebeb9099631745a15170601475eb5d8c5dcea21e66f05c6']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--a6014e9f-672f-5bff-aa75-2628648cfda2",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--fa00acc1-3411-5e69-8bfd-91d3be5c163f",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--3bccf497-7421-5729-bbb9-f7ad793251fb",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--fa00acc1-3411-5e69-8bfd-91d3be5c163f",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--c08bc326-2228-5181-a2cf-2f2e54618a64",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--55a48a44-e1a1-558a-b77e-5f00eafccc27",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--fa00acc1-3411-5e69-8bfd-91d3be5c163f",
+      "spec_version": "2.1",
+      "target_ref": "software--6847ca4f-0293-50d7-b785-2d6e2682e7ba",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--19278f3c-bb36-5a91-9d64-48f390cad8e2",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--fa00acc1-3411-5e69-8bfd-91d3be5c163f",
+      "spec_version": "2.1",
+      "target_ref": "vulnerability--7d17812b-a25b-5824-99e6-3d54490ecbd6",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--21664b93-cdb1-5bea-ad1e-d0d0b7c0cd31",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--fa00acc1-3411-5e69-8bfd-91d3be5c163f",
+      "spec_version": "2.1",
+      "target_ref": "file--0e5bdc75-9f34-5beb-95e0-a5f4eb692cb1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "The exact same SHA-256 credential fingerprint was observed independently by two or more collectors (for example an AI coding agent store and a repository file). | collectors=secretscan,trivy-json | facts=13,18 (anchor=corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[13,18])",
+      "id": "indicator--87d5a2cd-814e-535c-a2dc-37214b0ec83e",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "critical",
+        "correlate"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CORR-001: Cross-store secret persistence across multiple collectors (secret_fp:d04bdcb45583)",
+      "pattern": "[file:hashes.'SHA-256' = 'ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "external_references": [
+        {
+          "external_id": "T1552.001",
+          "source_name": "mitre-attack"
+        }
+      ],
+      "id": "attack-pattern--543bc6b7-ab9a-5cde-a0fe-8baf7281add9",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "T1552.001 Unsecured Credentials: Credentials In Files",
+      "spec_version": "2.1",
+      "type": "attack-pattern"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--aeb5833d-346e-545c-b2ba-cfcb9f39bb29",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--87d5a2cd-814e-535c-a2dc-37214b0ec83e",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--543bc6b7-ab9a-5cde-a0fe-8baf7281add9",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--dadc2956-56d8-5055-b37f-903ccfa28b00",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--87d5a2cd-814e-535c-a2dc-37214b0ec83e",
+      "spec_version": "2.1",
+      "target_ref": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--decae26c-2ae9-5ac4-bc42-3b8e3b8dc385",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--87d5a2cd-814e-535c-a2dc-37214b0ec83e",
+      "spec_version": "2.1",
+      "target_ref": "file--0e5bdc75-9f34-5beb-95e0-a5f4eb692cb1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "A host or YARA detection and a Suricata/Zeek file observation reference the exact same SHA-256 hash. | entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f | primary=[19] secondary=[12,15] (anchor=corr:CORR-008:entity=hash:5:facts=[12,15,19])",
+      "id": "indicator--776c2b33-4f37-5340-9e30-30adacf72b77",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "critical",
+        "correlate"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CORR-008: Host alert shares file hash with IDS or network telemetry (ebb64c4ed0e0)",
+      "pattern": "[file:hashes.'SHA-256' = 'ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "external_references": [
+        {
+          "external_id": "T1071.001",
+          "source_name": "mitre-attack"
+        }
+      ],
+      "id": "attack-pattern--6d79d39a-ad56-53f0-ade9-9bb922df2a66",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "T1071.001 Application Layer Protocol: Web Protocols",
+      "spec_version": "2.1",
+      "type": "attack-pattern"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--b767ef1f-844b-5c67-bb90-4f03691db4e2",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--776c2b33-4f37-5340-9e30-30adacf72b77",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--6d79d39a-ad56-53f0-ade9-9bb922df2a66",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--21f68150-67df-5f9b-8b43-5dffcff188d1",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--776c2b33-4f37-5340-9e30-30adacf72b77",
+      "spec_version": "2.1",
+      "target_ref": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--cc50d91c-892d-5643-9fd6-aa118b6b7fb3",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--776c2b33-4f37-5340-9e30-30adacf72b77",
+      "spec_version": "2.1",
+      "target_ref": "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--e5deda5b-fc07-5962-8566-2644322dca24",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--776c2b33-4f37-5340-9e30-30adacf72b77",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--4bce2d04-2d20-5458-a154-aea72a2e3ab7",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--776c2b33-4f37-5340-9e30-30adacf72b77",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "code injection via template expansion — may expand into attacker-controllable code (confidence=High) (anchor=line:7-7:audit:template-injection)",
+      "id": "indicator--99258cf7-0fb0-554c-a745-b728073fc099",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "zizmor"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "ZIZMOR-TEMPLATE-INJECTION: template-injection: code injection via template expansion",
+      "pattern": "[file:hashes.'SHA-256' = '3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--712a7059-c35c-5971-ada6-5d7f512e07a2",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--99258cf7-0fb0-554c-a745-b728073fc099",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "external_references": [
+        {
+          "external_id": "T1059",
+          "source_name": "mitre-attack"
+        }
+      ],
+      "id": "attack-pattern--caa200a4-01dd-5ce9-9564-3c81f380fa59",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "T1059 Command and Scripting Interpreter",
+      "spec_version": "2.1",
+      "type": "attack-pattern"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--7ca695f5-4e1c-5e48-a576-56f70d498792",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--99258cf7-0fb0-554c-a745-b728073fc099",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--caa200a4-01dd-5ce9-9564-3c81f380fa59",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--40f5e0d4-53e0-5069-896c-d4ff13f198a5",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--99258cf7-0fb0-554c-a745-b728073fc099",
+      "spec_version": "2.1",
+      "target_ref": "file--69ed9337-cc90-5686-8758-1b1a094f2253",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T17:10:00.100Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "category=A Network Trojan | action=allowed | proto=TCP | 10.0.0.5:51234 -\u003e 203.0.113.42:443 | domain=beacon.example (anchor=eve:alert:line:1:flow:424242)",
+      "id": "indicator--2e2d9ef3-0597-5e4f-a747-09cb76ebedd5",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "suricata-eve"
+      ],
+      "modified": "2026-12-23T17:10:00.100Z",
+      "name": "SURICATA-ALERT-2099001: ET MALWARE Synthetic Beacon",
+      "pattern": "[ipv4-addr:value = '10.0.0.5']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T17:10:00.100Z"
+    },
+    {
+      "created": "2026-12-23T17:10:00.100Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--2de13e92-e593-5950-91cd-f3c4a255e9f3",
+      "modified": "2026-12-23T17:10:00.100Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--2e2d9ef3-0597-5e4f-a747-09cb76ebedd5",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--6d79d39a-ad56-53f0-ade9-9bb922df2a66",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T17:10:00.100Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--8075075c-a72c-538d-9f56-36f835c78700",
+      "modified": "2026-12-23T17:10:00.100Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--2e2d9ef3-0597-5e4f-a747-09cb76ebedd5",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T17:10:00.100Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--d8b332c2-d6e2-5a37-9ea2-49845802bc1a",
+      "modified": "2026-12-23T17:10:00.100Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--2e2d9ef3-0597-5e4f-a747-09cb76ebedd5",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T17:10:00.100Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--d7f40882-f38d-5085-ac15-3461fd4d7374",
+      "modified": "2026-12-23T17:10:00.100Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--2e2d9ef3-0597-5e4f-a747-09cb76ebedd5",
+      "spec_version": "2.1",
+      "target_ref": "domain-name--a46f4057-cbb5-56c9-88aa-5eaa353683ef",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "rule=github-pat file=app.js line=1 (raw value redacted before storage) (anchor=line:1:rule:github-pat)",
+      "id": "indicator--f3708fef-c7e8-5923-b62e-e4898ff22b09",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "secretscan"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "SECRET-GITHUB-PAT: Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content exposure. (fp:d04bdcb45583)",
+      "pattern": "[file:hashes.'SHA-256' = 'ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--6bc24f8b-02db-56cc-bb40-8dec4d7d3133",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--f3708fef-c7e8-5923-b62e-e4898ff22b09",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--543bc6b7-ab9a-5cde-a0fe-8baf7281add9",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--d3c45cdb-b7ae-5fb9-8063-e5e10db654bb",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--f3708fef-c7e8-5923-b62e-e4898ff22b09",
+      "spec_version": "2.1",
+      "target_ref": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "tool=Opengrep | Dynamic eval execution on untrusted input (anchor=line:3-3:rule:tmp.cg_wb_in.rules.js-dangerous-eval)",
+      "id": "indicator--9c685142-5995-5446-ab40-b1dada5e12cc",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "sarif"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "SARIF-OPENGREP-TMP.CG_WB_IN.RULES.JS-DANGEROUS-EVAL: Opengrep Finding: tmp.cg_wb_in.rules.js-dangerous-eval",
+      "pattern": "[file:hashes.'SHA-256' = 'ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--d4607a54-fed7-5392-bfba-1936a886f6af",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--9c685142-5995-5446-ab40-b1dada5e12cc",
+      "spec_version": "2.1",
+      "target_ref": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "category=GitHub | secret_fp=d04bdcb45583 (raw value discarded) (anchor=line:1:trivy-secret:github-pat)",
+      "id": "indicator--f01e9f20-b78d-5f8a-9f3c-fe323a8471ff",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "trivy-json"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "TRIVY-SECRET-GITHUB-PAT: GitHub PAT (fp:d04bdcb45583)",
+      "pattern": "[file:hashes.'SHA-256' = '83d645fbebe0dc4cbebeb9099631745a15170601475eb5d8c5dcea21e66f05c6']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--9952ef8d-dfd5-5da2-8c86-4becce5ca76f",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--f01e9f20-b78d-5f8a-9f3c-fe323a8471ff",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--543bc6b7-ab9a-5cde-a0fe-8baf7281add9",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--e9d093ed-9273-54ec-920a-aad1f68092e2",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--f01e9f20-b78d-5f8a-9f3c-fe323a8471ff",
+      "spec_version": "2.1",
+      "target_ref": "file--0e5bdc75-9f34-5beb-95e0-a5f4eb692cb1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "Contains dynamic eval() sink | matched offsets: 0x60:$s (anchor=offset:0x60:$s:rule:DangerousEvalJS)",
+      "id": "indicator--eca78d07-0f37-5048-b5ca-5f831a57b021",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "yara"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "YARA-DANGEROUSEVALJS: DangerousEvalJS: Contains dynamic eval() sink",
+      "pattern": "[file:hashes.'SHA-256' = 'ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--50c99526-1455-5641-92f4-361e8cfe73de",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--eca78d07-0f37-5048-b5ca-5f831a57b021",
+      "spec_version": "2.1",
+      "target_ref": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--35872d28-99e3-5356-be4e-e03b42991ace",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--eca78d07-0f37-5048-b5ca-5f831a57b021",
+      "spec_version": "2.1",
+      "target_ref": "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-03-19T23:34:25.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "Log=System; User=user01 | attack:T1070.001 tactic:Stealth (anchor=channel:Sys:eid:104:record:27736)",
+      "id": "indicator--4bd4c9ce-0ec9-5bfd-985e-7d0d7c2f019c",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "hayabusa"
+      ],
+      "modified": "2019-03-19T23:34:25.000Z",
+      "name": "HAYABUSA-F481A1F3-969E-4187-B3A5-B47C272BFEBD: Important Log File Cleared",
+      "pattern": "[file:hashes.'SHA-256' = '5579cdca073ee4864ea82d656aa2d25400b5c1e85b8e688db5d85f6dc558c2af']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2019-03-19T23:34:25.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "external_references": [
+        {
+          "external_id": "T1070.001",
+          "source_name": "mitre-attack"
+        }
+      ],
+      "id": "attack-pattern--7c5002ad-64a8-58d3-ba2b-d0cd7efc9d8b",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "T1070.001 T1070.001",
+      "spec_version": "2.1",
+      "type": "attack-pattern"
+    },
+    {
+      "created": "2019-03-19T23:34:25.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--dc4f6700-fca4-57c5-b26f-7c16ab4b8487",
+      "modified": "2019-03-19T23:34:25.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--4bd4c9ce-0ec9-5bfd-985e-7d0d7c2f019c",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--7c5002ad-64a8-58d3-ba2b-d0cd7efc9d8b",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-03-19T23:34:25.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--46cc7c1f-50c3-5418-8b3e-3214f6ed033a",
+      "modified": "2019-03-19T23:34:25.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--4bd4c9ce-0ec9-5bfd-985e-7d0d7c2f019c",
+      "spec_version": "2.1",
+      "target_ref": "file--403a8cda-a991-55b3-a879-fe533e39f132",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-03-19T23:34:25.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--c93acb2c-7bc5-5f67-80c4-217d619d54fc",
+      "modified": "2019-03-19T23:34:25.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--4bd4c9ce-0ec9-5bfd-985e-7d0d7c2f019c",
+      "spec_version": "2.1",
+      "target_ref": "user-account--601345a5-6545-59f8-bd53-7453789e087d",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-03-19T23:35:07.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "User=user01 | attack:T1070.001 tactic:Stealth (anchor=channel:Sec:eid:1102:record:452811)",
+      "id": "indicator--a7d93d78-4b7f-5e26-9891-5c1cd46d12e0",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "hayabusa"
+      ],
+      "modified": "2019-03-19T23:35:07.000Z",
+      "name": "HAYABUSA-C2F690AC-53F8-4745-8CFE-7127DDA28C74: Log Cleared",
+      "pattern": "[file:hashes.'SHA-256' = 'a0615707b547a2ac254688fd725c3c590f62440fc9b7947c2843dd40498a39e8']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2019-03-19T23:35:07.000Z"
+    },
+    {
+      "created": "2019-03-19T23:35:07.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--263e2051-20bf-5e63-86f2-ce2265f7abcf",
+      "modified": "2019-03-19T23:35:07.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--a7d93d78-4b7f-5e26-9891-5c1cd46d12e0",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--7c5002ad-64a8-58d3-ba2b-d0cd7efc9d8b",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-03-19T23:35:07.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--65d3fe64-6621-525a-a7a7-7c245a70229f",
+      "modified": "2019-03-19T23:35:07.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--a7d93d78-4b7f-5e26-9891-5c1cd46d12e0",
+      "spec_version": "2.1",
+      "target_ref": "file--9979128b-7dc8-5aab-ad4d-2b054bd11e02",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-03-19T23:35:07.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--a12c0bbe-d92a-56a1-88df-c576b336578d",
+      "modified": "2019-03-19T23:35:07.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--a7d93d78-4b7f-5e26-9891-5c1cd46d12e0",
+      "spec_version": "2.1",
+      "target_ref": "user-account--601345a5-6545-59f8-bd53-7453789e087d",
+      "type": "relationship"
+    },
+    {
+      "created": "2020-02-10T10:08:24.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "Cmdline=ppldump.exe -p lsass.exe -o a.png; Company=?; Description=?; Hashes=SHA1=C8BBBB2554D7C1F29B8670A14BE4E52D7AF81A24,MD5=DD7D6D8101A6412ABFA7B55F10E1D31B,SHA256=70908F9BBC59198FEBE0D1CA0E34A9E79C68F5053A39A0BA0C6F6CEC9ED1A875,IMPHASH=0EFF65F1D3AC0A58787724FB03E2D1BC; LGUID={747F3D96-21D2-5E41-0000-002034770900}; LID=0x97734; PGUID={747F3D96-2B98-5E41-0000-00109C904700}; PID=5016; ParentCmdline=\"C:\\Windows\\system32\\cmd.exe\"; ParentPGUID={747F3D96-27FE-5E41-0000-0010DD653800}; ParentPID=4236; Proc=C:\\Users\\Public\\BYOV\\ZAM64\\ppldump.exe; Product=?; Rule=suspicious execution path; User=MSEDGEWIN10\\IEUser (anchor=channel:Sysmon:eid:1:record:20012)",
+      "id": "indicator--25de72e4-28e6-512d-b11c-b90948de3c9e",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "hayabusa"
+      ],
+      "modified": "2020-02-10T10:08:24.000Z",
+      "name": "HAYABUSA-D5E4FB89-B027-43BF-BD3A-2E7F74F105AC: Proc Exec (Sysmon Alert)",
+      "pattern": "[file:hashes.'SHA-256' = '70908f9bbc59198febe0d1ca0e34a9e79c68f5053a39a0ba0c6f6cec9ed1a875']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2020-02-10T10:08:24.000Z"
+    },
+    {
+      "created": "2020-02-10T10:08:24.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--fff8207b-8a63-5ccf-9235-e447209de539",
+      "modified": "2020-02-10T10:08:24.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--25de72e4-28e6-512d-b11c-b90948de3c9e",
+      "spec_version": "2.1",
+      "target_ref": "file--4f97c8ea-98ef-5003-a686-31f6512e81a8",
+      "type": "relationship"
+    },
+    {
+      "created": "2020-02-10T10:08:24.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--b6dfd3f1-3d1b-5c85-b329-ced069af5402",
+      "modified": "2020-02-10T10:08:24.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--25de72e4-28e6-512d-b11c-b90948de3c9e",
+      "spec_version": "2.1",
+      "target_ref": "user-account--cef2ebba-c54b-526a-aa8c-a65a357ecdc7",
+      "type": "relationship"
+    },
+    {
+      "created": "2020-02-10T10:08:24.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--138a295b-4ae8-5eb8-90a0-c3cb63cbaccf",
+      "modified": "2020-02-10T10:08:24.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--25de72e4-28e6-512d-b11c-b90948de3c9e",
+      "spec_version": "2.1",
+      "target_ref": "process--a394294d-c326-5e73-afc6-b1390bc959cd",
+      "type": "relationship"
+    },
+    {
+      "created": "2020-02-10T10:08:24.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--cd1f2bb4-867b-5db2-b4e4-58fac310a476",
+      "modified": "2020-02-10T10:08:24.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--25de72e4-28e6-512d-b11c-b90948de3c9e",
+      "spec_version": "2.1",
+      "target_ref": "file--f7280f63-ae31-55cb-8b09-40a8e509073e",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "The audited case contains both high-risk GitHub Actions workflow configurations and exposed credential fingerprints. | primary=2 (10,9) secondary=1 (13) (anchor=corr:CORR-003:facts=[9,10,13])",
+      "id": "indicator--37f5181d-02bc-5e45-be85-5d6cd6ee5fdf",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "correlate"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CORR-003: CI supply-chain exposure amplified by reachable credential fingerprints",
+      "pattern": "[file:hashes.'SHA-256' = '3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--0226f3d3-e917-5983-9d16-b358dcac10cc",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--37f5181d-02bc-5e45-be85-5d6cd6ee5fdf",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--6b6091d4-2e3d-5422-af98-f838557c43d5",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--37f5181d-02bc-5e45-be85-5d6cd6ee5fdf",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--543bc6b7-ab9a-5cde-a0fe-8baf7281add9",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--5aca142b-3522-5ece-96d1-68fcbd89dda7",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--37f5181d-02bc-5e45-be85-5d6cd6ee5fdf",
+      "spec_version": "2.1",
+      "target_ref": "file--69ed9337-cc90-5686-8758-1b1a094f2253",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--7a5c2f1e-943f-55af-a4b6-78e3ec016d9e",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--37f5181d-02bc-5e45-be85-5d6cd6ee5fdf",
+      "spec_version": "2.1",
+      "target_ref": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "A single file carries both a static/dependency/workflow finding (from SARIF or zizmor) and an exposed credential fingerprint. | entity=file:/tmp/cg_wb_in/app.js | primary=[16] secondary=[13] (anchor=corr:CORR-007:entity=file:4:facts=[13,16])",
+      "id": "indicator--253ce392-3d44-5621-963d-ec8b759e0561",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "correlate"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CORR-007: SAST or SCA finding in the same file as an exposed credential or workflow (app.js)",
+      "pattern": "[file:hashes.'SHA-256' = 'ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--44b41945-7f82-5e92-99f3-43715536d07f",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--253ce392-3d44-5621-963d-ec8b759e0561",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--bc4b9ec0-976e-558f-b447-97c215c64ed8",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--253ce392-3d44-5621-963d-ec8b759e0561",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--543bc6b7-ab9a-5cde-a0fe-8baf7281add9",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--6ebe7fff-2757-5203-8507-5a3d2d891a4e",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--253ce392-3d44-5621-963d-ec8b759e0561",
+      "spec_version": "2.1",
+      "target_ref": "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "A package flagged by Trivy or SBOM vulnerability metadata matches an inventoried CycloneDX component. | entity=package:pkg:npm/hono@4.0.0 | primary=[8,17] secondary=[7] (anchor=corr:CORR-009:entity=package:35:facts=[7,8,17])",
+      "id": "indicator--3b35ab54-c305-5d54-80e5-2af329b58c52",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "correlate"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CORR-009: Vulnerable package confirmed in SBOM dependency graph (hono@4.0.0)",
+      "pattern": "[file:hashes.'SHA-256' = '8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--783892c7-898e-5dab-a940-bb9608ebfc4a",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--3b35ab54-c305-5d54-80e5-2af329b58c52",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--20d5f816-eaf6-517f-a890-3a9de76deb75",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--3b35ab54-c305-5d54-80e5-2af329b58c52",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--c08bc326-2228-5181-a2cf-2f2e54618a64",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--82478e70-e224-5072-a40e-1f58fb307d80",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--3b35ab54-c305-5d54-80e5-2af329b58c52",
+      "spec_version": "2.1",
+      "target_ref": "software--6847ca4f-0293-50d7-b785-2d6e2682e7ba",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--f85bcd94-bef8-5c29-beab-9d3272301814",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--3b35ab54-c305-5d54-80e5-2af329b58c52",
+      "spec_version": "2.1",
+      "target_ref": "vulnerability--7d17812b-a25b-5824-99e6-3d54490ecbd6",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--077e2e26-f416-505d-8d40-83b2b9b17997",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--3b35ab54-c305-5d54-80e5-2af329b58c52",
+      "spec_version": "2.1",
+      "target_ref": "file--0e5bdc75-9f34-5beb-95e0-a5f4eb692cb1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same domain observable. | entity=domain:beacon.example | primary=[11] secondary=[14] (anchor=corr:CORR-010:entity=domain:41:facts=[11,14])",
+      "id": "indicator--2e106662-df83-504d-bf86-62bb04ae2459",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "correlate"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CORR-010: Suricata alert matches Zeek or TShark domain telemetry (beacon.example)",
+      "pattern": "[ipv4-addr:value = '10.0.0.5']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "external_references": [
+        {
+          "external_id": "T1071.004",
+          "source_name": "mitre-attack"
+        }
+      ],
+      "id": "attack-pattern--3eab1671-b12c-5185-be60-ab847e7a9c4e",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "T1071.004 Application Layer Protocol: DNS",
+      "spec_version": "2.1",
+      "type": "attack-pattern"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--866520dd-fcc9-5d5b-a18b-69cf0aa22c73",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--2e106662-df83-504d-bf86-62bb04ae2459",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--3eab1671-b12c-5185-be60-ab847e7a9c4e",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--6654219f-9d75-5dd6-af10-8b71d04bb2eb",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--2e106662-df83-504d-bf86-62bb04ae2459",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--6d79d39a-ad56-53f0-ade9-9bb922df2a66",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--fb377263-d0af-5057-9482-1efb50d6dc1f",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--2e106662-df83-504d-bf86-62bb04ae2459",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--c937780a-bd5b-5515-a42d-28fd6b2703e3",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--2e106662-df83-504d-bf86-62bb04ae2459",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--e5bc8f09-110e-54ab-9c5f-fbd4a4b911ab",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--2e106662-df83-504d-bf86-62bb04ae2459",
+      "spec_version": "2.1",
+      "target_ref": "domain-name--a46f4057-cbb5-56c9-88aa-5eaa353683ef",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:10.0.0.5 | primary=[11] secondary=[14,15] (anchor=corr:CORR-011:entity=ip:39:facts=[11,14,15])",
+      "id": "indicator--56f401e6-22e3-5a01-b761-b1721cced5dc",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "correlate"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CORR-011: Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5)",
+      "pattern": "[file:hashes.'SHA-256' = 'ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--bde70576-eb13-5179-b4ea-519504b00ba3",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--56f401e6-22e3-5a01-b761-b1721cced5dc",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--6d79d39a-ad56-53f0-ade9-9bb922df2a66",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--3d2d71c3-754a-5501-ae57-e4124f297c58",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--56f401e6-22e3-5a01-b761-b1721cced5dc",
+      "spec_version": "2.1",
+      "target_ref": "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--75e4624f-6d1e-512d-81a5-e79cd5d41e6a",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--56f401e6-22e3-5a01-b761-b1721cced5dc",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--409c4465-edc3-5460-9185-258af56a18a3",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--56f401e6-22e3-5a01-b761-b1721cced5dc",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--2a3b1803-2f12-5238-9f81-c4ee2070f788",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--56f401e6-22e3-5a01-b761-b1721cced5dc",
+      "spec_version": "2.1",
+      "target_ref": "domain-name--a46f4057-cbb5-56c9-88aa-5eaa353683ef",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:203.0.113.42 | primary=[11] secondary=[14,15] (anchor=corr:CORR-011:entity=ip:40:facts=[11,14,15])",
+      "id": "indicator--4288c67c-aa46-58a9-b400-2ff50a7c68b5",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "high",
+        "correlate"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "CORR-011: Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42)",
+      "pattern": "[file:hashes.'SHA-256' = 'ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--b19a89a8-4b64-59d2-ab0b-1be8fd8433cf",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--4288c67c-aa46-58a9-b400-2ff50a7c68b5",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--6d79d39a-ad56-53f0-ade9-9bb922df2a66",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--3cc350df-d756-5acd-84af-1394b3138e72",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--4288c67c-aa46-58a9-b400-2ff50a7c68b5",
+      "spec_version": "2.1",
+      "target_ref": "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--82894fe7-bef1-55db-9c46-76d66676348c",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--4288c67c-aa46-58a9-b400-2ff50a7c68b5",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--67404185-a4e2-5373-a44d-e2d126707af2",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--4288c67c-aa46-58a9-b400-2ff50a7c68b5",
+      "spec_version": "2.1",
+      "target_ref": "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--f0515217-3e17-5133-841c-5545c43e29dd",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--4288c67c-aa46-58a9-b400-2ff50a7c68b5",
+      "spec_version": "2.1",
+      "target_ref": "domain-name--a46f4057-cbb5-56c9-88aa-5eaa353683ef",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "overly broad permissions — default permissions used due to no permissions: block (confidence=Medium) (anchor=line:4-8:audit:excessive-permissions)",
+      "id": "indicator--c26155c8-f691-53e3-8d5c-0eef4661d5b3",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "medium",
+        "zizmor"
+      ],
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "ZIZMOR-EXCESSIVE-PERMISSIONS: excessive-permissions: overly broad permissions",
+      "pattern": "[file:hashes.'SHA-256' = '3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2026-12-23T20:50:05.000Z"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--61464c16-9fb9-5477-94b5-c4be012779f6",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--c26155c8-f691-53e3-8d5c-0eef4661d5b3",
+      "spec_version": "2.1",
+      "target_ref": "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--4f034738-bc68-56de-9fa7-19c4b71d6a20",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--c26155c8-f691-53e3-8d5c-0eef4661d5b3",
+      "spec_version": "2.1",
+      "target_ref": "file--69ed9337-cc90-5686-8758-1b1a094f2253",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-05-26T04:01:43.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "description": "SrcPGUID={365ABB72-0FA6-5CEA-0000-0010FEC30A00}; SrcPID=3884; SrcProc=C:\\Users\\IEUser\\Desktop\\info.rar\\jjs.exe; TgtPGUID={365ABB72-0FA7-5CEA-0000-001064C60A00}; TgtPID=3908; TgtProc=C:\\Windows\\System32\\svchost.exe (anchor=channel:Sysmon:eid:8:record:4865)",
+      "id": "indicator--a62bfb76-20ed-5a5a-9fec-2397ab6b6f88",
+      "indicator_types": [
+        "malicious-activity"
+      ],
+      "labels": [
+        "medium",
+        "hayabusa"
+      ],
+      "modified": "2019-05-26T04:01:43.000Z",
+      "name": "HAYABUSA-3AC6BF98-E71D-4397-8B44-B8A80D8FB058: Proc Injection",
+      "pattern": "[file:hashes.'SHA-256' = 'a623b11315eacd9732da5ebeabdb7c72d0f641fdf0ec5d2ec43e360abd13837e']",
+      "pattern_type": "stix",
+      "spec_version": "2.1",
+      "type": "indicator",
+      "valid_from": "2019-05-26T04:01:43.000Z"
+    },
+    {
+      "created": "2019-05-26T04:01:43.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--aee489b0-9de1-515b-ad93-4f4e00269670",
+      "modified": "2019-05-26T04:01:43.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--a62bfb76-20ed-5a5a-9fec-2397ab6b6f88",
+      "spec_version": "2.1",
+      "target_ref": "file--5e4b0eaf-a812-5fd4-9738-bff8fed4a7ce",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-05-26T04:01:43.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--dc1fa7c4-462e-5c13-98d4-4ff069ab31f1",
+      "modified": "2019-05-26T04:01:43.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--a62bfb76-20ed-5a5a-9fec-2397ab6b6f88",
+      "spec_version": "2.1",
+      "target_ref": "process--22194c5b-b85b-5e28-a946-13368c4a5d96",
+      "type": "relationship"
+    },
+    {
+      "created": "2019-05-26T04:01:43.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "relationship--b16f66f9-736e-5bf2-a076-220f11cf5f6f",
+      "modified": "2019-05-26T04:01:43.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "indicator--a62bfb76-20ed-5a5a-9fec-2397ab6b6f88",
+      "spec_version": "2.1",
+      "target_ref": "process--459f057c-64e8-5759-83cc-aa723714626b",
+      "type": "relationship"
+    },
+    {
+      "created": "2026-12-23T20:50:05.000Z",
+      "created_by_ref": "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+      "id": "report--d32e8cae-8c31-5698-8ca8-9c1757ce0c4e",
+      "modified": "2026-12-23T20:50:05.000Z",
+      "name": "casegraph report: demo-bundle",
+      "object_refs": [
+        "identity--53dc99b7-94d6-5fa8-970f-38dcd745cf93",
+        "vulnerability--7d17812b-a25b-5824-99e6-3d54490ecbd6",
+        "domain-name--a46f4057-cbb5-56c9-88aa-5eaa353683ef",
+        "file--69ed9337-cc90-5686-8758-1b1a094f2253",
+        "file--a8eef881-9b1a-59e0-9a46-33ce391935f4",
+        "file--f880a945-0bc4-5b04-b50f-db1f8db93cff",
+        "file--07515dd6-8457-50f7-967e-413d769c5472",
+        "file--403a8cda-a991-55b3-a879-fe533e39f132",
+        "file--9979128b-7dc8-5aab-ad4d-2b054bd11e02",
+        "file--4f97c8ea-98ef-5003-a686-31f6512e81a8",
+        "file--5e4b0eaf-a812-5fd4-9738-bff8fed4a7ce",
+        "file--6beb83fd-b7d8-511c-95f5-b39bc4b09607",
+        "file--195f2e7d-300a-50f2-85d5-46fabbef4a86",
+        "file--1a4907d2-802b-5ae1-a1f4-51b28ff5d0c3",
+        "file--7ebcd287-d1a6-5512-b07c-43f75d98f725",
+        "file--990fd32c-d23c-5854-ab99-8a8c357e3f52",
+        "file--ab2304dc-1ce0-5a12-b363-352a9ceae9fd",
+        "file--f92a6368-2c9f-52f4-8c0b-cc8fc7907ba4",
+        "file--c86a679e-4e7d-5498-b2e9-46c00633761a",
+        "file--0e5bdc75-9f34-5beb-95e0-a5f4eb692cb1",
+        "file--aa81f244-bafa-52c9-a810-1facd9711cf2",
+        "file--5d47fe65-13dc-5020-b6bf-8f0d0f049fc5",
+        "file--1e5340b2-5144-5595-9821-3022acc77262",
+        "file--4ee695d9-42fa-5210-b016-454576be72f8",
+        "file--e17713dd-a2db-5cdf-b62d-342a648e7496",
+        "file--277ad78f-341c-5380-9add-c19d6f750791",
+        "file--8322bbfe-37cd-57aa-8a01-f10c96e7362f",
+        "file--fc86a02c-1d27-5055-82a6-b34912491399",
+        "file--f7280f63-ae31-55cb-8b09-40a8e509073e",
+        "file--62b7f372-4681-5351-a662-011c04108a91",
+        "file--d4cfa3d9-a79d-54e8-94ca-c3d70074344b",
+        "file--d0b58f7f-8d82-5f4b-bb43-d36887f0c258",
+        "file--bde5b4e8-b5c0-50a2-9393-65cc32993097",
+        "file--e996623d-1144-5e24-8aa5-c6b9c08f499f",
+        "file--f9270000-d6f4-5b0a-b70f-7e02d3c127cb",
+        "file--95784ba7-4543-5f59-881b-17ab53641ee4",
+        "file--2f496c3a-bc38-5c7b-8381-0f7518464882",
+        "ipv4-addr--741a824b-9509-5d5d-900c-93b556ccf8d1",
+        "ipv4-addr--97d009fd-068f-5841-b40a-a67d689f38af",
+        "software--00034ecd-75c7-5daa-8a31-f5ed903af79a",
+        "software--6847ca4f-0293-50d7-b785-2d6e2682e7ba",
+        "process--459f057c-64e8-5759-83cc-aa723714626b",
+        "process--a394294d-c326-5e73-afc6-b1390bc959cd",
+        "process--22194c5b-b85b-5e28-a946-13368c4a5d96",
+        "user-account--cef2ebba-c54b-526a-aa8c-a65a357ecdc7",
+        "user-account--601345a5-6545-59f8-bd53-7453789e087d",
+        "relationship--c057bd4e-ac7f-552a-945e-ebc98307118f",
+        "relationship--345425d6-34b8-5ed3-8d85-4aaa3bb88913",
+        "relationship--7519bf43-6746-521a-9a0d-cef335baca01",
+        "relationship--fb93287a-a643-5389-9845-316e3c46d207",
+        "relationship--1d34d59a-2d2e-52e6-a076-554bf9b62072",
+        "relationship--14acb178-8882-52fa-bc2e-1be97b594488",
+        "relationship--88e776c3-84c5-5312-aa57-ff8cfeb5f7f3",
+        "relationship--193d916c-e07c-5bc4-a93d-ab93f07f82ef",
+        "relationship--11a74fcc-d448-56d1-9677-6912ea4ce53a",
+        "relationship--576ed539-21b0-56bc-9045-b989fdac08a0",
+        "relationship--be07ccf0-5ffb-5cc9-8550-d3acf4a43577",
+        "relationship--cb9849a2-3f27-54f7-9e4f-7e522e94f01e",
+        "relationship--a24efde0-ffb8-5950-ab49-44002e36a735",
+        "relationship--5ccbb99e-6932-5da3-a416-050e0e91b2d6",
+        "relationship--3ad4e809-da0a-57b6-9937-115a929fe5fd",
+        "relationship--4b82d4d2-f3e3-5ee4-b159-6ba013725a96",
+        "relationship--f8ae93ab-3dd9-5179-9882-515731e7c821",
+        "relationship--c4da259f-1e4f-58e6-ab25-b8c0d7324e9e",
+        "relationship--d1902673-bd9b-59af-9ca4-b7c8e93c567e",
+        "relationship--56f2f8d6-afef-595f-bf38-aaf117b1eb09",
+        "relationship--94702294-30f0-5f2f-b5f4-4fb0897f8ecb",
+        "relationship--f09fda28-2449-590f-a166-25e82474d400",
+        "relationship--243850b2-749c-58c2-97d3-fe3d215d2bf4",
+        "relationship--cc7e6395-19c3-5271-877b-b0a25743f422",
+        "relationship--391b8261-e24f-519d-abf1-bc8897dd3772",
+        "relationship--84c128d2-e34f-5d99-b479-d2154b260eaa",
+        "indicator--f4aa0cbf-5fac-583b-ae4c-ee8de7d40cbb",
+        "attack-pattern--8ec67b83-f5f1-5135-978a-8a8e9f06a90c",
+        "relationship--cd79e494-e816-5083-b3fd-b5ea17bd8cd2",
+        "attack-pattern--c08bc326-2228-5181-a2cf-2f2e54618a64",
+        "relationship--552a5b24-027c-564d-bb2a-6a8de4fed9df",
+        "relationship--825d2cee-37a5-5eb5-9cd4-b2e1a61a6a9a",
+        "relationship--44b2bf57-7928-5c65-98c2-f09b96314fbf",
+        "indicator--fa00acc1-3411-5e69-8bfd-91d3be5c163f",
+        "relationship--a6014e9f-672f-5bff-aa75-2628648cfda2",
+        "relationship--3bccf497-7421-5729-bbb9-f7ad793251fb",
+        "relationship--55a48a44-e1a1-558a-b77e-5f00eafccc27",
+        "relationship--19278f3c-bb36-5a91-9d64-48f390cad8e2",
+        "relationship--21664b93-cdb1-5bea-ad1e-d0d0b7c0cd31",
+        "indicator--87d5a2cd-814e-535c-a2dc-37214b0ec83e",
+        "attack-pattern--543bc6b7-ab9a-5cde-a0fe-8baf7281add9",
+        "relationship--aeb5833d-346e-545c-b2ba-cfcb9f39bb29",
+        "relationship--dadc2956-56d8-5055-b37f-903ccfa28b00",
+        "relationship--decae26c-2ae9-5ac4-bc42-3b8e3b8dc385",
+        "indicator--776c2b33-4f37-5340-9e30-30adacf72b77",
+        "attack-pattern--6d79d39a-ad56-53f0-ade9-9bb922df2a66",
+        "relationship--b767ef1f-844b-5c67-bb90-4f03691db4e2",
+        "relationship--21f68150-67df-5f9b-8b43-5dffcff188d1",
+        "relationship--cc50d91c-892d-5643-9fd6-aa118b6b7fb3",
+        "relationship--e5deda5b-fc07-5962-8566-2644322dca24",
+        "relationship--4bce2d04-2d20-5458-a154-aea72a2e3ab7",
+        "indicator--99258cf7-0fb0-554c-a745-b728073fc099",
+        "relationship--712a7059-c35c-5971-ada6-5d7f512e07a2",
+        "attack-pattern--caa200a4-01dd-5ce9-9564-3c81f380fa59",
+        "relationship--7ca695f5-4e1c-5e48-a576-56f70d498792",
+        "relationship--40f5e0d4-53e0-5069-896c-d4ff13f198a5",
+        "indicator--2e2d9ef3-0597-5e4f-a747-09cb76ebedd5",
+        "relationship--2de13e92-e593-5950-91cd-f3c4a255e9f3",
+        "relationship--8075075c-a72c-538d-9f56-36f835c78700",
+        "relationship--d8b332c2-d6e2-5a37-9ea2-49845802bc1a",
+        "relationship--d7f40882-f38d-5085-ac15-3461fd4d7374",
+        "indicator--f3708fef-c7e8-5923-b62e-e4898ff22b09",
+        "relationship--6bc24f8b-02db-56cc-bb40-8dec4d7d3133",
+        "relationship--d3c45cdb-b7ae-5fb9-8063-e5e10db654bb",
+        "indicator--9c685142-5995-5446-ab40-b1dada5e12cc",
+        "relationship--d4607a54-fed7-5392-bfba-1936a886f6af",
+        "indicator--f01e9f20-b78d-5f8a-9f3c-fe323a8471ff",
+        "relationship--9952ef8d-dfd5-5da2-8c86-4becce5ca76f",
+        "relationship--e9d093ed-9273-54ec-920a-aad1f68092e2",
+        "indicator--eca78d07-0f37-5048-b5ca-5f831a57b021",
+        "relationship--50c99526-1455-5641-92f4-361e8cfe73de",
+        "relationship--35872d28-99e3-5356-be4e-e03b42991ace",
+        "indicator--4bd4c9ce-0ec9-5bfd-985e-7d0d7c2f019c",
+        "attack-pattern--7c5002ad-64a8-58d3-ba2b-d0cd7efc9d8b",
+        "relationship--dc4f6700-fca4-57c5-b26f-7c16ab4b8487",
+        "relationship--46cc7c1f-50c3-5418-8b3e-3214f6ed033a",
+        "relationship--c93acb2c-7bc5-5f67-80c4-217d619d54fc",
+        "indicator--a7d93d78-4b7f-5e26-9891-5c1cd46d12e0",
+        "relationship--263e2051-20bf-5e63-86f2-ce2265f7abcf",
+        "relationship--65d3fe64-6621-525a-a7a7-7c245a70229f",
+        "relationship--a12c0bbe-d92a-56a1-88df-c576b336578d",
+        "indicator--25de72e4-28e6-512d-b11c-b90948de3c9e",
+        "relationship--fff8207b-8a63-5ccf-9235-e447209de539",
+        "relationship--b6dfd3f1-3d1b-5c85-b329-ced069af5402",
+        "relationship--138a295b-4ae8-5eb8-90a0-c3cb63cbaccf",
+        "relationship--cd1f2bb4-867b-5db2-b4e4-58fac310a476",
+        "indicator--37f5181d-02bc-5e45-be85-5d6cd6ee5fdf",
+        "relationship--0226f3d3-e917-5983-9d16-b358dcac10cc",
+        "relationship--6b6091d4-2e3d-5422-af98-f838557c43d5",
+        "relationship--5aca142b-3522-5ece-96d1-68fcbd89dda7",
+        "relationship--7a5c2f1e-943f-55af-a4b6-78e3ec016d9e",
+        "indicator--253ce392-3d44-5621-963d-ec8b759e0561",
+        "relationship--44b41945-7f82-5e92-99f3-43715536d07f",
+        "relationship--bc4b9ec0-976e-558f-b447-97c215c64ed8",
+        "relationship--6ebe7fff-2757-5203-8507-5a3d2d891a4e",
+        "indicator--3b35ab54-c305-5d54-80e5-2af329b58c52",
+        "relationship--783892c7-898e-5dab-a940-bb9608ebfc4a",
+        "relationship--20d5f816-eaf6-517f-a890-3a9de76deb75",
+        "relationship--82478e70-e224-5072-a40e-1f58fb307d80",
+        "relationship--f85bcd94-bef8-5c29-beab-9d3272301814",
+        "relationship--077e2e26-f416-505d-8d40-83b2b9b17997",
+        "indicator--2e106662-df83-504d-bf86-62bb04ae2459",
+        "attack-pattern--3eab1671-b12c-5185-be60-ab847e7a9c4e",
+        "relationship--866520dd-fcc9-5d5b-a18b-69cf0aa22c73",
+        "relationship--6654219f-9d75-5dd6-af10-8b71d04bb2eb",
+        "relationship--fb377263-d0af-5057-9482-1efb50d6dc1f",
+        "relationship--c937780a-bd5b-5515-a42d-28fd6b2703e3",
+        "relationship--e5bc8f09-110e-54ab-9c5f-fbd4a4b911ab",
+        "indicator--56f401e6-22e3-5a01-b761-b1721cced5dc",
+        "relationship--bde70576-eb13-5179-b4ea-519504b00ba3",
+        "relationship--3d2d71c3-754a-5501-ae57-e4124f297c58",
+        "relationship--75e4624f-6d1e-512d-81a5-e79cd5d41e6a",
+        "relationship--409c4465-edc3-5460-9185-258af56a18a3",
+        "relationship--2a3b1803-2f12-5238-9f81-c4ee2070f788",
+        "indicator--4288c67c-aa46-58a9-b400-2ff50a7c68b5",
+        "relationship--b19a89a8-4b64-59d2-ab0b-1be8fd8433cf",
+        "relationship--3cc350df-d756-5acd-84af-1394b3138e72",
+        "relationship--82894fe7-bef1-55db-9c46-76d66676348c",
+        "relationship--67404185-a4e2-5373-a44d-e2d126707af2",
+        "relationship--f0515217-3e17-5133-841c-5545c43e29dd",
+        "indicator--c26155c8-f691-53e3-8d5c-0eef4661d5b3",
+        "relationship--61464c16-9fb9-5477-94b5-c4be012779f6",
+        "relationship--4f034738-bc68-56de-9fa7-19c4b71d6a20",
+        "indicator--a62bfb76-20ed-5a5a-9fec-2397ab6b6f88",
+        "relationship--aee489b0-9de1-515b-ad93-4f4e00269670",
+        "relationship--dc1fa7c4-462e-5c13-98d4-4ff069ab31f1",
+        "relationship--b16f66f9-736e-5bf2-a076-220f11cf5f6f"
+      ],
+      "published": "2026-12-23T20:50:05.000Z",
+      "report_types": [
+        "threat-report"
+      ],
+      "spec_version": "2.1",
+      "type": "report"
+    }
+  ],
+  "type": "bundle"
+}

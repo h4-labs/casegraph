@@ -1,0 +1,32 @@
+name: dogfood
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "action.yml"
+      - ".github/workflows/dogfood.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  casegraph-action-dogfood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run zizmor offline SARIF (optional dogfood input)
+        run: |
+          mkdir -p dogfood-in
+          python3 -m pip install -q zizmor
+          zizmor --offline --format sarif .github/workflows > dogfood-in/zizmor.sarif.json || true
+          echo "SARIF bytes: $(wc -c < dogfood-in/zizmor.sarif.json)"
+      - name: Run casegraph GitHub Action on own repo
+        uses: ./
+        with:
+          target: dogfood-in
+          playbook: supply-chain-ci
+          version: v0.5.1
+          fail-on-chain-severity: none
+          out-dir: dogfood-out
