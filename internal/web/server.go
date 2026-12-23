@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/h4-labs/casegraph/internal/planner"
 	"github.com/h4-labs/casegraph/internal/skill"
 	"github.com/h4-labs/casegraph/internal/store"
+	"github.com/h4-labs/casegraph/internal/trace"
 )
 
 //go:embed static/*
@@ -123,6 +125,22 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			tl = []TimelineEvent{}
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"events": tl})
+	})
+
+	mux.HandleFunc("GET /api/trace", func(w http.ResponseWriter, r *http.Request) {
+		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		entity := r.URL.Query().Get("entity")
+		depth := 2
+		if raw := r.URL.Query().Get("depth"); raw != "" {
+			if d, perr := strconv.Atoi(raw); perr == nil {
+				depth = d
+			}
+		}
+		writeJSON(w, http.StatusOK, trace.Build(snap, entity, depth))
 	})
 
 	mux.HandleFunc("GET /api/attack", func(w http.ResponseWriter, r *http.Request) {
@@ -252,6 +270,15 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.ocsf.jsonl"`)
 			_, _ = w.Write(b)
+		case "stix":
+			b, err := export.ToSTIXBundle(snap, cfg.Version)
+			if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			w.Header().Set("Content-Type", "application/stix+json; charset=utf-8")
+			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.stix.json"`)
+			_, _ = w.Write(b)
 		case "dot":
 			w.Header().Set("Content-Type", "text/vnd.graphviz; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.dot"`)
@@ -270,7 +297,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph-report.html"`)
 			_, _ = w.Write(b)
 		default:
-			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, dot, md, html)")
+			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, stix, dot, md, html)")
 		}
 	})
 

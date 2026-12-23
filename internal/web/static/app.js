@@ -21,6 +21,8 @@ const KIND_COLORS = {
   event: "#f472b6",
   user: "#2dd4bf",
   process: "#facc15",
+  package: "#fb7185",
+  cve: "#f87171",
 };
 
 let state = {
@@ -295,6 +297,10 @@ function renderEntityGraph(snap) {
         ["First Seen", n.first_seen],
         ["Last Seen", n.last_seen],
       ]);
+      const body = document.getElementById("inspector-body");
+      const btn = el("button", { class: "btn trace-btn", type: "button" }, "Trace Blast Radius (2 hops)");
+      btn.addEventListener("click", () => runTrace(`${n.kind}:${n.key}`));
+      body.appendChild(btn);
     });
     svg.appendChild(g);
   }
@@ -498,6 +504,79 @@ document.getElementById("btn-verify").addEventListener("click", async () => {
     banner.classList.add("warn");
     banner.textContent = `Integrity mismatch: ${data.ok} OK, ${data.modified} modified, ${data.missing} missing.`;
   }
+});
+
+async function runTrace(entityKey) {
+  try {
+    const res = await fetch(`/api/trace?entity=${encodeURIComponent(entityKey)}&depth=2`);
+    const data = await res.json();
+    state.highlightNodeIds = new Set((data.nodes || []).map((hn) => hn.node.id));
+    renderEntityGraph(state.snap);
+    const body = document.getElementById("inspector-body");
+    const box = el("div", { class: "trace-box" });
+    box.appendChild(el("div", { class: "kv-k" }, `Subgraph (${(data.nodes || []).length} nodes, ${(data.facts || []).length} facts)`));
+    const list = (data.nodes || []).slice(0, 14).map((hn) => `[hop ${hn.hop}] ${hn.node.kind}:${hn.node.label}`).join("\n");
+    box.appendChild(el("pre", { class: "trace-pre" }, list || "No reachable nodes."));
+    const hq = data.hunt_queries || {};
+    const queries = [...(hq.spl || []).map((q) => "SPL: " + q), ...(hq.kql || []).map((q) => "KQL: " + q), ...(hq.zeek || []).map((q) => "ZEEK: " + q)];
+    if (queries.length) {
+      box.appendChild(el("div", { class: "kv-k" }, "Hunt Queries"));
+      box.appendChild(el("pre", { class: "trace-pre" }, queries.join("\n")));
+    }
+    const old = body.querySelector(".trace-box");
+    if (old) old.remove();
+    body.appendChild(box);
+  } catch (err) {
+    console.error("trace failed", err);
+  }
+}
+
+const panState = new Map();
+function attachPanZoom(svgId) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const st = { tx: 0, ty: 0, scale: 1, dragging: false, lx: 0, ly: 0 };
+  panState.set(svgId, st);
+  const apply = () => {
+    const vb = (svg.getAttribute("viewBox") || "0 0 1120 620").split(/\s+/).map(Number);
+    if (vb.length !== 4) return;
+    svg.style.transformOrigin = "0 0";
+    svg.style.transform = `translate(${st.tx}px, ${st.ty}px) scale(${st.scale})`;
+  };
+  svg.addEventListener("wheel", (e) => {
+    if (!e.ctrlKey && !e.metaKey && Math.abs(e.deltaY) < 4) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    st.scale = Math.min(4, Math.max(0.4, st.scale * factor));
+    apply();
+  }, { passive: false });
+  svg.addEventListener("mousedown", (e) => {
+    if (e.target.closest(".graph-node")) return;
+    st.dragging = true;
+    st.lx = e.clientX;
+    st.ly = e.clientY;
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!st.dragging) return;
+    st.tx += e.clientX - st.lx;
+    st.ty += e.clientY - st.ly;
+    st.lx = e.clientX;
+    st.ly = e.clientY;
+    apply();
+  });
+  window.addEventListener("mouseup", () => { st.dragging = false; });
+}
+
+attachPanZoom("svg-investigation");
+attachPanZoom("svg-entities");
+document.getElementById("btn-reset-zoom").addEventListener("click", () => {
+  for (const [id, st] of panState.entries()) {
+    st.tx = 0; st.ty = 0; st.scale = 1;
+    const svg = document.getElementById(id);
+    if (svg) svg.style.transform = "";
+  }
+  state.highlightNodeIds = new Set();
+  if (state.snap) renderEntityGraph(state.snap);
 });
 
 boot().catch((err) => {
