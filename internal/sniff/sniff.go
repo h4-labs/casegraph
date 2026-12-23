@@ -38,7 +38,8 @@ func Detect(path string, head []byte) Result {
 	if strings.EqualFold(filepath.Base(path), "app.asar") {
 		return Result{Kind: "evidence", Format: "asar", Reason: "Electron ASAR archive"}
 	}
-	if strings.Contains(strings.ToLower(filepath.ToSlash(path)), "/.github/workflows/") && (ext == ".yml" || ext == ".yaml") {
+	slashLow := strings.ToLower(filepath.ToSlash(path))
+	if (strings.HasPrefix(slashLow, ".github/workflows/") || strings.Contains(slashLow, "/.github/workflows/")) && (ext == ".yml" || ext == ".yaml") {
 		return Result{Kind: "evidence", Format: "workflow", Reason: "GitHub Actions workflow"}
 	}
 

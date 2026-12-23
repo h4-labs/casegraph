@@ -43,6 +43,9 @@ func TestDetectFormatsByContent(t *testing.T) {
 	if ev := Detect("foo.db", []byte("SQLite format 3\x00rest")); ev.Kind != "evidence" || ev.Format != "sqlite" {
 		t.Fatalf("expected SQLite magic detection, got %+v", ev)
 	}
+	if ev := Detect(".github/workflows/ci.yml", []byte("name: ci\non: push\n")); ev.Kind != "evidence" || ev.Format != "workflow" {
+		t.Fatalf("expected relative workflow detection, got %+v", ev)
+	}
 }
 
 func FuzzSniff(f *testing.F) {

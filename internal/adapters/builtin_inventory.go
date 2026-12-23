@@ -198,13 +198,15 @@ func classifyFile(cleanPath string, head []byte) string {
 		bytes.HasPrefix(head, []byte{0xca, 0xfe, 0xba, 0xbe}):
 		return "macho"
 	}
-	if strings.Contains(lower, "/.github/workflows/") && (strings.HasSuffix(lower, ".yml") || strings.HasSuffix(lower, ".yaml")) {
+	if (strings.HasPrefix(lower, ".github/workflows/") || strings.Contains(lower, "/.github/workflows/")) && (strings.HasSuffix(lower, ".yml") || strings.HasSuffix(lower, ".yaml")) {
 		return "github_workflow"
 	}
 	if strings.HasSuffix(lower, ".asar") {
 		return "electron_asar"
 	}
-	if strings.Contains(lower, "/.claude/") || strings.Contains(lower, "/.cursor/") || strings.HasSuffix(lower, "settings.local.json") {
+	if strings.HasPrefix(lower, ".claude/") || strings.Contains(lower, "/.claude/") ||
+		strings.HasPrefix(lower, ".cursor/") || strings.Contains(lower, "/.cursor/") ||
+		strings.HasSuffix(lower, "settings.local.json") {
 		return "agent_store"
 	}
 	if strings.HasSuffix(lower, ".evtx") {

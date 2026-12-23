@@ -62,3 +62,41 @@ func TestAutoArchiveBaselineIdempotency(t *testing.T) {
 		t.Fatalf("ephemeral archive extraction path leaked into summary.json:\n%s", string(sumBytes))
 	}
 }
+
+func TestAutoDirectoryNormalizesRelativePathsAndVerifyPasses(t *testing.T) {
+	td := t.TempDir()
+	wfDir := filepath.Join(td, ".github", "workflows")
+	if err := os.MkdirAll(wfDir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(td, ".mcp.json"), []byte(`{"mcpServers":{}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wfDir, "ci.yml"), []byte("name: ci\non: push\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sarif := `{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"agenttap","rules":[{"id":"SCAN-SEC-001","defaultConfiguration":{"level":"error"}}]}},"results":[{"ruleId":"SCAN-SEC-001","message":{"text":"secret"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":".mcp.json"}}}]}]}]}`
+	if err := os.WriteFile(filepath.Join(td, "agenttap.sarif.json"), []byte(sarif), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(t.TempDir(), "out")
+	var stdout, stderr bytes.Buffer
+	if rc := cmdAuto([]string{td, "--out-dir", out, "--run-tools=false"}, &stdout, &stderr); rc != 0 {
+		t.Fatalf("auto dir failed rc=%d stderr=%s", rc, stderr.String())
+	}
+	sumBytes, err := os.ReadFile(filepath.Join(out, "summary.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(sumBytes), `"source_path": "`+filepath.ToSlash(td)) ||
+		strings.Contains(string(sumBytes), `"key": "`+filepath.ToSlash(td)) {
+		t.Fatalf("absolute directory path leaked into normalized fact/node keys:\n%s", string(sumBytes))
+	}
+	if !strings.Contains(string(sumBytes), `"workflow": 1`) {
+		t.Fatalf("expected relative .github/workflows/ci.yml to register as workflow node:\n%s", string(sumBytes))
+	}
+	var vOut, vErr bytes.Buffer
+	if rc := cmdVerify([]string{"--db", filepath.Join(out, "case.db")}, &vOut, &vErr); rc != 0 {
+		t.Fatalf("verify failed on normalized relative paths rc=%d out=%s err=%s", rc, vOut.String(), vErr.String())
+	}
+}

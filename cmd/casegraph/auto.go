@@ -323,6 +323,10 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	defer st.Close()
 	ctx := context.Background()
 	caseTargetLabel := target
+	normalizeRoot := tmpDir != ""
+	if fi, serr := os.Stat(target); serr == nil && fi.IsDir() {
+		normalizeRoot = true
+	}
 	if tmpDir != "" {
 		caseTargetLabel = origLabel
 	}
@@ -339,7 +343,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	// 1. Always establish SHA-256 inventory baseline first.
 	known := map[string]string{}
 	if delta, msha, berr := adapters.RunBuiltinInventory(target, nil); berr == nil {
-		if tmpDir != "" {
+		if normalizeRoot {
 			normalizeDeltaPaths(&delta, target)
 		}
 		if rid, rerr := st.RecordSkillRun(ctx, store.SkillRun{
@@ -349,7 +353,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 			_, _, _, _ = st.ApplyDelta(ctx, c.ID, rid, delta)
 			for _, ef := range delta.EvidenceFiles {
 				known[ef.Path] = ef.SHA256
-				if tmpDir != "" {
+				if normalizeRoot {
 					known[redact.CleanTargetPath(filepath.Join(target, ef.Path))] = ef.SHA256
 				}
 			}
@@ -381,7 +385,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		}
 		fsha, _ := store.HashFileSHA256(fp)
 		normFP := fp
-		if tmpDir != "" {
+		if normalizeRoot {
 			normFP = redact.StripBasePrefix(fp, target)
 		}
 		delta, perr := adapters.Parse(res.ParserID, raw, adapters.ParseContext{
@@ -390,7 +394,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		if perr != nil {
 			continue
 		}
-		if tmpDir != "" {
+		if normalizeRoot {
 			normalizeDeltaPaths(&delta, target)
 		}
 		status := "OK"
@@ -529,12 +533,12 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 				if len(jr.delta.Facts) > 0 {
 					status = "FINDINGS"
 				}
-				if tmpDir != "" {
+				if normalizeRoot {
 					normalizeDeltaPaths(&jr.delta, target)
 				}
 				normRT := jr.j.rt
 				normArgs := jr.res.Args
-				if tmpDir != "" {
+				if normalizeRoot {
 					normRT = redact.StripBasePrefix(jr.j.rt, target)
 					normArgs = make([]string, len(jr.res.Args))
 					for i, a := range jr.res.Args {
@@ -831,6 +835,7 @@ func normalizeDeltaPaths(d *store.GraphDelta, baseDir string) {
 	for i := range d.Nodes {
 		if isPathKind(d.Nodes[i].Kind) {
 			d.Nodes[i].Key = redact.StripBasePrefix(d.Nodes[i].Key, baseDir)
+			// Avoid collapsing a root-dir electron_app node into a bare dir name when equal to baseDir.
 			if strings.Contains(d.Nodes[i].Label, "/") || strings.Contains(d.Nodes[i].Label, `\`) {
 				d.Nodes[i].Label = redact.StripBasePrefix(d.Nodes[i].Label, baseDir)
 			}

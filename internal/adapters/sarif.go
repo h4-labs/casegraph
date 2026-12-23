@@ -129,7 +129,8 @@ func ParseSARIF(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 
 			delta.Nodes = append(delta.Nodes, store.Node{Kind: "file", Key: src, Label: filepath.Base(src)})
 			links := []store.NodeRef{{Kind: "file", Key: src, Role: "source"}}
-			if strings.Contains(strings.ToLower(src), "/.github/workflows/") {
+			lowSrc := strings.ToLower(src)
+			if strings.HasPrefix(lowSrc, ".github/workflows/") || strings.Contains(lowSrc, "/.github/workflows/") {
 				delta.Nodes = append(delta.Nodes, store.Node{Kind: "workflow", Key: src, Label: filepath.Base(src)})
 				links = append(links, store.NodeRef{Kind: "workflow", Key: src, Role: "workflow"})
 			}

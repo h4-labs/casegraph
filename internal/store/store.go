@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"time"
@@ -725,6 +726,8 @@ func (s *Store) GetSnapshot(ctx context.Context, caseID int64) (Snapshot, error)
 
 // VerifyEvidence re-hashes every recorded evidence file on disk to detect tampering or deletion.
 func (s *Store) VerifyEvidence(ctx context.Context, caseID int64) ([]VerifyResult, error) {
+	var caseTarget string
+	_ = s.db.QueryRowContext(ctx, `SELECT target_path FROM cases WHERE id = ?`, caseID).Scan(&caseTarget)
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT path, sha256 FROM evidence_files WHERE case_id = ? ORDER BY path ASC`, caseID,
 	)
@@ -738,7 +741,13 @@ func (s *Store) VerifyEvidence(ctx context.Context, caseID int64) ([]VerifyResul
 		if err := rows.Scan(&path, &recorded); err != nil {
 			return nil, err
 		}
-		actual, herr := HashFileSHA256(path)
+		diskPath := path
+		if !filepath.IsAbs(diskPath) && caseTarget != "" {
+			if fi, serr := os.Stat(caseTarget); serr == nil && fi.IsDir() {
+				diskPath = filepath.Join(caseTarget, filepath.FromSlash(path))
+			}
+		}
+		actual, herr := HashFileSHA256(diskPath)
 		if herr != nil {
 			st := "ERROR"
 			if os.IsNotExist(herr) {

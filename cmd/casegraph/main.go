@@ -26,7 +26,7 @@ import (
 	"github.com/h4-labs/casegraph/skills"
 )
 
-var version = "0.8.0"
+var version = "0.8.1"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
