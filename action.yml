@@ -1,0 +1,103 @@
+name: "casegraph"
+description: "Auto-ingest SARIF, Trivy, CycloneDX, Zizmor, Betterleaks, Suricata, Zeek, and DFIR artifacts, collapse noise into attack chains, and gate on correlated severity."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  target:
+    description: "Directory containing source, workflows, or pre-generated scanner outputs"
+    required: false
+    default: "."
+  playbook:
+    description: "Optional playbook (supply-chain-ci, ai-agent-audit, dfir-host-net, electron-hardening)"
+    required: false
+    default: ""
+  fail-on-chain-severity:
+    description: "Fail the workflow if any correlated attack chain meets/exceeds CRITICAL, HIGH, MEDIUM, or none"
+    required: false
+    default: "none"
+  version:
+    description: "casegraph release tag to download (e.g. v0.5.0)"
+    required: false
+    default: "v0.5.0"
+  out-dir:
+    description: "Output directory for report.html, OpenGraph, ATT&CK Navigator, STIX, OCSF, SARIF, and Markdown"
+    required: false
+    default: "casegraph-out"
+
+outputs:
+  chain-count:
+    description: "Total attack chains computed"
+    value: ${{ steps.run.outputs.chain_count }}
+  correlated-chains:
+    description: "Number of multi-collector correlated chains"
+    value: ${{ steps.run.outputs.correlated_chains }}
+  out-dir:
+    description: "Directory holding generated reports and graphs"
+    value: ${{ inputs.out-dir }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install verified casegraph binary
+      shell: bash
+      env:
+        CG_VER: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        VER_NO_V="${CG_VER#v}"
+        ARCH="$(uname -m)"
+        case "$ARCH" in
+          x86_64|amd64) GOARCH="amd64" ;;
+          aarch64|arm64) GOARCH="arm64" ;;
+          *) echo "Unsupported arch: $ARCH" >&2; exit 1 ;;
+        esac
+        OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+        ASSET="casegraph_${VER_NO_V}_${OS}_${GOARCH}"
+        TMPDIR="$(mktemp -d)"
+        BASE="https://github.com/h4-labs/casegraph/releases/download/${CG_VER}"
+        curl -fsSL "${BASE}/${ASSET}" -o "${TMPDIR}/${ASSET}"
+        curl -fsSL "${BASE}/SHA256SUMS.txt" -o "${TMPDIR}/SHA256SUMS.txt"
+        (cd "${TMPDIR}" && grep " ${ASSET}$" SHA256SUMS.txt | sha256sum -c -)
+        chmod +x "${TMPDIR}/${ASSET}"
+        mv "${TMPDIR}/${ASSET}" /usr/local/bin/casegraph
+        rm -rf "${TMPDIR}"
+
+    - name: Run casegraph auto
+      id: run
+      shell: bash
+      env:
+        CG_TARGET: ${{ inputs.target }}
+        CG_PLAYBOOK: ${{ inputs.playbook }}
+        CG_FAIL: ${{ inputs.fail-on-chain-severity }}
+        CG_OUT: ${{ inputs.out-dir }}
+      run: |
+        set -euo pipefail
+        ARGS=(auto "${CG_TARGET}" --out-dir "${CG_OUT}")
+        if [ -n "${CG_PLAYBOOK}" ]; then
+          ARGS+=(--playbook "${CG_PLAYBOOK}")
+        fi
+        if [ "${CG_FAIL}" != "none" ] && [ -n "${CG_FAIL}" ]; then
+          ARGS+=(--fail-on-chain "${CG_FAIL}")
+        fi
+        RC=0
+        casegraph "${ARGS[@]}" || RC=$?
+        if [ -f "${CG_OUT}/summary.json" ]; then
+          CC="$(jq -r '.chains.chain_count // 0' "${CG_OUT}/summary.json")"
+          CORR="$(jq -r '.chains.correlated_chains // 0' "${CG_OUT}/summary.json")"
+          echo "chain_count=${CC}" >> "$GITHUB_OUTPUT"
+          echo "correlated_chains=${CORR}" >> "$GITHUB_OUTPUT"
+        fi
+        if [ -f "${CG_OUT}/casegraph-report.md" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat "${CG_OUT}/casegraph-report.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$RC"
+
+    - name: Upload casegraph report artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: casegraph-reports
+        path: ${{ inputs.out-dir }}
+        if-no-files-found: warn

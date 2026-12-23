@@ -1,0 +1,12 @@
+id: electron-hardening
+name: Electron Desktop Hardening
+description: Audits Electron fuse wires and ASAR headers alongside secrets, SAST findings, and YARA signatures for runtime abuse risk.
+skills:
+  - builtin-inventory
+  - asar-census
+  - betterleaks
+parsers:
+  - asar-census
+  - yara
+  - secretscan
+  - sarif

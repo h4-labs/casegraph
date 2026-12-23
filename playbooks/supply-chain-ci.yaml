@@ -1,0 +1,15 @@
+id: supply-chain-ci
+name: Supply-Chain & CI Audit
+description: Correlates CI workflow flaws, leaked secrets, SAST SARIF findings, Trivy vulnerabilities, and CycloneDX SBOM dependency graphs.
+skills:
+  - builtin-inventory
+  - zizmor
+  - betterleaks
+  - gitleaks
+parsers:
+  - sarif
+  - zizmor
+  - secretscan
+  - trivy-json
+  - cyclonedx-json
+  - agentir-leakcheck

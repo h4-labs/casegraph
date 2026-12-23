@@ -1,0 +1,14 @@
+id: dfir-host-net
+name: DFIR Host & Network Triage
+description: Bridges Windows EVTX alerts, YARA matches, PCAP captures, Suricata eve.json alerts, and Zeek JSONL logs by shared hashes, IPs, and domains.
+skills:
+  - builtin-inventory
+  - hayabusa
+  - tshark
+parsers:
+  - hayabusa
+  - tshark-tsv
+  - yara
+  - suricata-eve
+  - zeek-jsonl
+  - ocsf-jsonl

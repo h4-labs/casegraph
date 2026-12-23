@@ -1,0 +1,15 @@
+id: ai-agent-audit
+name: AI Coding Agent & MCP Audit
+description: Correlates exposed tokens in local AI coding agent stores with MCP server drift, runtime OCSF telemetry, and repo secrets.
+skills:
+  - builtin-inventory
+  - agentir-leakcheck
+  - betterleaks
+  - gitleaks
+parsers:
+  - agentir-leakcheck
+  - mcp-diff
+  - ocsf-jsonl
+  - secretscan
+  - yara
+  - sarif

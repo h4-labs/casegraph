@@ -25,7 +25,7 @@ import (
 	"github.com/h4-labs/casegraph/skills"
 )
 
-var version = "0.4.0"
+var version = "0.5.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -37,6 +37,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	switch args[0] {
+	case "auto":
+		return cmdAuto(args[1:], stdout, stderr)
+	case "sniff":
+		return cmdSniff(args[1:], stdout, stderr)
+	case "chains":
+		return cmdChains(args[1:], stdout, stderr)
+	case "playbooks":
+		return cmdPlaybooks(args[1:], stdout, stderr)
 	case "init":
 		return cmdInit(args[1:], stdout, stderr)
 	case "run":
@@ -80,6 +88,10 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, `casegraph - local dual-graph evidence workbench (SQLite WAL, pure Go)
 
 Usage:
+  casegraph auto      <target> [--out-dir casegraph-out] [--playbook <id>] [--fail-on-chain HIGH] [--run-tools=true]
+  casegraph sniff     <file-or-dir>
+  casegraph chains    --db case.db [--format text|json]
+  casegraph playbooks
   casegraph init      --db case.db --name <case> --target <path> [--notes "..."]
   casegraph run       --db case.db [--skill <id|all>] [--target <override>] [--skills-dir <dir>] [--auto-correlate=true]
   casegraph import    --db case.db --parser <id> --file <report> [--source <artifact>] [--auto-correlate=true]
@@ -89,7 +101,7 @@ Usage:
   casegraph trace     --db case.db --entity <kind:key|query> [--depth 2] [--format text|json]
   casegraph status    --db case.db [--format text|json]
   casegraph verify    --db case.db [--format text|json]
-  casegraph export    --db case.db --format json|sarif|ocsf|stix|dot|md|html [--out <file>]
+  casegraph export    --db case.db --format json|sarif|ocsf|stix|opengraph|navigator|dot|md|html [--out <file>]
   casegraph plan      --db case.db [--skills-dir <dir>] [--llm-url http://127.0.0.1:8080/v1 --llm-model fast-9b]
   casegraph skills    list|validate [--skills-dir <dir>]
   casegraph serve     --db case.db [--addr 127.0.0.1:8477] [--skills-dir <dir>]
@@ -752,7 +764,7 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("export", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
-	format := fs.String("format", "json", "Output format: json, sarif, ocsf, stix, dot, md, html")
+	format := fs.String("format", "json", "Output format: json, sarif, ocsf, stix, opengraph, navigator, dot, md, html")
 	outPath := fs.String("out", "", "Optional output file path")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -784,6 +796,10 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 		out, err = export.ToOCSFJSONL(snap, version)
 	case "stix":
 		out, err = export.ToSTIXBundle(snap, version)
+	case "opengraph", "bloodhound":
+		out, err = export.ToBloodHoundOpenGraph(snap)
+	case "navigator", "attack-navigator":
+		out, err = export.ToATTACKNavigatorLayer(snap)
 	case "dot":
 		out = []byte(export.ToDOT(snap))
 	case "md", "markdown":
