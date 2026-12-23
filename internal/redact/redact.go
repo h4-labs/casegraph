@@ -1,0 +1,85 @@
+package redact
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+// secretPatterns matches high-confidence credential tokens before text enters SQLite or exports.
+var secretPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`\bsk-ant-(?:api03|admin01)-[A-Za-z0-9\-_]{20,}\b`),
+	regexp.MustCompile(`\bsk-ant-[A-Za-z0-9\-_]{20,}\b`),
+	regexp.MustCompile(`\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9\-_]{20,}\b`),
+	regexp.MustCompile(`\bsk-or-v1-[A-Za-z0-9]{24,}\b`),
+	regexp.MustCompile(`\bgsk_[A-Za-z0-9]{24,}\b`),
+	regexp.MustCompile(`\bsk-[A-Za-z0-9]{32,}\b`),
+	regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b`),
+	regexp.MustCompile(`\bgithub_pat_[A-Za-z0-9_]{24,}\b`),
+	regexp.MustCompile(`\bgh[pousr]_[A-Za-z0-9]{24,}\b`),
+	regexp.MustCompile(`\bglpat-[A-Za-z0-9\-_]{20,}\b`),
+	regexp.MustCompile(`\bxox[baprs]-[0-9A-Za-z\-]{16,}\b`),
+	regexp.MustCompile(`\bAIza[0-9A-Za-z_\-]{35}\b`),
+}
+
+// Fingerprint16 returns a stable 16-hex-character SHA-256 prefix for deduplicating
+// sensitive values or node keys without persisting raw secrets.
+func Fingerprint16(raw string) string {
+	sum := sha256.Sum256([]byte(raw))
+	return hex.EncodeToString(sum[:8])
+}
+
+// IsHexSHA256 reports whether s is a valid 64-character lowercase hex SHA-256 digest.
+func IsHexSHA256(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			return false
+		}
+	}
+	return true
+}
+
+// ScrubText replaces high-confidence credential literals with SHA-256 fingerprint placeholders.
+func ScrubText(s string) string {
+	if s == "" {
+		return ""
+	}
+	out := s
+	for _, re := range secretPatterns {
+		out = re.ReplaceAllStringFunc(out, func(m string) string {
+			return "[REDACTED:sha256:" + Fingerprint16(m) + "]"
+		})
+	}
+	return out
+}
+
+// TruncateUTF8 clips s to at most maxRunes Unicode runes while preserving valid UTF-8.
+func TruncateUTF8(s string, maxRunes int) string {
+	if maxRunes <= 0 || s == "" {
+		return ""
+	}
+	n := 0
+	for i := range s {
+		if n == maxRunes {
+			return s[:i]
+		}
+		n++
+	}
+	return s
+}
+
+// CleanTargetPath normalizes a file path to slash form for consistent graph keys
+// while preserving drive letters or leading slashes.
+func CleanTargetPath(p string) string {
+	p = strings.TrimSpace(p)
+	if p == "" {
+		return ""
+	}
+	return filepath.ToSlash(filepath.Clean(p))
+}
