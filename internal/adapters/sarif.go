@@ -129,6 +129,27 @@ func ParseSARIF(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 
 			delta.Nodes = append(delta.Nodes, store.Node{Kind: "file", Key: src, Label: filepath.Base(src)})
 			links := []store.NodeRef{{Kind: "file", Key: src, Role: "source"}}
+			if res.PartialFingerprints != nil {
+				for _, k := range []string{"secretSha256", "secretSha256Prefix"} {
+					if rawFP, ok := res.PartialFingerprints[k].(string); ok && strings.TrimSpace(rawFP) != "" {
+						fp := redact.CanonicalSecretFP(rawFP)
+						if fp != "" {
+							delta.Nodes = append(delta.Nodes, store.Node{
+								Kind:  "secret_fp",
+								Key:   fp,
+								Label: firstNonEmpty(res.RuleID, toolName) + " (" + fp + ")",
+								Meta:  map[string]any{"tool": toolName, "rule_id": res.RuleID},
+							})
+							delta.Edges = append(delta.Edges, store.EdgeInput{
+								SrcKind: "file", SrcKey: src, Rel: "contains_secret_fp",
+								DstKind: "secret_fp", DstKey: fp, EvidenceRef: anchor,
+							})
+							links = append(links, store.NodeRef{Kind: "secret_fp", Key: fp, Role: "credential_fp"})
+						}
+						break
+					}
+				}
+			}
 			lowSrc := strings.ToLower(src)
 			if strings.HasPrefix(lowSrc, ".github/workflows/") || strings.Contains(lowSrc, "/.github/workflows/") {
 				delta.Nodes = append(delta.Nodes, store.Node{Kind: "workflow", Key: src, Label: filepath.Base(src)})

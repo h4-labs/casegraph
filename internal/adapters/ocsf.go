@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -32,9 +33,11 @@ type ocsfEvent struct {
 		SessionUID string `json:"session_uid"`
 	} `json:"ai_agent"`
 	Violations []struct {
-		RuleID   string `json:"rule_id"`
-		Severity string `json:"severity"`
-		Message  string `json:"message"`
+		RuleID      string `json:"rule_id"`
+		Severity    string `json:"severity"`
+		Message     string `json:"message"`
+		Title       string `json:"title"`
+		Fingerprint string `json:"fingerprint"`
 	} `json:"violations"`
 	SigmaMatches []struct {
 		ID    string `json:"id"`
@@ -81,24 +84,46 @@ func ParseOCSFJSONL(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			}
 		}
 
-		addFact := func(ruleID, sev, title, detail, anchor string) {
+		addFact := func(ruleID, sev, title, detail, anchor string, extraLinks ...store.NodeRef) {
+			fLinks := links
+			if len(extraLinks) > 0 {
+				fLinks = append(append([]store.NodeRef{}, links...), extraLinks...)
+			}
 			delta.Facts = append(delta.Facts, store.FactInput{
 				HypothesisID:   pc.HypothesisID,
 				RuleID:         ruleID,
 				Severity:       sev,
-				Title:          title,
-				Detail:         detail,
+				Title:          redact.ScrubText(title),
+				Detail:         redact.ScrubText(detail),
 				SourcePath:     src,
 				EvidenceSHA256: sha,
 				AnchorRef:      anchor,
 				ObservedAt:     ev.TimeISO,
-				Links:          links,
+				Links:          fLinks,
 			})
 		}
 
 		for _, v := range ev.Violations {
+			anchor := fmt.Sprintf("ocsf:line:%d:%s", lineNo, v.RuleID)
+			var extra []store.NodeRef
+			if strings.TrimSpace(v.Fingerprint) != "" {
+				fp := redact.CanonicalSecretFP(v.Fingerprint)
+				if fp != "" {
+					delta.Nodes = append(delta.Nodes, store.Node{
+						Kind:  "secret_fp",
+						Key:   fp,
+						Label: firstNonEmpty(v.RuleID, "OCSF-VIOLATION") + " (" + fp + ")",
+						Meta:  map[string]any{"rule_id": v.RuleID},
+					})
+					delta.Edges = append(delta.Edges, store.EdgeInput{
+						SrcKind: "file", SrcKey: src, Rel: "contains_secret_fp",
+						DstKind: "secret_fp", DstKey: fp, EvidenceRef: anchor,
+					})
+					extra = append(extra, store.NodeRef{Kind: "secret_fp", Key: fp, Role: "credential_fp"})
+				}
+			}
 			addFact(firstNonEmpty(v.RuleID, "OCSF-VIOLATION"), firstNonEmpty(v.Severity, ev.Severity, "HIGH"),
-				firstNonEmpty(v.Message, ev.Message, v.RuleID), ev.Message, fmt.Sprintf("ocsf:line:%d:%s", lineNo, v.RuleID))
+				firstNonEmpty(v.Message, v.Title, ev.Message, v.RuleID), ev.Message, anchor, extra...)
 		}
 		for _, sm := range ev.SigmaMatches {
 			addFact("SIGMA-"+strings.ToUpper(firstNonEmpty(sm.ID, "MATCH")), firstNonEmpty(sm.Level, ev.Severity, "HIGH"),

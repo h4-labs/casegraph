@@ -162,4 +162,39 @@ func TestParseMCPDiffYARAAndOCSF(t *testing.T) {
 	if err != nil || len(ds.Facts) != 1 || ds.Facts[0].Severity != "CRITICAL" && ds.Facts[0].Severity != "HIGH" || ds.Facts[0].AnchorRef != "line:12-14:rule:js.sqli" {
 		t.Fatalf("sarif parse failed: %+v err=%v", ds, err)
 	}
+
+	// SARIF partialFingerprints.secretSha256Prefix emits secret_fp node + edge for CORR-001.
+	sarifFP := []byte(`{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"agenttap"}},"results":[{"ruleId":"SCAN-SEC-001","level":"error","message":{"text":"static credential"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":".mcp.json"}}}],"partialFingerprints":{"secretSha256Prefix":"E6913F0DD94C"}}]}]}`)
+	dsfp, err := ParseSARIF(sarifFP, ParseContext{TargetPath: "/repo"})
+	if err != nil || len(dsfp.Facts) != 1 {
+		t.Fatalf("sarif secret fp parse failed: %+v err=%v", dsfp, err)
+	}
+	foundFPNode := false
+	for _, n := range dsfp.Nodes {
+		if n.Kind == "secret_fp" && n.Key == "e6913f0dd94c" {
+			foundFPNode = true
+		}
+	}
+	if !foundFPNode || len(dsfp.Edges) != 1 || dsfp.Edges[0].Rel != "contains_secret_fp" {
+		t.Fatalf("expected secret_fp node and contains_secret_fp edge from SARIF: nodes=%+v edges=%+v", dsfp.Nodes, dsfp.Edges)
+	}
+
+	// OCSF violations[].fingerprint also emits secret_fp node + edge for CORR-001.
+	ocsfFP := []byte(`{"time_iso":"2026-12-23T12:00:00Z","class_uid":2004,"severity":"CRITICAL","ai_agent":{"name":"claude"},"violations":[{"rule_id":"DLP-GH-001","severity":"CRITICAL","title":"GitHub Token Detected","fingerprint":"e6913f0dd94c"}]}` + "\n")
+	dofp, err := ParseOCSFJSONL(ocsfFP, ParseContext{TargetPath: "agenttap.jsonl"})
+	if err != nil || len(dofp.Facts) != 1 {
+		t.Fatalf("ocsf secret fp parse failed: %+v err=%v", dofp, err)
+	}
+	if dofp.Facts[0].Title != "GitHub Token Detected" {
+		t.Fatalf("expected Violation.Title fallback, got %q", dofp.Facts[0].Title)
+	}
+	foundOCSFFP := false
+	for _, n := range dofp.Nodes {
+		if n.Kind == "secret_fp" && n.Key == "e6913f0dd94c" {
+			foundOCSFFP = true
+		}
+	}
+	if !foundOCSFFP || len(dofp.Edges) != 1 || dofp.Edges[0].Rel != "contains_secret_fp" {
+		t.Fatalf("expected secret_fp node and edge from OCSF: nodes=%+v edges=%+v", dofp.Nodes, dofp.Edges)
+	}
 }
