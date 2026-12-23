@@ -9,12 +9,19 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/h4-labs/casegraph/internal/adapters"
+	"github.com/h4-labs/casegraph/internal/archive"
 	"github.com/h4-labs/casegraph/internal/chains"
+	"github.com/h4-labs/casegraph/internal/diff"
 	"github.com/h4-labs/casegraph/internal/export"
+	"github.com/h4-labs/casegraph/internal/policy"
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/skill"
 	"github.com/h4-labs/casegraph/internal/sniff"
 	"github.com/h4-labs/casegraph/internal/store"
@@ -69,10 +76,33 @@ func cmdPlaybooks(args []string, stdout, stderr io.Writer) int {
 
 func cmdSniff(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: casegraph sniff <file-or-dir>")
+		fmt.Fprintln(stderr, "usage: casegraph sniff <file-or-dir|->")
 		return 2
 	}
+	if args[0] == "-" {
+		head, err := io.ReadAll(io.LimitReader(os.Stdin, 65536))
+		if err != nil {
+			fmt.Fprintf(stderr, "sniff stdin: %v\n", err)
+			return 1
+		}
+		res := sniff.Detect("stdin", head)
+		fmt.Fprintf(stdout, "[%-8s] %-18s %-18s stdin (%s)\n", res.Kind, firstNonEmptyStr(res.ParserID, res.Format), res.Format, res.Reason)
+		return 0
+	}
 	target := args[0]
+	if archive.IsSupported(target) {
+		tmp, err := os.MkdirTemp("", "casegraph-sniff-*")
+		if err != nil {
+			fmt.Fprintf(stderr, "sniff: %v\n", err)
+			return 1
+		}
+		defer os.RemoveAll(tmp)
+		if _, err := archive.ExtractSafe(target, tmp); err != nil {
+			fmt.Fprintf(stderr, "sniff archive: %v\n", err)
+			return 1
+		}
+		target = tmp
+	}
 	files := discoverCandidateFiles(target, 5000)
 	if len(files) == 0 {
 		fmt.Fprintln(stdout, "No readable files found.")
@@ -129,8 +159,9 @@ func cmdChains(args []string, stdout, stderr io.Writer) int {
 }
 
 // cmdAuto is the zero-config one-command workbench entry point:
-// sniff reports by content -> import all -> run matching installed CLIs -> correlate ->
-// collapse into attack chains & choke points -> emit all interop exports in one shot.
+// accepts directories, single files, .zip/.tar.gz triage archives, or stdin ("-");
+// applies .casegraph.yml expiring suppressions; runs installed CLIs in parallel;
+// supports stateful --baseline regression gating; exports 11 interoperable artifacts.
 func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("auto", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -138,26 +169,107 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	dbPath := fs.String("db", "", "Optional explicit SQLite DB path (defaults to <out-dir>/case.db)")
 	caseName := fs.String("name", "", "Optional case name (defaults to target basename)")
 	playbookID := fs.String("playbook", "", "Optional playbook filter (supply-chain-ci, ai-agent-audit, dfir-host-net, electron-hardening)")
-	runTools := fs.Bool("run-tools", true, "Execute matching installed CLI tools automatically")
+	policyPath := fs.String("policy", "", "Optional .casegraph.yml policy/suppression file")
+	baselinePath := fs.String("baseline", "", "Optional baseline SQLite DB; fail-on-chain only gates on NEW risk")
+	runTools := fs.Bool("run-tools", true, "Execute matching installed CLI tools automatically in parallel")
 	skillsDir := fs.String("skills-dir", "", "Optional directory of additional YAML skills")
 	corrDir := fs.String("correlations-dir", "", "Optional directory of additional YAML correlation rules")
-	failOn := fs.String("fail-on-chain", "", "Exit 1 if any correlated chain meets/exceeds CRITICAL, HIGH, MEDIUM, or LOW")
+	failOn := fs.String("fail-on-chain", "", "Exit 1 if any correlated chain (or new finding with --baseline) meets/exceeds CRITICAL, HIGH, MEDIUM, or LOW")
 	if err := fs.Parse(reorderAutoArgs(args)); err != nil {
 		return 2
 	}
 	if fs.NArg() == 0 {
-		fmt.Fprintln(stderr, "usage: casegraph auto [flags] <target-dir-or-file>")
+		fmt.Fprintln(stderr, "usage: casegraph auto [flags] <dir|file|archive.zip|archive.tar.gz|->")
 		return 2
 	}
-	target, err := filepath.Abs(fs.Arg(0))
-	if err != nil {
+
+	rawTarget := fs.Arg(0)
+	var tmpDir string
+	cleanup := func() {
+		if tmpDir != "" {
+			_ = os.RemoveAll(tmpDir)
+		}
+	}
+	defer cleanup()
+
+	var target string
+	var origLabel string
+	if rawTarget == "-" {
+		td, err := os.MkdirTemp("", "casegraph-stdin-*")
+		if err != nil {
+			fmt.Fprintf(stderr, "auto: %v\n", err)
+			return 1
+		}
+		tmpDir = td
+		data, err := io.ReadAll(io.LimitReader(os.Stdin, 64*1024*1024))
+		if err != nil {
+			fmt.Fprintf(stderr, "auto stdin: %v\n", err)
+			return 1
+		}
+		inFile := filepath.Join(td, "stdin.dat")
+		if err := os.WriteFile(inFile, data, 0o600); err != nil {
+			fmt.Fprintf(stderr, "auto: %v\n", err)
+			return 1
+		}
+		target = td
+		origLabel = "stdin"
+	} else {
+		abs, err := filepath.Abs(rawTarget)
+		if err != nil {
+			fmt.Fprintf(stderr, "auto: %v\n", err)
+			return 1
+		}
+		if _, err := os.Stat(abs); err != nil {
+			fmt.Fprintf(stderr, "auto: target %s: %v\n", abs, err)
+			return 1
+		}
+		origLabel = filepath.Base(abs)
+		if archive.IsSupported(abs) {
+			td, err := os.MkdirTemp("", "casegraph-archive-*")
+			if err != nil {
+				fmt.Fprintf(stderr, "auto: %v\n", err)
+				return 1
+			}
+			tmpDir = td
+			count, err := archive.ExtractSafe(abs, td)
+			if err != nil {
+				fmt.Fprintf(stderr, "auto: extract archive %s: %v\n", abs, err)
+				return 1
+			}
+			fmt.Fprintf(stdout, "[ARCHIVE    ] extracted %d file(s) from %s\n", count, filepath.Base(abs))
+			target = td
+		} else {
+			target = abs
+		}
+	}
+
+	// Discover or load .casegraph.yml policy before choosing playbook/failOn defaults.
+	var pol policy.Policy
+	var hasPolicy bool
+	var polFile string
+	if *policyPath != "" {
+		p, err := policy.Load(*policyPath)
+		if err != nil {
+			fmt.Fprintf(stderr, "auto: %v\n", err)
+			return 1
+		}
+		pol, hasPolicy, polFile = p, true, *policyPath
+	} else if p, pf, found, err := policy.Discover(target); err != nil {
 		fmt.Fprintf(stderr, "auto: %v\n", err)
 		return 1
+	} else if found {
+		pol, hasPolicy, polFile = p, true, pf
 	}
-	if _, err := os.Stat(target); err != nil {
-		fmt.Fprintf(stderr, "auto: target %s: %v\n", target, err)
-		return 1
+	if hasPolicy {
+		if *playbookID == "" && pol.Playbook != "" {
+			*playbookID = pol.Playbook
+		}
+		if *failOn == "" && pol.FailOnChain != "" {
+			*failOn = pol.FailOnChain
+		}
+		fmt.Fprintf(stdout, "[POLICY     ] loaded %s\n", polFile)
 	}
+
 	if err := os.MkdirAll(*outDir, 0o750); err != nil {
 		fmt.Fprintf(stderr, "auto: mkdir %s: %v\n", *outDir, err)
 		return 1
@@ -166,7 +278,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		*dbPath = filepath.Join(*outDir, "case.db")
 	}
 	if *caseName == "" {
-		*caseName = filepath.Base(target)
+		*caseName = origLabel
 	}
 
 	var allowSkills, allowParsers map[string]bool
@@ -198,7 +310,6 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "Playbook: %s (%s)\n", found.ID, found.Name)
 	}
 
-	// Fresh DB ensures schema upgrades and reproducible output inside out-dir.
 	_ = os.Remove(*dbPath)
 	_ = os.Remove(*dbPath + "-wal")
 	_ = os.Remove(*dbPath + "-shm")
@@ -210,7 +321,11 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	}
 	defer st.Close()
 	ctx := context.Background()
-	c, err := st.CreateOrGetCase(ctx, *caseName, target, "auto")
+	caseTargetLabel := target
+	if tmpDir != "" {
+		caseTargetLabel = origLabel
+	}
+	c, err := st.CreateOrGetCase(ctx, *caseName, caseTargetLabel, "auto")
 	if err != nil {
 		fmt.Fprintf(stderr, "auto: %v\n", err)
 		return 1
@@ -223,13 +338,19 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	// 1. Always establish SHA-256 inventory baseline first.
 	known := map[string]string{}
 	if delta, msha, berr := adapters.RunBuiltinInventory(target, nil); berr == nil {
+		if tmpDir != "" {
+			normalizeDeltaPaths(&delta, target)
+		}
 		if rid, rerr := st.RecordSkillRun(ctx, store.SkillRun{
 			CaseID: c.ID, SkillID: "builtin-inventory", SkillVersion: version,
-			BinaryPath: "builtin", TargetPath: target, Status: "FINDINGS", StdoutSHA256: msha,
+			BinaryPath: "builtin", TargetPath: caseTargetLabel, Status: "FINDINGS", StdoutSHA256: msha,
 		}); rerr == nil {
 			_, _, _, _ = st.ApplyDelta(ctx, c.ID, rid, delta)
 			for _, ef := range delta.EvidenceFiles {
 				known[ef.Path] = ef.SHA256
+				if tmpDir != "" {
+					known[redact.CleanTargetPath(filepath.Join(target, ef.Path))] = ef.SHA256
+				}
 			}
 			fmt.Fprintf(stdout, "[INVENTORY  ] files=%d\n", len(delta.EvidenceFiles))
 		}
@@ -258,11 +379,18 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 			continue
 		}
 		fsha, _ := store.HashFileSHA256(fp)
+		normFP := fp
+		if tmpDir != "" {
+			normFP = redact.StripBasePrefix(fp, target)
+		}
 		delta, perr := adapters.Parse(res.ParserID, raw, adapters.ParseContext{
 			TargetPath: fp, OutputSHA256: fsha, KnownHashes: known,
 		})
 		if perr != nil {
 			continue
+		}
+		if tmpDir != "" {
+			normalizeDeltaPaths(&delta, target)
 		}
 		status := "OK"
 		if len(delta.Facts) > 0 {
@@ -270,8 +398,8 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		}
 		rid, rerr := st.RecordSkillRun(ctx, store.SkillRun{
 			CaseID: c.ID, SkillID: res.ParserID, BinaryPath: "auto-sniff",
-			TargetPath: fp, Status: status, StdoutSHA256: fsha,
-			Args: []string{"auto-import", res.Format, fp},
+			TargetPath: normFP, Status: status, StdoutSHA256: fsha,
+			Args: []string{"auto-import", res.Format, normFP},
 		})
 		if rerr != nil {
 			continue
@@ -285,18 +413,23 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "[AUTO-IMPORT] %-16s (%s) nodes=%d edges=%d facts=%d\n", res.ParserID, filepath.Base(fp), n, e, f)
 	}
 
-	// 3. Optionally execute matching installed CLI collectors not already imported.
+	// 3. Execute matching installed CLI collectors concurrently (single-writer commit to SQLite).
 	if *runTools {
+		type job struct {
+			sp skill.Spec
+			rt string
+		}
+		type jobResult struct {
+			j     job
+			res   skill.ExecResult
+			delta store.GraphDelta
+			perr  error
+		}
+		var jobs []job
 		specs, serr := loadSpecs(*skillsDir)
 		if serr == nil {
 			for _, sp := range specs {
-				if sp.Builtin {
-					continue
-				}
-				if allowSkills != nil && !allowSkills[sp.ID] {
-					continue
-				}
-				if importedParsers[sp.Parser] {
+				if sp.Builtin || (allowSkills != nil && !allowSkills[sp.ID]) || importedParsers[sp.Parser] {
 					continue
 				}
 				if sp.ResolveBinary() == "" {
@@ -309,51 +442,114 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 				for _, rt := range runTargets {
 					runSp := sp
 					if runSp.ID == "hayabusa" {
-						if rdir := strings.TrimSpace(os.Getenv("HAYABUSA_RULES_DIR")); rdir != "" {
-							runSp.Args = append(append([]string{}, sp.Args...), "-r", rdir)
-							cdir := filepath.Join(rdir, "config")
-							if _, e := os.Stat(cdir); e != nil {
-								cdir = filepath.Join(filepath.Dir(rdir), "config")
-							}
-							if _, e := os.Stat(cdir); e == nil {
-								runSp.Args = append(runSp.Args, "-c", cdir)
-							}
-						} else {
+						rdir := strings.TrimSpace(os.Getenv("HAYABUSA_RULES_DIR"))
+						if rdir == "" {
 							continue
 						}
+						runSp.Args = append(append([]string{}, sp.Args...), "-r", rdir)
+						cdir := filepath.Join(rdir, "config")
+						if _, e := os.Stat(cdir); e != nil {
+							cdir = filepath.Join(filepath.Dir(rdir), "config")
+						}
+						if _, e := os.Stat(cdir); e == nil {
+							runSp.Args = append(runSp.Args, "-c", cdir)
+						}
 					}
-					res := skill.Run(ctx, runSp, rt, *outDir)
-					if res.Status != "OK" {
-						continue
-					}
-					delta, perr := adapters.Parse(runSp.Parser, res.Output, adapters.ParseContext{
-						TargetPath: rt, OutputSHA256: res.StdoutSHA256, KnownHashes: known,
-					})
-					if perr != nil {
-						continue
-					}
-					status := "OK"
-					if len(delta.Facts) > 0 {
-						status = "FINDINGS"
-					}
-					rid, rerr := st.RecordSkillRun(ctx, store.SkillRun{
-						CaseID: c.ID, SkillID: runSp.ID, SkillVersion: runSp.Version,
-						BinaryPath: res.BinaryPath, BinarySHA256: res.BinarySHA256, Args: res.Args,
-						TargetPath: rt, Status: status, ExitCode: res.ExitCode,
-						StdoutSHA256: res.StdoutSHA256, StderrSHA256: res.StderrSHA256,
-						StartedAt: res.StartedAt, FinishedAt: res.FinishedAt,
-					})
-					if rerr != nil {
-						continue
-					}
-					n, e, f, _ := st.ApplyDelta(ctx, c.ID, rid, delta)
-					fmt.Fprintf(stdout, "[AUTO-RUN   ] %-16s nodes=%d edges=%d facts=%d\n", runSp.ID, n, e, f)
+					jobs = append(jobs, job{sp: runSp, rt: rt})
 				}
+			}
+		}
+
+		if len(jobs) > 0 {
+			workers := runtime.NumCPU()
+			if workers > 4 {
+				workers = 4
+			}
+			if workers < 1 {
+				workers = 1
+			}
+			knownCopy := make(map[string]string, len(known))
+			for k, v := range known {
+				knownCopy[k] = v
+			}
+			jobCh := make(chan job, len(jobs))
+			for _, j := range jobs {
+				jobCh <- j
+			}
+			close(jobCh)
+			results := make([]jobResult, 0, len(jobs))
+			var mu sync.Mutex
+			var wg sync.WaitGroup
+			for i := 0; i < workers; i++ {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					for j := range jobCh {
+						r := skill.Run(ctx, j.sp, j.rt, *outDir)
+						var d store.GraphDelta
+						var pe error
+						if r.Status == "OK" {
+							d, pe = adapters.Parse(j.sp.Parser, r.Output, adapters.ParseContext{
+								TargetPath: j.rt, OutputSHA256: r.StdoutSHA256, KnownHashes: knownCopy,
+							})
+						}
+						mu.Lock()
+						results = append(results, jobResult{j: j, res: r, delta: d, perr: pe})
+						mu.Unlock()
+					}
+				}()
+			}
+			wg.Wait()
+			sort.Slice(results, func(i, j int) bool {
+				if results[i].j.sp.ID != results[j].j.sp.ID {
+					return results[i].j.sp.ID < results[j].j.sp.ID
+				}
+				return results[i].j.rt < results[j].j.rt
+			})
+			for _, jr := range results {
+				if jr.res.Status != "OK" {
+					if jr.res.Status == "ERROR" || jr.res.Status == "TIMEOUT" {
+						fmt.Fprintf(stderr, "[WARN       ] %-16s %s: %s\n", jr.j.sp.ID, jr.res.Status, jr.res.ErrorText)
+					}
+					continue
+				}
+				if jr.perr != nil {
+					fmt.Fprintf(stderr, "[WARN       ] %-16s parse error: %v\n", jr.j.sp.ID, jr.perr)
+					continue
+				}
+				status := "OK"
+				if len(jr.delta.Facts) > 0 {
+					status = "FINDINGS"
+				}
+				if tmpDir != "" {
+					normalizeDeltaPaths(&jr.delta, target)
+				}
+				normRT := jr.j.rt
+				normArgs := jr.res.Args
+				if tmpDir != "" {
+					normRT = redact.StripBasePrefix(jr.j.rt, target)
+					normArgs = make([]string, len(jr.res.Args))
+					for i, a := range jr.res.Args {
+						normArgs[i] = redact.StripBasePrefix(a, target)
+					}
+				}
+				rid, rerr := st.RecordSkillRun(ctx, store.SkillRun{
+					CaseID: c.ID, SkillID: jr.j.sp.ID, SkillVersion: jr.j.sp.Version,
+					BinaryPath: jr.res.BinaryPath, BinarySHA256: jr.res.BinarySHA256, Args: normArgs,
+					TargetPath: normRT, Status: status, ExitCode: jr.res.ExitCode,
+					StdoutSHA256: jr.res.StdoutSHA256, StderrSHA256: jr.res.StderrSHA256,
+					StartedAt: jr.res.StartedAt, FinishedAt: jr.res.FinishedAt,
+				})
+				if rerr != nil {
+					continue
+				}
+				n, e, f, _ := st.ApplyDelta(ctx, c.ID, rid, jr.delta)
+				fmt.Fprintf(stdout, "[AUTO-RUN   ] %-16s nodes=%d edges=%d facts=%d\n", jr.j.sp.ID, n, e, f)
 			}
 		}
 	}
 
-	// 4. Correlate & collapse into attack chains + choke points.
+	// 4. Correlate, apply .casegraph.yml expiring suppressions, and analyze attack chains.
 	if err := runCorrelationPass(ctx, st, c.ID, *corrDir, stdout); err != nil {
 		fmt.Fprintf(stderr, "auto: correlate: %v\n", err)
 		return 1
@@ -364,9 +560,42 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "auto: snapshot: %v\n", err)
 		return 1
 	}
+	var polAudit policy.AuditResult
+	if hasPolicy {
+		snap, polAudit = policy.Apply(snap, pol, time.Now())
+		fmt.Fprintf(stdout, "[POLICY     ] active=%d suppressed=%d expired=%d\n",
+			polAudit.ActiveWaivers, polAudit.SuppressedCount, len(polAudit.ExpiredWaivers))
+		for _, exp := range polAudit.ExpiredWaivers {
+			fmt.Fprintf(stdout, "  EXPIRED WAIVER: %s\n", exp)
+		}
+	}
+
 	rep := chains.Analyze(snap)
 
-	// 5. Write full interop export bundle into out-dir.
+	var diffRep *diff.Report
+	if *baselinePath != "" {
+		bs, berr := store.Open(*baselinePath)
+		if berr != nil {
+			fmt.Fprintf(stderr, "auto: baseline open: %v\n", berr)
+			return 1
+		}
+		bc, berr := bs.GetDefaultCase(ctx)
+		if berr == nil {
+			if bSnap, serr := bs.GetSnapshot(ctx, bc.ID); serr == nil {
+				dr := diff.Compare(bSnap, snap)
+				diffRep = &dr
+				unchanged := len(snap.Facts) - len(dr.NewFacts)
+				if unchanged < 0 {
+					unchanged = 0
+				}
+				fmt.Fprintf(stdout, "[BASELINE   ] new=%d resolved=%d unchanged=%d (new_crit=%d new_high=%d)\n",
+					len(dr.NewFacts), len(dr.ResolvedFacts), unchanged, dr.NewCriticalCnt, dr.NewHighCnt)
+			}
+		}
+		_ = bs.Close()
+	}
+
+	// 5. Write full interop export bundle into out-dir (11 files incl. Sigma v2 YAML).
 	writeExport := func(name string, data []byte, werr error) {
 		if werr != nil {
 			fmt.Fprintf(stderr, "auto: export %s: %v\n", name, werr)
@@ -382,6 +611,8 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	writeExport("attack-navigator.json", b, e)
 	b, e = export.ToSTIXBundle(snap, version)
 	writeExport("case.stix.json", b, e)
+	b, e = export.ToSigmaYAML(snap)
+	writeExport("detected-sigma.yml", b, e)
 	b, e = export.ToOCSFJSONL(snap, version)
 	writeExport("case.ocsf.jsonl", b, e)
 	b, e = export.ToSARIF(snap, version)
@@ -390,24 +621,35 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	writeExport("casegraph-report.md", []byte(export.ToMarkdown(snap)), nil)
 
 	sumDoc := map[string]any{
-		"version": version,
-		"summary": snap.Summary,
-		"chains":  rep,
+		"version":  version,
+		"summary":  snap.Summary,
+		"chains":   rep,
+		"policy":   polAudit,
+		"baseline": diffRep,
 	}
 	sumBytes, sumErr := json.MarshalIndent(sumDoc, "", "  ")
 	writeExport("summary.json", sumBytes, sumErr)
 
 	fmt.Fprintln(stdout, "")
 	printChainsSummary(stdout, rep)
-	fmt.Fprintf(stdout, "\nBundle written to %s (report.html, bloodhound-opengraph.json, attack-navigator.json, case.stix.json, case.ocsf.jsonl, case.sarif.json, case.dot, casegraph-report.md, summary.json, case.db)\n", *outDir)
+	fmt.Fprintf(stdout, "\nBundle written to %s (report.html, bloodhound-opengraph.json, attack-navigator.json, case.stix.json, detected-sigma.yml, case.ocsf.jsonl, case.sarif.json, case.dot, casegraph-report.md, summary.json, case.db)\n", *outDir)
 
 	if *failOn != "" {
 		thresh := sevThresholdRank(*failOn)
 		if thresh > 0 {
-			for _, ch := range rep.Chains {
-				if ch.Correlated && sevThresholdRank(ch.Severity) >= thresh {
-					fmt.Fprintf(stderr, "GATE FAILED: correlated chain %s has severity %s (>= %s)\n", ch.ID, ch.Severity, strings.ToUpper(*failOn))
-					return 1
+			if diffRep != nil {
+				for _, nf := range diffRep.NewFacts {
+					if sevThresholdRank(nf.Severity) >= thresh {
+						fmt.Fprintf(stderr, "GATE FAILED (baseline): new fact %s has severity %s (>= %s)\n", nf.RuleID, nf.Severity, strings.ToUpper(*failOn))
+						return 1
+					}
+				}
+			} else {
+				for _, ch := range rep.Chains {
+					if ch.Correlated && sevThresholdRank(ch.Severity) >= thresh {
+						fmt.Fprintf(stderr, "GATE FAILED: correlated chain %s has severity %s (>= %s)\n", ch.ID, ch.Severity, strings.ToUpper(*failOn))
+						return 1
+					}
 				}
 			}
 		}
@@ -424,6 +666,9 @@ func printChainsSummary(w io.Writer, rep chains.Report) {
 			tag = "CORR"
 		}
 		fmt.Fprintf(w, "  %-8s [%-8s] [%-6s] score=%-3d %s\n", ch.ID, ch.Severity, tag, ch.Score, ch.Title)
+		if ch.ScoreBreakdown != "" {
+			fmt.Fprintf(w, "           why : %s\n", ch.ScoreBreakdown)
+		}
 		if len(ch.PathSteps) > 0 {
 			fmt.Fprintf(w, "           path: %s\n", strings.Join(ch.PathSteps, " -> "))
 		}
@@ -434,8 +679,8 @@ func printChainsSummary(w io.Writer, rep chains.Report) {
 			if i >= 5 {
 				break
 			}
-			fmt.Fprintf(w, "  #%d %-26s (%s) disconnects %d/%d high-crit facts across [%s] -> %s\n",
-				i+1, cp.Label, cp.Kind, cp.Disconnected, cp.FactCount, strings.Join(cp.Collectors, ","), cp.Action)
+			fmt.Fprintf(w, "  #%d %-26s (%s) disconnects %d/%d high-crit facts | bridge=%d | [%s] -> %s\n",
+				i+1, cp.Label, cp.Kind, cp.Disconnected, cp.FactCount, cp.BridgeScore, strings.Join(cp.Collectors, ","), cp.Action)
 		}
 	}
 }
@@ -524,6 +769,8 @@ func reorderAutoArgs(args []string) []string {
 		"--db": true, "-db": true,
 		"--name": true, "-name": true,
 		"--playbook": true, "-playbook": true,
+		"--policy": true, "-policy": true,
+		"--baseline": true, "-baseline": true,
 		"--skills-dir": true, "-skills-dir": true,
 		"--correlations-dir": true, "-correlations-dir": true,
 		"--fail-on-chain": true, "-fail-on-chain": true,
@@ -545,4 +792,48 @@ func reorderAutoArgs(args []string) []string {
 		pos = append(pos, a)
 	}
 	return append(flags, pos...)
+}
+
+// normalizeDeltaPaths strips ephemeral extraction directories (archives / stdin)
+// from evidence, node, edge, and fact paths so outputs and --baseline diffs are
+// 100% reproducible across runs and hosts.
+func normalizeDeltaPaths(d *store.GraphDelta, baseDir string) {
+	isPathKind := func(k string) bool {
+		return k == "file" || k == "workflow" || k == "agent_session" || k == "electron_app"
+	}
+	cleanBase := strings.TrimSuffix(redact.CleanTargetPath(baseDir), "/") + "/"
+	scrubDetail := func(s string) string {
+		if cleanBase == "/" || !strings.Contains(s, cleanBase) {
+			return s
+		}
+		return strings.ReplaceAll(s, cleanBase, "")
+	}
+	for i := range d.EvidenceFiles {
+		d.EvidenceFiles[i].Path = redact.StripBasePrefix(d.EvidenceFiles[i].Path, baseDir)
+	}
+	for i := range d.Nodes {
+		if isPathKind(d.Nodes[i].Kind) {
+			d.Nodes[i].Key = redact.StripBasePrefix(d.Nodes[i].Key, baseDir)
+			if strings.Contains(d.Nodes[i].Label, "/") || strings.Contains(d.Nodes[i].Label, `\`) {
+				d.Nodes[i].Label = redact.StripBasePrefix(d.Nodes[i].Label, baseDir)
+			}
+		}
+	}
+	for i := range d.Edges {
+		if isPathKind(d.Edges[i].SrcKind) {
+			d.Edges[i].SrcKey = redact.StripBasePrefix(d.Edges[i].SrcKey, baseDir)
+		}
+		if isPathKind(d.Edges[i].DstKind) {
+			d.Edges[i].DstKey = redact.StripBasePrefix(d.Edges[i].DstKey, baseDir)
+		}
+	}
+	for i := range d.Facts {
+		d.Facts[i].SourcePath = redact.StripBasePrefix(d.Facts[i].SourcePath, baseDir)
+		d.Facts[i].Detail = scrubDetail(d.Facts[i].Detail)
+		for j := range d.Facts[i].Links {
+			if isPathKind(d.Facts[i].Links[j].Kind) {
+				d.Facts[i].Links[j].Key = redact.StripBasePrefix(d.Facts[i].Links[j].Key, baseDir)
+			}
+		}
+	}
 }

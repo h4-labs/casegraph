@@ -307,6 +307,15 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="attack-navigator.json"`)
 			_, _ = w.Write(b)
+		case "sigma":
+			b, err := export.ToSigmaYAML(snap)
+			if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			w.Header().Set("Content-Type", "application/yaml; charset=utf-8")
+			w.Header().Set("Content-Disposition", `attachment; filename="detected-sigma.yml"`)
+			_, _ = w.Write(b)
 		case "dot":
 			w.Header().Set("Content-Type", "text/vnd.graphviz; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.dot"`)
@@ -325,7 +334,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph-report.html"`)
 			_, _ = w.Write(b)
 		default:
-			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, stix, opengraph, navigator, dot, md, html)")
+			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, stix, opengraph, navigator, sigma, dot, md, html)")
 		}
 	})
 

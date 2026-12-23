@@ -25,7 +25,7 @@ import (
 	"github.com/h4-labs/casegraph/skills"
 )
 
-var version = "0.5.1"
+var version = "0.6.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -88,8 +88,8 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, `casegraph - local dual-graph evidence workbench (SQLite WAL, pure Go)
 
 Usage:
-  casegraph auto      <target> [--out-dir casegraph-out] [--playbook <id>] [--fail-on-chain HIGH] [--run-tools=true]
-  casegraph sniff     <file-or-dir>
+  casegraph auto      <dir|file|archive|-> [--out-dir casegraph-out] [--playbook <id>] [--policy .casegraph.yml] [--baseline prev.db] [--fail-on-chain HIGH]
+  casegraph sniff     <file-or-dir|archive|->
   casegraph chains    --db case.db [--format text|json]
   casegraph playbooks
   casegraph init      --db case.db --name <case> --target <path> [--notes "..."]
@@ -101,7 +101,7 @@ Usage:
   casegraph trace     --db case.db --entity <kind:key|query> [--depth 2] [--format text|json]
   casegraph status    --db case.db [--format text|json]
   casegraph verify    --db case.db [--format text|json]
-  casegraph export    --db case.db --format json|sarif|ocsf|stix|opengraph|navigator|dot|md|html [--out <file>]
+  casegraph export    --db case.db --format json|sarif|ocsf|stix|opengraph|navigator|sigma|dot|md|html [--out <file>]
   casegraph plan      --db case.db [--skills-dir <dir>] [--llm-url http://127.0.0.1:8080/v1 --llm-model fast-9b]
   casegraph skills    list|validate [--skills-dir <dir>]
   casegraph serve     --db case.db [--addr 127.0.0.1:8477] [--skills-dir <dir>]
@@ -656,14 +656,18 @@ func pickSkillTargets(sp skill.Spec, target string, st *store.Store, ctx context
 	if err == nil {
 		for _, ef := range snap.Evidence {
 			if hasExt(ef.Path) {
+				ep := ef.Path
+				if !filepath.IsAbs(ep) {
+					ep = filepath.Join(target, ep)
+				}
 				if dirOnly {
-					d := filepath.Dir(ef.Path)
+					d := filepath.Dir(ep)
 					if !seenDir[d] {
 						seenDir[d] = true
 						out = append(out, d)
 					}
 				} else {
-					out = append(out, ef.Path)
+					out = append(out, ep)
 				}
 			}
 		}
@@ -764,7 +768,7 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("export", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
-	format := fs.String("format", "json", "Output format: json, sarif, ocsf, stix, opengraph, navigator, dot, md, html")
+	format := fs.String("format", "json", "Output format: json, sarif, ocsf, stix, opengraph, navigator, sigma, dot, md, html")
 	outPath := fs.String("out", "", "Optional output file path")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -800,6 +804,8 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 		out, err = export.ToBloodHoundOpenGraph(snap)
 	case "navigator", "attack-navigator":
 		out, err = export.ToATTACKNavigatorLayer(snap)
+	case "sigma":
+		out, err = export.ToSigmaYAML(snap)
 	case "dot":
 		out = []byte(export.ToDOT(snap))
 	case "md", "markdown":
