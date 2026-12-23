@@ -13,6 +13,14 @@ inputs:
     description: "Optional playbook (supply-chain-ci, ai-agent-audit, dfir-host-net, electron-hardening)"
     required: false
     default: ""
+  policy:
+    description: "Optional .casegraph.yml policy/waiver file path"
+    required: false
+    default: ""
+  baseline:
+    description: "Optional baseline SQLite case.db path; fail-on-chain-severity gates only on NEW risk"
+    required: false
+    default: ""
   fail-on-chain-severity:
     description: "Fail the workflow if any correlated attack chain meets/exceeds CRITICAL, HIGH, MEDIUM, or none"
     required: false
@@ -70,6 +78,8 @@ runs:
       env:
         CG_TARGET: ${{ inputs.target }}
         CG_PLAYBOOK: ${{ inputs.playbook }}
+        CG_POLICY: ${{ inputs.policy }}
+        CG_BASELINE: ${{ inputs.baseline }}
         CG_FAIL: ${{ inputs.fail-on-chain-severity }}
         CG_OUT: ${{ inputs.out-dir }}
       run: |
@@ -77,6 +87,12 @@ runs:
         ARGS=(auto "${CG_TARGET}" --out-dir "${CG_OUT}")
         if [ -n "${CG_PLAYBOOK}" ]; then
           ARGS+=(--playbook "${CG_PLAYBOOK}")
+        fi
+        if [ -n "${CG_POLICY}" ]; then
+          ARGS+=(--policy "${CG_POLICY}")
+        fi
+        if [ -n "${CG_BASELINE}" ]; then
+          ARGS+=(--baseline "${CG_BASELINE}")
         fi
         if [ "${CG_FAIL}" != "none" ] && [ -n "${CG_FAIL}" ]; then
           ARGS+=(--fail-on-chain "${CG_FAIL}")
@@ -96,7 +112,7 @@ runs:
 
     - name: Upload casegraph report artifacts
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: casegraph-reports
         path: ${{ inputs.out-dir }}
