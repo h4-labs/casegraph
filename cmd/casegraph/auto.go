@@ -350,7 +350,10 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 			CaseID: c.ID, SkillID: "builtin-inventory", SkillVersion: version,
 			BinaryPath: "builtin", TargetPath: caseTargetLabel, Status: "FINDINGS", StdoutSHA256: msha,
 		}); rerr == nil {
-			_, _, _, _ = st.ApplyDelta(ctx, c.ID, rid, delta)
+			if _, _, _, aerr := st.ApplyDelta(ctx, c.ID, rid, delta); aerr != nil {
+				fmt.Fprintf(stderr, "auto: apply inventory delta: %v\n", aerr)
+				return 1
+			}
 			for _, ef := range delta.EvidenceFiles {
 				known[ef.Path] = ef.SHA256
 				if normalizeRoot {
@@ -365,7 +368,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	importedParsers := map[string]bool{}
 	files := discoverCandidateFiles(target, 5000)
 	for _, fp := range files {
-		if strings.HasPrefix(filepath.Clean(fp), filepath.Clean(*outDir)) {
+		if isWithinDir(fp, *outDir) {
 			continue
 		}
 		head, herr := readHead(fp, 65536)
@@ -555,7 +558,11 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 				if rerr != nil {
 					continue
 				}
-				n, e, f, _ := st.ApplyDelta(ctx, c.ID, rid, jr.delta)
+				n, e, f, aerr := st.ApplyDelta(ctx, c.ID, rid, jr.delta)
+				if aerr != nil {
+					fmt.Fprintf(stderr, "auto: apply %s delta: %v\n", jr.j.sp.ID, aerr)
+					return 1
+				}
 				fmt.Fprintf(stdout, "[AUTO-RUN   ] %-16s nodes=%d edges=%d facts=%d\n", jr.j.sp.ID, n, e, f)
 			}
 		}
@@ -608,12 +615,17 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	}
 
 	// 5. Write full interop export bundle into out-dir (11 files incl. Sigma v2 YAML).
+	exportFailed := false
 	writeExport := func(name string, data []byte, werr error) {
 		if werr != nil {
 			fmt.Fprintf(stderr, "auto: export %s: %v\n", name, werr)
+			exportFailed = true
 			return
 		}
-		_ = os.WriteFile(filepath.Join(*outDir, name), data, 0o600)
+		if err := os.WriteFile(filepath.Join(*outDir, name), data, 0o600); err != nil {
+			fmt.Fprintf(stderr, "auto: write %s: %v\n", name, err)
+			exportFailed = true
+		}
 	}
 	b, e := export.ToHTML(snap, version)
 	writeExport("report.html", b, e)
@@ -650,6 +662,9 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	}
 	sumBytes, sumErr := json.MarshalIndent(sumDoc, "", "  ")
 	writeExport("summary.json", sumBytes, sumErr)
+	if exportFailed {
+		return 1
+	}
 
 	fmt.Fprintln(stdout, "")
 	printChainsSummary(stdout, rep)
@@ -770,6 +785,28 @@ func readHead(path string, maxBytes int) ([]byte, error) {
 		return nil, err
 	}
 	return buf[:n], nil
+}
+
+func isWithinDir(child, parent string) bool {
+	if strings.TrimSpace(child) == "" || strings.TrimSpace(parent) == "" {
+		return false
+	}
+	absChild, err := filepath.Abs(child)
+	if err != nil {
+		return false
+	}
+	absParent, err := filepath.Abs(parent)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(absParent, absChild)
+	if err != nil {
+		return false
+	}
+	if rel == "." {
+		return true
+	}
+	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 func firstNonEmptyStr(vals ...string) string {

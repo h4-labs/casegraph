@@ -556,30 +556,47 @@ func (s *Store) GetSummary(ctx context.Context, caseID int64) (Summary, error) {
 		return sum, err
 	}
 
-	_ = s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM nodes WHERE case_id = ?`, caseID).Scan(&sum.NodeCount)
-	_ = s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM edges WHERE case_id = ?`, caseID).Scan(&sum.EdgeCount)
-	_ = s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM facts WHERE case_id = ?`, caseID).Scan(&sum.FactCount)
-	_ = s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM skill_runs WHERE case_id = ?`, caseID).Scan(&sum.RunCount)
-	_ = s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM evidence_files WHERE case_id = ?`, caseID).Scan(&sum.EvidenceCount)
-	_ = s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM hypotheses WHERE case_id = ?`, caseID).Scan(&sum.HypoCount)
+	for _, qc := range []struct {
+		query string
+		dst   *int
+	}{
+		{`SELECT COUNT(*) FROM nodes WHERE case_id = ?`, &sum.NodeCount},
+		{`SELECT COUNT(*) FROM edges WHERE case_id = ?`, &sum.EdgeCount},
+		{`SELECT COUNT(*) FROM facts WHERE case_id = ?`, &sum.FactCount},
+		{`SELECT COUNT(*) FROM skill_runs WHERE case_id = ?`, &sum.RunCount},
+		{`SELECT COUNT(*) FROM evidence_files WHERE case_id = ?`, &sum.EvidenceCount},
+		{`SELECT COUNT(*) FROM hypotheses WHERE case_id = ?`, &sum.HypoCount},
+	} {
+		if qerr := s.db.QueryRowContext(ctx, qc.query, caseID).Scan(qc.dst); qerr != nil {
+			return sum, qerr
+		}
+	}
 
-	fillCounts := func(query string, dst map[string]int) {
+	fillCounts := func(query string, dst map[string]int) error {
 		rows, qerr := s.db.QueryContext(ctx, query, caseID)
 		if qerr != nil {
-			return
+			return qerr
 		}
 		defer rows.Close()
 		for rows.Next() {
 			var k string
 			var c int
-			if rows.Scan(&k, &c) == nil {
-				dst[k] = c
+			if serr := rows.Scan(&k, &c); serr != nil {
+				return serr
 			}
+			dst[k] = c
 		}
+		return rows.Err()
 	}
-	fillCounts(`SELECT kind, COUNT(*) FROM nodes WHERE case_id = ? GROUP BY kind`, sum.NodesByKind)
-	fillCounts(`SELECT severity, COUNT(*) FROM facts WHERE case_id = ? GROUP BY severity`, sum.FactsBySev)
-	fillCounts(`SELECT status, COUNT(*) FROM skill_runs WHERE case_id = ? GROUP BY status`, sum.RunsByStatus)
+	if err := fillCounts(`SELECT kind, COUNT(*) FROM nodes WHERE case_id = ? GROUP BY kind`, sum.NodesByKind); err != nil {
+		return sum, err
+	}
+	if err := fillCounts(`SELECT severity, COUNT(*) FROM facts WHERE case_id = ? GROUP BY severity`, sum.FactsBySev); err != nil {
+		return sum, err
+	}
+	if err := fillCounts(`SELECT status, COUNT(*) FROM skill_runs WHERE case_id = ? GROUP BY status`, sum.RunsByStatus); err != nil {
+		return sum, err
+	}
 	return sum, nil
 }
 

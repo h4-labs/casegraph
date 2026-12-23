@@ -3,6 +3,7 @@ package adapters
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"strings"
 
@@ -50,9 +51,9 @@ func ParseMCPDiff(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			detail += fmt.Sprintf(" (before=%s after=%s)", f.Before, f.After)
 		}
 		links := []store.NodeRef{{Kind: "agent_session", Key: "mcp:" + filepath.Base(src), Role: "snapshot"}}
-		if strings.Contains(f.Target, ".") && !strings.Contains(f.Target, " ") {
-			delta.Nodes = append(delta.Nodes, store.Node{Kind: "domain", Key: strings.ToLower(f.Target), Label: f.Target})
-			links = append(links, store.NodeRef{Kind: "domain", Key: strings.ToLower(f.Target), Role: "target"})
+		if host := extractMCPDomain(f.Target, f.After); host != "" {
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "domain", Key: host, Label: host})
+			links = append(links, store.NodeRef{Kind: "domain", Key: host, Role: "target"})
 		}
 		delta.Facts = append(delta.Facts, store.FactInput{
 			HypothesisID:   pc.HypothesisID,
@@ -68,4 +69,28 @@ func ParseMCPDiff(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 		})
 	}
 	return delta, nil
+}
+
+func extractMCPDomain(target, after string) string {
+	// Prefer explicit URL host from the After field (including "<transport> <url>").
+	for _, tok := range strings.Fields(after) {
+		if u, err := url.Parse(tok); err == nil {
+			switch strings.ToLower(u.Scheme) {
+			case "http", "https", "ws", "wss":
+				if u.Hostname() != "" {
+					return strings.ToLower(u.Hostname())
+				}
+			}
+		}
+	}
+	t := strings.ToLower(strings.TrimSpace(target))
+	if t == "" || strings.ContainsAny(t, " /\\") || !strings.Contains(t, ".") {
+		return ""
+	}
+	for _, fileExt := range []string{".py", ".js", ".ts", ".mjs", ".cjs", ".go", ".json", ".yml", ".yaml", ".toml", ".md", ".txt", ".sh", ".exe", ".dll", ".db", ".sqlite"} {
+		if strings.HasSuffix(t, fileExt) {
+			return ""
+		}
+	}
+	return t
 }

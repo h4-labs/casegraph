@@ -75,5 +75,27 @@ func ParseAgentIRLeakcheck(raw []byte, pc ParseContext) (store.GraphDelta, error
 			},
 		})
 	}
+	if len(rep.PermissiveRules) > 0 {
+		src := resolveSourcePath(".claude/settings.local.json", pc)
+		sha := pc.resolveEvidenceHash(".claude/settings.local.json", raw)
+		delta.Nodes = append(delta.Nodes, store.Node{Kind: "file", Key: src, Label: filepath.Base(src)})
+		for i, rule := range rep.PermissiveRules {
+			clean := redact.ScrubText(strings.TrimSpace(rule))
+			if clean == "" {
+				continue
+			}
+			delta.Facts = append(delta.Facts, store.FactInput{
+				HypothesisID:   pc.HypothesisID,
+				RuleID:         "AGENTIR-PERMISSIVE-RULE",
+				Severity:       "MEDIUM",
+				Title:          "Permissive allow-forever agent rule",
+				Detail:         clean,
+				SourcePath:     src,
+				EvidenceSHA256: sha,
+				AnchorRef:      fmt.Sprintf("permissions.allow:%d", i),
+				Links:          []store.NodeRef{{Kind: "file", Key: src, Role: "source"}},
+			})
+		}
+	}
 	return delta, nil
 }

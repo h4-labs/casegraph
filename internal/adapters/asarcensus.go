@@ -30,6 +30,7 @@ type asarCensusReport struct {
 		Title       string `json:"title"`
 		Detail      string `json:"detail"`
 		Remediation string `json:"remediation"`
+		Fingerprint string `json:"fingerprint"`
 	} `json:"findings"`
 }
 
@@ -82,6 +83,25 @@ func ParseAsarCensus(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			detail += " | remediation: " + fn.Remediation
 		}
 		delta.Nodes = append(delta.Nodes, store.Node{Kind: "file", Key: src, Label: filepath.Base(src)})
+		links := []store.NodeRef{
+			{Kind: "electron_app", Key: appKey, Role: "app"},
+			{Kind: "file", Key: src, Role: "source"},
+		}
+		if strings.TrimSpace(fn.Fingerprint) != "" {
+			if fp := redact.CanonicalSecretFP(fn.Fingerprint); fp != "" {
+				delta.Nodes = append(delta.Nodes, store.Node{
+					Kind:  "secret_fp",
+					Key:   fp,
+					Label: fn.RuleID + " (" + fp + ")",
+					Meta:  map[string]any{"tool": "asar-census", "rule_id": fn.RuleID},
+				})
+				delta.Edges = append(delta.Edges, store.EdgeInput{
+					SrcKind: "file", SrcKey: src, Rel: "contains_secret_fp",
+					DstKind: "secret_fp", DstKey: fp, EvidenceRef: anchor,
+				})
+				links = append(links, store.NodeRef{Kind: "secret_fp", Key: fp, Role: "credential_fp"})
+			}
+		}
 		delta.Facts = append(delta.Facts, store.FactInput{
 			HypothesisID:   pc.HypothesisID,
 			RuleID:         fn.RuleID,
@@ -91,10 +111,7 @@ func ParseAsarCensus(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			SourcePath:     src,
 			EvidenceSHA256: sha,
 			AnchorRef:      anchor,
-			Links: []store.NodeRef{
-				{Kind: "electron_app", Key: appKey, Role: "app"},
-				{Kind: "file", Key: src, Role: "source"},
-			},
+			Links:          links,
 		})
 	}
 	return delta, nil
