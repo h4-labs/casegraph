@@ -13,7 +13,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/bom_drop.whatever"
+                  "uri": "bom_drop.whatever"
                 }
               }
             }
@@ -47,19 +47,19 @@
           "ruleId": "CORR-001",
           "level": "error",
           "message": {
-            "text": "Cross-store secret persistence across multiple collectors (secret_fp:d04bdcb45583) (anchor=corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[13,18], sha256=ebb64c4ed0e0) The exact same SHA-256 credential fingerprint was observed independently by two or more collectors (for example an AI coding agent store and a repository file). | collectors=secretscan,trivy-json | facts=13,18"
+            "text": "Cross-store secret persistence across multiple collectors (secret_fp:d04bdcb45583) (anchor=corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[5b2470e537,7db7d19d6b], sha256=ebb64c4ed0e0) The exact same SHA-256 credential fingerprint was observed independently by two or more collectors (for example an AI coding agent store and a repository file). | collectors=secretscan,trivy-json | facts=5b2470e537,7db7d19d6b"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/app.js"
+                  "uri": "app.js"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[13,18]",
+            "anchorRef": "corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[5b2470e537,7db7d19d6b]",
             "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
           }
         },
@@ -67,19 +67,19 @@
           "ruleId": "CORR-008",
           "level": "error",
           "message": {
-            "text": "Host alert shares file hash with IDS or network telemetry (ebb64c4ed0e0) (anchor=corr:CORR-008:entity=hash:5:facts=[12,15,19], sha256=ebb64c4ed0e0) A host or YARA detection and a Suricata/Zeek file observation reference the exact same SHA-256 hash. | entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f | primary=[19] secondary=[12,15]"
+            "text": "Host alert shares file hash with IDS or network telemetry (ebb64c4ed0e0) (anchor=corr:CORR-008:entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f:facts=[6a71e82d41,7f05b9b633,81ea8720c8], sha256=ebb64c4ed0e0) A host or YARA detection and a Suricata/Zeek file observation reference the exact same SHA-256 hash. | entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f | primary=[7f05b9b633] secondary=[6a71e82d41,81ea8720c8]"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/app.js"
+                  "uri": "app.js"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-008:entity=hash:5:facts=[12,15,19]",
+            "anchorRef": "corr:CORR-008:entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f:facts=[6a71e82d41,7f05b9b633,81ea8720c8]",
             "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
           }
         },
@@ -93,7 +93,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+                  "uri": ".github/workflows/ci.yml"
                 }
               }
             }
@@ -113,7 +113,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/ids_stream.log"
+                  "uri": "ids_stream.log"
                 }
               }
             }
@@ -133,7 +133,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/app.js"
+                  "uri": "app.js"
                 }
               }
             }
@@ -144,22 +144,22 @@
           }
         },
         {
-          "ruleId": "SARIF-OPENGREP-TMP.CG_WB_IN.RULES.JS-DANGEROUS-EVAL",
+          "ruleId": "SARIF-OPENGREP-TMP.CG6_IN.RULES.JS-DANGEROUS-EVAL",
           "level": "error",
           "message": {
-            "text": "Opengrep Finding: tmp.cg_wb_in.rules.js-dangerous-eval (anchor=line:3-3:rule:tmp.cg_wb_in.rules.js-dangerous-eval, sha256=ebb64c4ed0e0) tool=Opengrep | Dynamic eval execution on untrusted input"
+            "text": "Opengrep Finding: tmp.cg6_in.rules.js-dangerous-eval (anchor=line:3-3:rule:tmp.cg6_in.rules.js-dangerous-eval, sha256=ebb64c4ed0e0) tool=Opengrep | Dynamic eval execution on untrusted input"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/app.js"
+                  "uri": "app.js"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "line:3-3:rule:tmp.cg_wb_in.rules.js-dangerous-eval",
+            "anchorRef": "line:3-3:rule:tmp.cg6_in.rules.js-dangerous-eval",
             "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
           }
         },
@@ -193,7 +193,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/app.js"
+                  "uri": "app.js"
                 }
               }
             }
@@ -213,7 +213,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/evtx/DE_104_system_log_cleared.evtx"
+                  "uri": "evtx/DE_104_system_log_cleared.evtx"
                 }
               }
             }
@@ -233,7 +233,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/evtx/DE_1102_security_log_cleared.evtx"
+                  "uri": "evtx/DE_1102_security_log_cleared.evtx"
                 }
               }
             }
@@ -253,7 +253,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
+                  "uri": "evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
                 }
               }
             }
@@ -267,19 +267,19 @@
           "ruleId": "CORR-003",
           "level": "error",
           "message": {
-            "text": "CI supply-chain exposure amplified by reachable credential fingerprints (anchor=corr:CORR-003:facts=[9,10,13], sha256=3b451b5603d0) The audited case contains both high-risk GitHub Actions workflow configurations and exposed credential fingerprints. | primary=2 (10,9) secondary=1 (13)"
+            "text": "CI supply-chain exposure amplified by reachable credential fingerprints (anchor=corr:CORR-003:facts=[060189c454,5b2470e537,e21fea7e3f], sha256=3b451b5603d0) The audited case contains both high-risk GitHub Actions workflow configurations and exposed credential fingerprints. | primary=2 (060189c454,e21fea7e3f) secondary=1 (5b2470e537)"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+                  "uri": ".github/workflows/ci.yml"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-003:facts=[9,10,13]",
+            "anchorRef": "corr:CORR-003:facts=[060189c454,5b2470e537,e21fea7e3f]",
             "evidenceSha256": "3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c"
           }
         },
@@ -287,19 +287,19 @@
           "ruleId": "CORR-007",
           "level": "error",
           "message": {
-            "text": "SAST or SCA finding in the same file as an exposed credential or workflow (app.js) (anchor=corr:CORR-007:entity=file:4:facts=[13,16], sha256=ebb64c4ed0e0) A single file carries both a static/dependency/workflow finding (from SARIF or zizmor) and an exposed credential fingerprint. | entity=file:/tmp/cg_wb_in/app.js | primary=[16] secondary=[13]"
+            "text": "SAST or SCA finding in the same file as an exposed credential or workflow (app.js) (anchor=corr:CORR-007:entity=file:app.js:facts=[5b2470e537,b75aa85348], sha256=ebb64c4ed0e0) A single file carries both a static/dependency/workflow finding (from SARIF or zizmor) and an exposed credential fingerprint. | entity=file:app.js | primary=[b75aa85348] secondary=[5b2470e537]"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/app.js"
+                  "uri": "app.js"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-007:entity=file:4:facts=[13,16]",
+            "anchorRef": "corr:CORR-007:entity=file:app.js:facts=[5b2470e537,b75aa85348]",
             "evidenceSha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f"
           }
         },
@@ -307,19 +307,19 @@
           "ruleId": "CORR-009",
           "level": "error",
           "message": {
-            "text": "Vulnerable package confirmed in SBOM dependency graph (hono@4.0.0) (anchor=corr:CORR-009:entity=package:35:facts=[7,8,17], sha256=8cad91bb3de4) A package flagged by Trivy or SBOM vulnerability metadata matches an inventoried CycloneDX component. | entity=package:pkg:npm/hono@4.0.0 | primary=[8,17] secondary=[7]"
+            "text": "Vulnerable package confirmed in SBOM dependency graph (hono@4.0.0) (anchor=corr:CORR-009:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,b4f621393e,f31d431013], sha256=8cad91bb3de4) A package flagged by Trivy or SBOM vulnerability metadata matches an inventoried CycloneDX component. | entity=package:pkg:npm/hono@4.0.0 | primary=[b4f621393e,f31d431013] secondary=[83b481365e]"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/bom_drop.whatever"
+                  "uri": "bom_drop.whatever"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-009:entity=package:35:facts=[7,8,17]",
+            "anchorRef": "corr:CORR-009:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,b4f621393e,f31d431013]",
             "evidenceSha256": "8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48"
           }
         },
@@ -327,19 +327,19 @@
           "ruleId": "CORR-010",
           "level": "error",
           "message": {
-            "text": "Suricata alert matches Zeek or TShark domain telemetry (beacon.example) (anchor=corr:CORR-010:entity=domain:41:facts=[11,14], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same domain observable. | entity=domain:beacon.example | primary=[11] secondary=[14]"
+            "text": "Suricata alert matches Zeek or TShark domain telemetry (beacon.example) (anchor=corr:CORR-010:entity=domain:beacon.example:facts=[ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same domain observable. | entity=domain:beacon.example | primary=[ddfb147113] secondary=[ff91703805]"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/ids_stream.log"
+                  "uri": "ids_stream.log"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-010:entity=domain:41:facts=[11,14]",
+            "anchorRef": "corr:CORR-010:entity=domain:beacon.example:facts=[ddfb147113,ff91703805]",
             "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
           }
         },
@@ -347,19 +347,19 @@
           "ruleId": "CORR-011",
           "level": "error",
           "message": {
-            "text": "Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5) (anchor=corr:CORR-011:entity=ip:39:facts=[11,14,15], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:10.0.0.5 | primary=[11] secondary=[14,15]"
+            "text": "Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5) (anchor=corr:CORR-011:entity=ip:10.0.0.5:facts=[6a71e82d41,ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:10.0.0.5 | primary=[ddfb147113] secondary=[6a71e82d41,ff91703805]"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/ids_stream.log"
+                  "uri": "ids_stream.log"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-011:entity=ip:39:facts=[11,14,15]",
+            "anchorRef": "corr:CORR-011:entity=ip:10.0.0.5:facts=[6a71e82d41,ddfb147113,ff91703805]",
             "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
           }
         },
@@ -367,19 +367,19 @@
           "ruleId": "CORR-011",
           "level": "error",
           "message": {
-            "text": "Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42) (anchor=corr:CORR-011:entity=ip:40:facts=[11,14,15], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:203.0.113.42 | primary=[11] secondary=[14,15]"
+            "text": "Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42) (anchor=corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:203.0.113.42 | primary=[ddfb147113] secondary=[6a71e82d41,ff91703805]"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/ids_stream.log"
+                  "uri": "ids_stream.log"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-011:entity=ip:40:facts=[11,14,15]",
+            "anchorRef": "corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805]",
             "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
           }
         },
@@ -393,7 +393,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+                  "uri": ".github/workflows/ci.yml"
                 }
               }
             }
@@ -413,7 +413,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
+                  "uri": "evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
                 }
               }
             }
@@ -427,13 +427,13 @@
           "ruleId": "INV-WORKFLOW",
           "level": "note",
           "message": {
-            "text": "GitHub Actions workflow detected (anchor=file:header, sha256=3b451b5603d0) /tmp/cg_wb_in/.github/workflows/ci.yml"
+            "text": "GitHub Actions workflow detected (anchor=file:header, sha256=3b451b5603d0) .github/workflows/ci.yml"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+                  "uri": ".github/workflows/ci.yml"
                 }
               }
             }
@@ -447,13 +447,13 @@
           "ruleId": "INV-EVTX",
           "level": "note",
           "message": {
-            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=5579cdca073e) /tmp/cg_wb_in/evtx/DE_104_system_log_cleared.evtx"
+            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=5579cdca073e) evtx/DE_104_system_log_cleared.evtx"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/evtx/DE_104_system_log_cleared.evtx"
+                  "uri": "evtx/DE_104_system_log_cleared.evtx"
                 }
               }
             }
@@ -467,13 +467,13 @@
           "ruleId": "INV-EVTX",
           "level": "note",
           "message": {
-            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=a0615707b547) /tmp/cg_wb_in/evtx/DE_1102_security_log_cleared.evtx"
+            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=a0615707b547) evtx/DE_1102_security_log_cleared.evtx"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/evtx/DE_1102_security_log_cleared.evtx"
+                  "uri": "evtx/DE_1102_security_log_cleared.evtx"
                 }
               }
             }
@@ -487,13 +487,13 @@
           "ruleId": "INV-EVTX",
           "level": "note",
           "message": {
-            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=329b2a8c70d4) /tmp/cg_wb_in/evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
+            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=329b2a8c70d4) evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
+                  "uri": "evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
                 }
               }
             }
@@ -507,13 +507,13 @@
           "ruleId": "INV-EVTX",
           "level": "note",
           "message": {
-            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=a623b11315ea) /tmp/cg_wb_in/evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
+            "text": "Forensic EVTX artifact detected (anchor=magic:evtx, sha256=a623b11315ea) evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
+                  "uri": "evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
                 }
               }
             }
@@ -533,7 +533,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/bom_drop.whatever"
+                  "uri": "bom_drop.whatever"
                 }
               }
             }
@@ -553,7 +553,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/bom_drop.whatever"
+                  "uri": "bom_drop.whatever"
                 }
               }
             }
@@ -573,7 +573,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/ids_stream.log"
+                  "uri": "ids_stream.log"
                 }
               }
             }
@@ -593,7 +593,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/net_meta.ndjson"
+                  "uri": "net_meta.ndjson"
                 }
               }
             }
@@ -613,7 +613,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "/tmp/cg_wb_in/net_meta.ndjson"
+                  "uri": "net_meta.ndjson"
                 }
               }
             }
@@ -756,9 +756,9 @@
               }
             },
             {
-              "id": "SARIF-OPENGREP-TMP.CG_WB_IN.RULES.JS-DANGEROUS-EVAL",
+              "id": "SARIF-OPENGREP-TMP.CG6_IN.RULES.JS-DANGEROUS-EVAL",
               "shortDescription": {
-                "text": "Opengrep Finding: tmp.cg_wb_in.rules.js-dangerous-eval"
+                "text": "Opengrep Finding: tmp.cg6_in.rules.js-dangerous-eval"
               }
             },
             {
@@ -872,7 +872,7 @@
               }
             }
           ],
-          "version": "0.5.1"
+          "version": "0.6.0"
         }
       }
     }

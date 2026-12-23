@@ -9,18 +9,18 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-15ccd208eb70ac855d90026d"
+          "value": "cg-a6a49baebc25c3713e509572"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-a62ca0b162b59509a32db4e5"
+          "value": "cg-13e6b2542d4a386e1a78758f"
         },
         "kind": "CGRelatedTo",
         "start": {
           "match_by": "id",
-          "value": "cg-15ccd208eb70ac855d90026d"
+          "value": "cg-a6a49baebc25c3713e509572"
         }
       },
       {
@@ -31,7 +31,7 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
         }
       },
       {
@@ -42,18 +42,18 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-1818ddb988d5e45bb948b8a6"
+          "value": "cg-6ab1f9c803a1e1a2b5ae18ac"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-6043c9ebe9fde0fa5710bb70"
+          "value": "cg-c4992f5a409c90991b445724"
         },
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-9fad5f39cf6b55794f17b5e6"
+          "value": "cg-fb2eb84881e89a760e101259"
         }
       },
       {
@@ -64,7 +64,7 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-064dda03be30c02ad98b7980"
+          "value": "cg-4eedcbc3261dd3d1e74d9ed1"
         }
       },
       {
@@ -75,7 +75,7 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-0d520cbca8a6a414971d67be"
+          "value": "cg-88913ccaa5505826d521a328"
         }
       },
       {
@@ -86,7 +86,7 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-b790d1b51fcf0f74d4dc1c68"
+          "value": "cg-de63f8c4702ddef8eea174e9"
         }
       },
       {
@@ -97,7 +97,7 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-a6c78e6136e1cafcc913637c"
+          "value": "cg-0e347a27dcc6f18fd5b5a556"
         }
       },
       {
@@ -108,18 +108,18 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-b0aa016498606fc7edda604b"
+          "value": "cg-c8a914e2cd448d6922f1b8d9"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-487e85c23f891bb78c07e5bd"
+          "value": "cg-1d7191baadfd111dd4662d4a"
         },
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-d1021904c9ae9e090813cf52"
+          "value": "cg-5624518875030e2c72ff4f1d"
         }
       },
       {
@@ -130,7 +130,7 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-6bafe83358cfed9c03363fa6"
+          "value": "cg-4d17bce82b2a978ece197ff5"
         }
       },
       {
@@ -141,18 +141,18 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-fa1caaa3a334e3d9b6da782a"
+          "value": "cg-b333d56b78b9711deacc0f3c"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-042a9c1f925adda849bb1d94"
+          "value": "cg-aecc9bf6d96204e9301e2ebb"
         },
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-53c48d68ee7187894e3edfda"
+          "value": "cg-03e18f09154a5aaba9a70305"
         }
       },
       {
@@ -163,7 +163,7 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-c5a5f954ec8ca8974e3a96f8"
+          "value": "cg-9ecb7806ebd4d1262f5aebc6"
         }
       },
       {
@@ -174,18 +174,18 @@
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-9f474fa0600741f1a2a1e4bb"
+          "value": "cg-5fc9e14d42397a5738b06b92"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-13938626515097aeaa8705c7"
+          "value": "cg-ddc60d053e7fbf9e78e0e034"
         },
         "kind": "CGHasSHA256",
         "start": {
           "match_by": "id",
-          "value": "cg-dae82a53977d4ae3dfb0cc2a"
+          "value": "cg-898b2da6235f3c30f421bf2a"
         }
       },
       {
@@ -262,7 +262,7 @@
         "kind": "CGRelatedTo",
         "start": {
           "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
         }
       },
       {
@@ -301,7 +301,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-064dda03be30c02ad98b7980"
+          "value": "cg-4eedcbc3261dd3d1e74d9ed1"
         },
         "kind": "CGRelatedTo",
         "start": {
@@ -323,7 +323,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-0d520cbca8a6a414971d67be"
+          "value": "cg-88913ccaa5505826d521a328"
         },
         "kind": "CGRelatedTo",
         "start": {
@@ -334,7 +334,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-b790d1b51fcf0f74d4dc1c68"
+          "value": "cg-de63f8c4702ddef8eea174e9"
         },
         "kind": "CGRelatedTo",
         "start": {
@@ -378,7 +378,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-a6c78e6136e1cafcc913637c"
+          "value": "cg-0e347a27dcc6f18fd5b5a556"
         },
         "kind": "CGRelatedTo",
         "start": {
@@ -466,12 +466,12 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
         },
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-1c4bdf8103b5b50f6578e59b"
+          "value": "cg-b863ec79d33032db6fefb407"
         }
       },
       {
@@ -482,7 +482,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-1c4bdf8103b5b50f6578e59b"
+          "value": "cg-b863ec79d33032db6fefb407"
         }
       },
       {
@@ -493,18 +493,18 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-1c4bdf8103b5b50f6578e59b"
+          "value": "cg-b863ec79d33032db6fefb407"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
         },
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-bf10a57621ca7b1550c47a2f"
+          "value": "cg-842b16aae985f7d92a42e109"
         }
       },
       {
@@ -515,7 +515,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-bf10a57621ca7b1550c47a2f"
+          "value": "cg-842b16aae985f7d92a42e109"
         }
       },
       {
@@ -526,7 +526,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-bf10a57621ca7b1550c47a2f"
+          "value": "cg-842b16aae985f7d92a42e109"
         }
       },
       {
@@ -537,13 +537,13 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-bf10a57621ca7b1550c47a2f"
+          "value": "cg-842b16aae985f7d92a42e109"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-15ccd208eb70ac855d90026d"
+          "value": "cg-a6a49baebc25c3713e509572"
         },
         "kind": "CGTargets",
         "start": {
@@ -554,7 +554,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-a62ca0b162b59509a32db4e5"
+          "value": "cg-13e6b2542d4a386e1a78758f"
         },
         "kind": "CGTargets",
         "start": {
@@ -598,7 +598,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
         },
         "kind": "CGTargets",
         "start": {
@@ -620,12 +620,12 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
         },
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-b3e4957b40b1b30c6730e275"
+          "value": "cg-3fc863bdedb83460e3e6d1c2"
         }
       },
       {
@@ -653,7 +653,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
         },
         "kind": "CGTargets",
         "start": {
@@ -675,7 +675,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-064dda03be30c02ad98b7980"
+          "value": "cg-4eedcbc3261dd3d1e74d9ed1"
         },
         "kind": "CGTargets",
         "start": {
@@ -719,7 +719,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-0d520cbca8a6a414971d67be"
+          "value": "cg-88913ccaa5505826d521a328"
         },
         "kind": "CGTargets",
         "start": {
@@ -763,7 +763,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-b790d1b51fcf0f74d4dc1c68"
+          "value": "cg-de63f8c4702ddef8eea174e9"
         },
         "kind": "CGTargets",
         "start": {
@@ -829,56 +829,34 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-15ccd208eb70ac855d90026d"
+          "value": "cg-a6a49baebc25c3713e509572"
         },
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-d184187be5a587107edb26dd"
+          "value": "cg-d39bb881a1e7dd90a2543c19"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-a62ca0b162b59509a32db4e5"
+          "value": "cg-13e6b2542d4a386e1a78758f"
         },
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-d184187be5a587107edb26dd"
+          "value": "cg-d39bb881a1e7dd90a2543c19"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
         },
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-d184187be5a587107edb26dd"
-        }
-      },
-      {
-        "end": {
-          "match_by": "id",
-          "value": "cg-1f568563a0804e0452257215"
-        },
-        "kind": "CGTargets",
-        "start": {
-          "match_by": "id",
-          "value": "cg-d184187be5a587107edb26dd"
-        }
-      },
-      {
-        "end": {
-          "match_by": "id",
-          "value": "cg-453526c58fe2bddc277d4a37"
-        },
-        "kind": "CGTargets",
-        "start": {
-          "match_by": "id",
-          "value": "cg-2e51eadcde6c2493f84c8267"
+          "value": "cg-d39bb881a1e7dd90a2543c19"
         }
       },
       {
@@ -889,7 +867,29 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-2e51eadcde6c2493f84c8267"
+          "value": "cg-d39bb881a1e7dd90a2543c19"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-06c4d2ea5c313b7a0a24055d"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ada6bd553dd26304d05a525a"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-1f568563a0804e0452257215"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ada6bd553dd26304d05a525a"
         }
       },
       {
@@ -900,7 +900,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-68aa3c8326a4d3176de8bc3a"
+          "value": "cg-31bc0887b754ac8306e8f8e8"
         }
       },
       {
@@ -911,7 +911,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-68aa3c8326a4d3176de8bc3a"
+          "value": "cg-31bc0887b754ac8306e8f8e8"
         }
       },
       {
@@ -922,7 +922,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-68aa3c8326a4d3176de8bc3a"
+          "value": "cg-31bc0887b754ac8306e8f8e8"
         }
       },
       {
@@ -933,7 +933,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-c34d068faa09358bfad67e28"
+          "value": "cg-7f7ba2ef7f93069a3cb82154"
         }
       },
       {
@@ -944,7 +944,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-c34d068faa09358bfad67e28"
+          "value": "cg-7f7ba2ef7f93069a3cb82154"
         }
       },
       {
@@ -955,7 +955,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-c34d068faa09358bfad67e28"
+          "value": "cg-7f7ba2ef7f93069a3cb82154"
         }
       },
       {
@@ -966,7 +966,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-43128d26b3cc7a4023fa1fd8"
+          "value": "cg-060d6986a5206c9d15cf02af"
         }
       },
       {
@@ -977,7 +977,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-43128d26b3cc7a4023fa1fd8"
+          "value": "cg-060d6986a5206c9d15cf02af"
         }
       },
       {
@@ -988,7 +988,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-43128d26b3cc7a4023fa1fd8"
+          "value": "cg-060d6986a5206c9d15cf02af"
         }
       },
       {
@@ -999,7 +999,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-43128d26b3cc7a4023fa1fd8"
+          "value": "cg-060d6986a5206c9d15cf02af"
         }
       },
       {
@@ -1010,7 +1010,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-0a77b4e438fbabf7f07f1b11"
+          "value": "cg-a1a8a8ea67187c49d7cb5ba0"
         }
       },
       {
@@ -1021,7 +1021,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-0a77b4e438fbabf7f07f1b11"
+          "value": "cg-a1a8a8ea67187c49d7cb5ba0"
         }
       },
       {
@@ -1032,7 +1032,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-0a77b4e438fbabf7f07f1b11"
+          "value": "cg-a1a8a8ea67187c49d7cb5ba0"
         }
       },
       {
@@ -1043,13 +1043,13 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-0a77b4e438fbabf7f07f1b11"
+          "value": "cg-a1a8a8ea67187c49d7cb5ba0"
         }
       },
       {
         "end": {
           "match_by": "id",
-          "value": "cg-15ccd208eb70ac855d90026d"
+          "value": "cg-a6a49baebc25c3713e509572"
         },
         "kind": "CGTargets",
         "start": {
@@ -1060,7 +1060,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-a62ca0b162b59509a32db4e5"
+          "value": "cg-13e6b2542d4a386e1a78758f"
         },
         "kind": "CGTargets",
         "start": {
@@ -1071,7 +1071,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-a6c78e6136e1cafcc913637c"
+          "value": "cg-0e347a27dcc6f18fd5b5a556"
         },
         "kind": "CGTargets",
         "start": {
@@ -1198,195 +1198,135 @@
         }
       },
       {
-        "id": "cg-15ccd208eb70ac855d90026d",
+        "id": "cg-a6a49baebc25c3713e509572",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/.github/workflows/ci.yml",
+          "entity_key": ".github/workflows/ci.yml",
           "kind": "file",
-          "name": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+          "name": ".github/workflows/ci.yml"
         }
       },
       {
-        "id": "cg-453526c58fe2bddc277d4a37",
+        "id": "cg-06c4d2ea5c313b7a0a24055d",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/app.js",
+          "entity_key": "app.js",
           "kind": "file",
-          "name": "/tmp/cg_wb_in/app.js"
+          "name": "app.js"
         }
       },
       {
-        "id": "cg-1818ddb988d5e45bb948b8a6",
+        "id": "cg-6ab1f9c803a1e1a2b5ae18ac",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/bom_drop.whatever",
+          "entity_key": "bom_drop.whatever",
           "kind": "file",
           "name": "bom_drop.whatever"
         }
       },
       {
-        "id": "cg-9fad5f39cf6b55794f17b5e6",
+        "id": "cg-fb2eb84881e89a760e101259",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/ci_drop.txt",
+          "entity_key": "ci_drop.txt",
           "kind": "file",
           "name": "ci_drop.txt"
         }
       },
       {
-        "id": "cg-064dda03be30c02ad98b7980",
+        "id": "cg-4eedcbc3261dd3d1e74d9ed1",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/evtx/DE_104_system_log_cleared.evtx",
+          "entity_key": "evtx/DE_104_system_log_cleared.evtx",
           "kind": "file",
           "name": "DE_104_system_log_cleared.evtx"
         }
       },
       {
-        "id": "cg-0d520cbca8a6a414971d67be",
+        "id": "cg-88913ccaa5505826d521a328",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/evtx/DE_1102_security_log_cleared.evtx",
+          "entity_key": "evtx/DE_1102_security_log_cleared.evtx",
           "kind": "file",
           "name": "DE_1102_security_log_cleared.evtx"
         }
       },
       {
-        "id": "cg-b790d1b51fcf0f74d4dc1c68",
+        "id": "cg-de63f8c4702ddef8eea174e9",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx",
+          "entity_key": "evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx",
           "kind": "file",
           "name": "DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
         }
       },
       {
-        "id": "cg-a6c78e6136e1cafcc913637c",
+        "id": "cg-0e347a27dcc6f18fd5b5a556",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx",
+          "entity_key": "evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx",
           "kind": "file",
           "name": "apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
         }
       },
       {
-        "id": "cg-b0aa016498606fc7edda604b",
+        "id": "cg-c8a914e2cd448d6922f1b8d9",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/ids_stream.log",
+          "entity_key": "ids_stream.log",
           "kind": "file",
           "name": "ids_stream.log"
         }
       },
       {
-        "id": "cg-d1021904c9ae9e090813cf52",
+        "id": "cg-5624518875030e2c72ff4f1d",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/leaks_drop.json",
+          "entity_key": "leaks_drop.json",
           "kind": "file",
           "name": "leaks_drop.json"
         }
       },
       {
-        "id": "cg-6bafe83358cfed9c03363fa6",
+        "id": "cg-4d17bce82b2a978ece197ff5",
         "kinds": [
           "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/net_meta.ndjson",
+          "entity_key": "net_meta.ndjson",
           "kind": "file",
           "name": "net_meta.ndjson"
-        }
-      },
-      {
-        "id": "cg-fa1caaa3a334e3d9b6da782a",
-        "kinds": [
-          "CGFile"
-        ],
-        "properties": {
-          "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/rules/js-eval.yaml",
-          "kind": "file",
-          "name": "js-eval.yaml"
-        }
-      },
-      {
-        "id": "cg-53c48d68ee7187894e3edfda",
-        "kinds": [
-          "CGFile"
-        ],
-        "properties": {
-          "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/sast_drop.dat",
-          "kind": "file",
-          "name": "sast_drop.dat"
-        }
-      },
-      {
-        "id": "cg-c5a5f954ec8ca8974e3a96f8",
-        "kinds": [
-          "CGFile"
-        ],
-        "properties": {
-          "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/sca_drop.bin",
-          "kind": "file",
-          "name": "sca_drop.bin"
-        }
-      },
-      {
-        "id": "cg-9f474fa0600741f1a2a1e4bb",
-        "kinds": [
-          "CGFile"
-        ],
-        "properties": {
-          "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/yara_rule.yar",
-          "kind": "file",
-          "name": "yara_rule.yar"
-        }
-      },
-      {
-        "id": "cg-dae82a53977d4ae3dfb0cc2a",
-        "kinds": [
-          "CGFile"
-        ],
-        "properties": {
-          "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/yr_hits.log",
-          "kind": "file",
-          "name": "yr_hits.log"
         }
       },
       {
@@ -1402,15 +1342,63 @@
         }
       },
       {
-        "id": "cg-6043c9ebe9fde0fa5710bb70",
+        "id": "cg-b333d56b78b9711deacc0f3c",
         "kinds": [
-          "CGHash"
+          "CGFile"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "11be815d9041bbfa86bd04154060cf28c0c4e8daaf1eda26dddc5c54db0165c8",
-          "kind": "hash",
-          "name": "sha256:11be815d9041bbfa"
+          "entity_key": "rules/js-eval.yaml",
+          "kind": "file",
+          "name": "js-eval.yaml"
+        }
+      },
+      {
+        "id": "cg-03e18f09154a5aaba9a70305",
+        "kinds": [
+          "CGFile"
+        ],
+        "properties": {
+          "case_name": "demo-bundle",
+          "entity_key": "sast_drop.dat",
+          "kind": "file",
+          "name": "sast_drop.dat"
+        }
+      },
+      {
+        "id": "cg-9ecb7806ebd4d1262f5aebc6",
+        "kinds": [
+          "CGFile"
+        ],
+        "properties": {
+          "case_name": "demo-bundle",
+          "entity_key": "sca_drop.bin",
+          "kind": "file",
+          "name": "sca_drop.bin"
+        }
+      },
+      {
+        "id": "cg-5fc9e14d42397a5738b06b92",
+        "kinds": [
+          "CGFile"
+        ],
+        "properties": {
+          "case_name": "demo-bundle",
+          "entity_key": "yara_rule.yar",
+          "kind": "file",
+          "name": "yara_rule.yar"
+        }
+      },
+      {
+        "id": "cg-898b2da6235f3c30f421bf2a",
+        "kinds": [
+          "CGFile"
+        ],
+        "properties": {
+          "case_name": "demo-bundle",
+          "entity_key": "yr_hits.log",
+          "kind": "file",
+          "name": "yr_hits.log"
         }
       },
       {
@@ -1435,18 +1423,6 @@
           "entity_key": "329b2a8c70d43789e03bad581e971c4f84aeb2852c5a7c960fa57454225e5199",
           "kind": "hash",
           "name": "sha256:329b2a8c70d43789"
-        }
-      },
-      {
-        "id": "cg-487e85c23f891bb78c07e5bd",
-        "kinds": [
-          "CGHash"
-        ],
-        "properties": {
-          "case_name": "demo-bundle",
-          "entity_key": "35cb296bf433ae3604dff65b1cb1034a9002fa91b5c93eebb5797ec1af1a3846",
-          "kind": "hash",
-          "name": "sha256:35cb296bf433ae36"
         }
       },
       {
@@ -1510,6 +1486,18 @@
         }
       },
       {
+        "id": "cg-c4992f5a409c90991b445724",
+        "kinds": [
+          "CGHash"
+        ],
+        "properties": {
+          "case_name": "demo-bundle",
+          "entity_key": "773e8335a45220494e0cd7c86f851f4f8f94c7eda228e2bbe16613b222a5078d",
+          "kind": "hash",
+          "name": "sha256:773e8335a4522049"
+        }
+      },
+      {
         "id": "cg-457ab570dee4978ea4448a20",
         "kinds": [
           "CGHash"
@@ -1534,6 +1522,18 @@
         }
       },
       {
+        "id": "cg-ddc60d053e7fbf9e78e0e034",
+        "kinds": [
+          "CGHash"
+        ],
+        "properties": {
+          "case_name": "demo-bundle",
+          "entity_key": "8f6bed3d95e7b7debfccad0fa22612a367088844c000a2e02dc593a4e5f4d05e",
+          "kind": "hash",
+          "name": "sha256:8f6bed3d95e7b7de"
+        }
+      },
+      {
         "id": "cg-75b9824e808459e032c13465",
         "kinds": [
           "CGHash"
@@ -1543,6 +1543,18 @@
           "entity_key": "a0615707b547a2ac254688fd725c3c590f62440fc9b7947c2843dd40498a39e8",
           "kind": "hash",
           "name": "sha256:a0615707b547a2ac"
+        }
+      },
+      {
+        "id": "cg-aecc9bf6d96204e9301e2ebb",
+        "kinds": [
+          "CGHash"
+        ],
+        "properties": {
+          "case_name": "demo-bundle",
+          "entity_key": "a57bc138380e511526d25649def1f079f4e552ce88047e7a46257fed235c12cc",
+          "kind": "hash",
+          "name": "sha256:a57bc138380e5115"
         }
       },
       {
@@ -1558,18 +1570,6 @@
         }
       },
       {
-        "id": "cg-042a9c1f925adda849bb1d94",
-        "kinds": [
-          "CGHash"
-        ],
-        "properties": {
-          "case_name": "demo-bundle",
-          "entity_key": "b4b57057671508147a75df631d5ae143b483044d7c0c8c2c78000268971382f7",
-          "kind": "hash",
-          "name": "sha256:b4b5705767150814"
-        }
-      },
-      {
         "id": "cg-a02024142d4073531f230060",
         "kinds": [
           "CGHash"
@@ -1582,15 +1582,15 @@
         }
       },
       {
-        "id": "cg-13938626515097aeaa8705c7",
+        "id": "cg-1d7191baadfd111dd4662d4a",
         "kinds": [
           "CGHash"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "e2cb314c48685d9daf24c00e1d3bd072e0536ce8e7544c2f0b1ea47b916923f1",
+          "entity_key": "e5dc4260e6a8dd12f50f618a1a90f82916deb6454b630d2f0f9fd6e73deca587",
           "kind": "hash",
-          "name": "sha256:e2cb314c48685d9d"
+          "name": "sha256:e5dc4260e6a8dd12"
         }
       },
       {
@@ -1762,15 +1762,15 @@
         }
       },
       {
-        "id": "cg-a62ca0b162b59509a32db4e5",
+        "id": "cg-13e6b2542d4a386e1a78758f",
         "kinds": [
           "CGWorkflow"
         ],
         "properties": {
           "case_name": "demo-bundle",
-          "entity_key": "/tmp/cg_wb_in/.github/workflows/ci.yml",
+          "entity_key": ".github/workflows/ci.yml",
           "kind": "workflow",
-          "name": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+          "name": ".github/workflows/ci.yml"
         }
       },
       {
@@ -1785,7 +1785,7 @@
           "name": "SBOM-VULN-CVE-2026-4242 SBOM vulnerability CVE-2026-4242",
           "rule_id": "SBOM-VULN-CVE-2026-4242",
           "severity": "CRITICAL",
-          "source_path": "/tmp/cg_wb_in/bom_drop.whatever"
+          "source_path": "bom_drop.whatever"
         }
       },
       {
@@ -1804,33 +1804,33 @@
         }
       },
       {
-        "id": "cg-1c4bdf8103b5b50f6578e59b",
+        "id": "cg-b863ec79d33032db6fefb407",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[13,18]",
+          "anchor_ref": "corr:CORR-001:entity=secret_fp:d04bdcb45583:facts=[5b2470e537,7db7d19d6b]",
           "collector": "correlate",
           "evidence_sha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f",
           "name": "CORR-001 Cross-store secret persistence across multiple collectors (secret_fp:d04bdcb45583)",
           "rule_id": "CORR-001",
           "severity": "CRITICAL",
-          "source_path": "/tmp/cg_wb_in/app.js"
+          "source_path": "app.js"
         }
       },
       {
-        "id": "cg-bf10a57621ca7b1550c47a2f",
+        "id": "cg-842b16aae985f7d92a42e109",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-008:entity=hash:5:facts=[12,15,19]",
+          "anchor_ref": "corr:CORR-008:entity=hash:ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f:facts=[6a71e82d41,7f05b9b633,81ea8720c8]",
           "collector": "correlate",
           "evidence_sha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f",
           "name": "CORR-008 Host alert shares file hash with IDS or network telemetry (ebb64c4ed0e0)",
           "rule_id": "CORR-008",
           "severity": "CRITICAL",
-          "source_path": "/tmp/cg_wb_in/app.js"
+          "source_path": "app.js"
         }
       },
       {
@@ -1845,7 +1845,7 @@
           "name": "ZIZMOR-TEMPLATE-INJECTION template-injection: code injection via template expansion",
           "rule_id": "ZIZMOR-TEMPLATE-INJECTION",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+          "source_path": ".github/workflows/ci.yml"
         }
       },
       {
@@ -1860,7 +1860,7 @@
           "name": "SURICATA-ALERT-2099001 ET MALWARE Synthetic Beacon",
           "rule_id": "SURICATA-ALERT-2099001",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/ids_stream.log"
+          "source_path": "ids_stream.log"
         }
       },
       {
@@ -1875,22 +1875,22 @@
           "name": "SECRET-GITHUB-PAT Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content exposure. (fp:d04bdcb45583)",
           "rule_id": "SECRET-GITHUB-PAT",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/app.js"
+          "source_path": "app.js"
         }
       },
       {
-        "id": "cg-b3e4957b40b1b30c6730e275",
+        "id": "cg-3fc863bdedb83460e3e6d1c2",
         "kinds": [
           "CGFinding"
         ],
         "properties": {
-          "anchor_ref": "line:3-3:rule:tmp.cg_wb_in.rules.js-dangerous-eval",
+          "anchor_ref": "line:3-3:rule:tmp.cg6_in.rules.js-dangerous-eval",
           "collector": "sarif",
           "evidence_sha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f",
-          "name": "SARIF-OPENGREP-TMP.CG_WB_IN.RULES.JS-DANGEROUS-EVAL Opengrep Finding: tmp.cg_wb_in.rules.js-dangerous-eval",
-          "rule_id": "SARIF-OPENGREP-TMP.CG_WB_IN.RULES.JS-DANGEROUS-EVAL",
+          "name": "SARIF-OPENGREP-TMP.CG6_IN.RULES.JS-DANGEROUS-EVAL Opengrep Finding: tmp.cg6_in.rules.js-dangerous-eval",
+          "rule_id": "SARIF-OPENGREP-TMP.CG6_IN.RULES.JS-DANGEROUS-EVAL",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/app.js"
+          "source_path": "app.js"
         }
       },
       {
@@ -1920,7 +1920,7 @@
           "name": "YARA-DANGEROUSEVALJS DangerousEvalJS: Contains dynamic eval() sink",
           "rule_id": "YARA-DANGEROUSEVALJS",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/app.js"
+          "source_path": "app.js"
         }
       },
       {
@@ -1935,7 +1935,7 @@
           "name": "HAYABUSA-F481A1F3-969E-4187-B3A5-B47C272BFEBD Important Log File Cleared",
           "rule_id": "HAYABUSA-F481A1F3-969E-4187-B3A5-B47C272BFEBD",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/evtx/DE_104_system_log_cleared.evtx"
+          "source_path": "evtx/DE_104_system_log_cleared.evtx"
         }
       },
       {
@@ -1950,7 +1950,7 @@
           "name": "HAYABUSA-C2F690AC-53F8-4745-8CFE-7127DDA28C74 Log Cleared",
           "rule_id": "HAYABUSA-C2F690AC-53F8-4745-8CFE-7127DDA28C74",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/evtx/DE_1102_security_log_cleared.evtx"
+          "source_path": "evtx/DE_1102_security_log_cleared.evtx"
         }
       },
       {
@@ -1965,97 +1965,97 @@
           "name": "HAYABUSA-D5E4FB89-B027-43BF-BD3A-2E7F74F105AC Proc Exec (Sysmon Alert)",
           "rule_id": "HAYABUSA-D5E4FB89-B027-43BF-BD3A-2E7F74F105AC",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
+          "source_path": "evtx/DE_BYOV_Zam64_CA_Memdump_sysmon_7_10.evtx"
         }
       },
       {
-        "id": "cg-d184187be5a587107edb26dd",
+        "id": "cg-d39bb881a1e7dd90a2543c19",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-003:facts=[9,10,13]",
+          "anchor_ref": "corr:CORR-003:facts=[060189c454,5b2470e537,e21fea7e3f]",
           "collector": "correlate",
           "evidence_sha256": "3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c",
           "name": "CORR-003 CI supply-chain exposure amplified by reachable credential fingerprints",
           "rule_id": "CORR-003",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+          "source_path": ".github/workflows/ci.yml"
         }
       },
       {
-        "id": "cg-2e51eadcde6c2493f84c8267",
+        "id": "cg-ada6bd553dd26304d05a525a",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-007:entity=file:4:facts=[13,16]",
+          "anchor_ref": "corr:CORR-007:entity=file:app.js:facts=[5b2470e537,b75aa85348]",
           "collector": "correlate",
           "evidence_sha256": "ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f",
           "name": "CORR-007 SAST or SCA finding in the same file as an exposed credential or workflow (app.js)",
           "rule_id": "CORR-007",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/app.js"
+          "source_path": "app.js"
         }
       },
       {
-        "id": "cg-68aa3c8326a4d3176de8bc3a",
+        "id": "cg-31bc0887b754ac8306e8f8e8",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-009:entity=package:35:facts=[7,8,17]",
+          "anchor_ref": "corr:CORR-009:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,b4f621393e,f31d431013]",
           "collector": "correlate",
           "evidence_sha256": "8cad91bb3de477bc429371aefc0bb843f28daadc13d26d3c62ecedde28552d48",
           "name": "CORR-009 Vulnerable package confirmed in SBOM dependency graph (hono@4.0.0)",
           "rule_id": "CORR-009",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/bom_drop.whatever"
+          "source_path": "bom_drop.whatever"
         }
       },
       {
-        "id": "cg-c34d068faa09358bfad67e28",
+        "id": "cg-7f7ba2ef7f93069a3cb82154",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-010:entity=domain:41:facts=[11,14]",
+          "anchor_ref": "corr:CORR-010:entity=domain:beacon.example:facts=[ddfb147113,ff91703805]",
           "collector": "correlate",
           "evidence_sha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0",
           "name": "CORR-010 Suricata alert matches Zeek or TShark domain telemetry (beacon.example)",
           "rule_id": "CORR-010",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/ids_stream.log"
+          "source_path": "ids_stream.log"
         }
       },
       {
-        "id": "cg-43128d26b3cc7a4023fa1fd8",
+        "id": "cg-060d6986a5206c9d15cf02af",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-011:entity=ip:39:facts=[11,14,15]",
+          "anchor_ref": "corr:CORR-011:entity=ip:10.0.0.5:facts=[6a71e82d41,ddfb147113,ff91703805]",
           "collector": "correlate",
           "evidence_sha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0",
           "name": "CORR-011 Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5)",
           "rule_id": "CORR-011",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/ids_stream.log"
+          "source_path": "ids_stream.log"
         }
       },
       {
-        "id": "cg-0a77b4e438fbabf7f07f1b11",
+        "id": "cg-a1a8a8ea67187c49d7cb5ba0",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-011:entity=ip:40:facts=[11,14,15]",
+          "anchor_ref": "corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805]",
           "collector": "correlate",
           "evidence_sha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0",
           "name": "CORR-011 Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42)",
           "rule_id": "CORR-011",
           "severity": "HIGH",
-          "source_path": "/tmp/cg_wb_in/ids_stream.log"
+          "source_path": "ids_stream.log"
         }
       },
       {
@@ -2070,7 +2070,7 @@
           "name": "ZIZMOR-EXCESSIVE-PERMISSIONS excessive-permissions: overly broad permissions",
           "rule_id": "ZIZMOR-EXCESSIVE-PERMISSIONS",
           "severity": "MEDIUM",
-          "source_path": "/tmp/cg_wb_in/.github/workflows/ci.yml"
+          "source_path": ".github/workflows/ci.yml"
         }
       },
       {
@@ -2085,7 +2085,7 @@
           "name": "HAYABUSA-3AC6BF98-E71D-4397-8B44-B8A80D8FB058 Proc Injection",
           "rule_id": "HAYABUSA-3AC6BF98-E71D-4397-8B44-B8A80D8FB058",
           "severity": "MEDIUM",
-          "source_path": "/tmp/cg_wb_in/evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
+          "source_path": "evtx/apt10_jjs_sideloading_prochollowing_persist_as_service_sysmon_1_7_8_13.evtx"
         }
       }
     ]

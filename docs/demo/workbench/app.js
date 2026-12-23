@@ -258,29 +258,80 @@ function renderEntityGraph(snap) {
     if (!groups.has(n.kind)) groups.set(n.kind, []);
     groups.get(n.kind).push(n);
   }
-  const kinds = Array.from(groups.keys());
-  const colW = Math.max(200, Math.floor(1080 / Math.max(kinds.length, 1)));
+  const layerOrder = ["cve", "package", "workflow", "electron_app", "file", "secret_fp", "process", "hash", "domain", "ip", "user", "host", "event"];
+  const kinds = Array.from(groups.keys()).sort((a, b) => {
+    const ia = layerOrder.indexOf(a);
+    const ib = layerOrder.indexOf(b);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+  });
+
+  // Use generous fixed column width so labels remain legible; pan/zoom handles wide graphs.
+  const nodeW = 166;
+  const colW = 204;
+  const rowH = 48;
   const maxLen = Math.max(4, ...Array.from(groups.values()).map((a) => a.length));
-  const height = Math.max(540, 76 + maxLen * 48);
+  const height = Math.max(540, 76 + maxLen * rowH);
   const width = Math.max(1100, 40 + kinds.length * colW);
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("width", String(width));
+  svg.setAttribute("height", String(height));
+
+  const defs = svgEl("defs");
+  const marker = svgEl("marker", { id: "cg-arrow", markerWidth: "6", markerHeight: "6", refX: "5", refY: "3", orient: "auto" });
+  marker.appendChild(svgEl("path", { d: "M0,0 L6,3 L0,6 Z", fill: "#5fa8d3" }));
+  defs.appendChild(marker);
+  svg.appendChild(defs);
 
   const pos = new Map();
   kinds.forEach((k, ci) => {
     const x = 20 + ci * colW;
     svg.appendChild(svgEl("text", { x, y: 26, class: "col-header" }, `${k} (${groups.get(k).length})`));
     groups.get(k).forEach((n, ri) => {
-      pos.set(n.id, { x, y: 44 + ri * 48, w: Math.min(182, colW - 22), h: 36 });
+      pos.set(n.id, { x, y: 44 + ri * rowH, w: nodeW, h: 36 });
     });
   });
 
+  const adj = new Map();
+  const edgeEls = [];
   for (const e of snap.edges || []) {
-    if (pos.has(e.src_node_id) && pos.has(e.dst_node_id)) {
-      const a = pos.get(e.src_node_id);
-      const b = pos.get(e.dst_node_id);
-      svg.appendChild(svgEl("path", { d: `M ${a.x + a.w} ${a.y + 18} C ${a.x + a.w + 20} ${a.y + 18}, ${b.x - 20} ${b.y + 18}, ${b.x} ${b.y + 18}`, class: "graph-edge" }));
-    }
+    if (!pos.has(e.src_node_id) || !pos.has(e.dst_node_id)) continue;
+    const a = pos.get(e.src_node_id);
+    const b = pos.get(e.dst_node_id);
+    const line = svgEl("path", {
+      d: `M ${a.x + a.w} ${a.y + 18} C ${a.x + a.w + 26} ${a.y + 18}, ${b.x - 26} ${b.y + 18}, ${b.x - 2} ${b.y + 18}`,
+      class: "graph-edge",
+      "marker-end": "url(#cg-arrow)",
+    });
+    const titleEl = svgEl("title", null, `${e.src_key || e.src_node_id} --${e.rel}--> ${e.dst_key || e.dst_node_id}`);
+    line.appendChild(titleEl);
+    svg.appendChild(line);
+    edgeEls.push({ el: line, s: e.src_node_id, d: e.dst_node_id });
+    if (!adj.has(e.src_node_id)) adj.set(e.src_node_id, new Set());
+    if (!adj.has(e.dst_node_id)) adj.set(e.dst_node_id, new Set());
+    adj.get(e.src_node_id).add(e.dst_node_id);
+    adj.get(e.dst_node_id).add(e.src_node_id);
   }
+
+  const nodeEls = new Map();
+  const setHover = (nid) => {
+    if (nid === null) {
+      for (const ge of nodeEls.values()) ge.style.opacity = "1";
+      for (const ee of edgeEls) {
+        ee.el.style.opacity = "1";
+        ee.el.style.stroke = "#394254";
+      }
+      return;
+    }
+    const nbrs = adj.get(nid) || new Set();
+    for (const [id, ge] of nodeEls.entries()) {
+      ge.style.opacity = (id === nid || nbrs.has(id)) ? "1" : "0.18";
+    }
+    for (const ee of edgeEls) {
+      const hit = ee.s === nid || ee.d === nid;
+      ee.el.style.opacity = hit ? "1" : "0.1";
+      ee.el.style.stroke = hit ? "#5fa8d3" : "#394254";
+    }
+  };
 
   for (const n of nodes) {
     const p = pos.get(n.id);
@@ -288,7 +339,9 @@ function renderEntityGraph(snap) {
     const g = svgEl("g", { class: cls });
     g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: p.w, height: p.h }));
     g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: 4, height: p.h, fill: KIND_COLORS[n.kind] || "#94a3b8", stroke: "none" }));
-    g.appendChild(svgEl("text", { x: p.x + 10, y: p.y + 22, class: "graph-label" }, clip(n.label, 22)));
+    g.appendChild(svgEl("text", { x: p.x + 10, y: p.y + 22, class: "graph-label" }, clip(n.label, 21)));
+    g.addEventListener("mouseenter", () => setHover(n.id));
+    g.addEventListener("mouseleave", () => setHover(null));
     g.addEventListener("click", () => {
       const touching = factsTouchingNode(n.id).map((f) => `[${f.severity}] ${f.rule_id}: ${clip(f.title, 48)}`).join("\n");
       inspect(`Entity #${n.id} (${n.kind})`, [
@@ -305,6 +358,7 @@ function renderEntityGraph(snap) {
       body.appendChild(btn);
     });
     svg.appendChild(g);
+    nodeEls.set(n.id, g);
   }
 }
 
@@ -503,7 +557,7 @@ function renderChains() {
     head.appendChild(el("span", { class: "mono" }, `score=${ch.score}`));
     card.appendChild(head);
     const techs = (ch.techniques || []).map((t) => t.id).join(", ");
-    card.appendChild(el("div", { class: "chain-meta" }, `${ch.summary} \u00b7 collectors=[${(ch.collectors || []).join(", ")}]${techs ? " \u00b7 ATT&CK=[" + techs + "]" : ""}`));
+    card.appendChild(el("div", { class: "chain-meta" }, `${ch.summary} \u00b7 collectors=[${(ch.collectors || []).join(", ")}]${techs ? " \u00b7 ATT&CK=[" + techs + "]" : ""}${ch.score_breakdown ? " \u00b7 " + ch.score_breakdown : ""}`));
 
     const steps = ch.path_steps || [];
     if (steps.length) {
