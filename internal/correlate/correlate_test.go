@@ -88,3 +88,39 @@ func TestEmbeddedRulesAndEvaluators(t *testing.T) {
 		}
 	}
 }
+
+// TestCorrelationAnchorDeterminism ensures shifting SQLite primary keys (e.g. when a new
+// unrelated file is added in a PR) never alters CORR-* AnchorRefs under --baseline diffing.
+func TestCorrelationAnchorDeterminism(t *testing.T) {
+	rules, err := LoadWithOverlay(correlations.FS, ".", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sha := strings.Repeat("c", 64)
+	buildSnap := func(offset int64) store.Snapshot {
+		return store.Snapshot{
+			Nodes: []store.Node{
+				{ID: 1 + offset, Kind: "file", Key: "app.js", Label: "app.js"},
+				{ID: 2 + offset, Kind: "secret_fp", Key: "deadbeef0102", Label: "deadbeef0102"},
+				{ID: 3 + offset, Kind: "package", Key: "pkg:npm/hono@4.0.0", Label: "hono@4.0.0"},
+			},
+			Facts: []store.Fact{
+				{ID: 10 + offset, SkillID: "secretscan", RuleID: "SECRET-TEST", Severity: "HIGH", SourcePath: "app.js", EvidenceSHA256: sha, AnchorRef: "line:1", LinkedNodeIDs: []int64{1 + offset, 2 + offset}},
+				{ID: 11 + offset, SkillID: "sarif", RuleID: "SARIF-SQLI", Severity: "HIGH", SourcePath: "app.js", EvidenceSHA256: sha, AnchorRef: "line:9", LinkedNodeIDs: []int64{1 + offset}},
+				{ID: 12 + offset, SkillID: "trivy-json", RuleID: "TRIVY-CVE-1", Severity: "CRITICAL", SourcePath: "lock", EvidenceSHA256: sha, AnchorRef: "trivy:1", LinkedNodeIDs: []int64{3 + offset}},
+				{ID: 13 + offset, SkillID: "cyclonedx-json", RuleID: "SBOM-COMP", Severity: "INFO", SourcePath: "sbom.json", EvidenceSHA256: sha, AnchorRef: "sbom:1", LinkedNodeIDs: []int64{3 + offset}},
+			},
+		}
+	}
+	d1 := Evaluate(buildSnap(0), rules, nil)
+	d2 := Evaluate(buildSnap(500), rules, nil)
+	if len(d1.Facts) == 0 || len(d1.Facts) != len(d2.Facts) {
+		t.Fatalf("fact count drift: %d vs %d", len(d1.Facts), len(d2.Facts))
+	}
+	for i := range d1.Facts {
+		if d1.Facts[i].AnchorRef != d2.Facts[i].AnchorRef || d1.Facts[i].Detail != d2.Facts[i].Detail {
+			t.Fatalf("row-ID shift changed correlation fact %d:\n  %s | %s\n  %s | %s",
+				i, d1.Facts[i].AnchorRef, d1.Facts[i].Detail, d2.Facts[i].AnchorRef, d2.Facts[i].Detail)
+		}
+	}
+}

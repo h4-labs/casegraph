@@ -31,3 +31,23 @@ func TestCompare(t *testing.T) {
 		t.Fatalf("markdown missing expected diff items:\n%s", md)
 	}
 }
+
+func TestCompareAcrossDifferentRoots(t *testing.T) {
+	sha := strings.Repeat("a", 64)
+	before := store.Snapshot{
+		Summary:  store.Summary{Case: store.Case{Name: "local", TargetPath: "/home/alice/repo"}},
+		Evidence: []store.EvidenceFile{{Path: "/home/alice/repo/src/app.js", SHA256: sha}},
+		Nodes:    []store.Node{{Kind: "file", Key: "/home/alice/repo/src/app.js"}},
+		Facts:    []store.Fact{{RuleID: "SARIF-1", Severity: "HIGH", SourcePath: "/home/alice/repo/src/app.js", AnchorRef: "line:4"}},
+	}
+	after := store.Snapshot{
+		Summary:  store.Summary{Case: store.Case{Name: "ci", TargetPath: "/github/workspace"}},
+		Evidence: []store.EvidenceFile{{Path: "/github/workspace/src/app.js", SHA256: sha}},
+		Nodes:    []store.Node{{Kind: "file", Key: "/github/workspace/src/app.js"}},
+		Facts:    []store.Fact{{RuleID: "SARIF-1", Severity: "HIGH", SourcePath: "/github/workspace/src/app.js", AnchorRef: "line:4"}},
+	}
+	rep := Compare(before, after)
+	if len(rep.EvidenceDiff) != 0 || len(rep.AddedNodes) != 0 || len(rep.RemovedNodes) != 0 || len(rep.NewFacts) != 0 || len(rep.ResolvedFacts) != 0 {
+		t.Fatalf("expected zero diff across identical content under different roots, got %+v", rep)
+	}
+}

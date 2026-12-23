@@ -49,4 +49,23 @@ func TestAnalyzeChainsAndChokePoints(t *testing.T) {
 	if top.Disconnected < 2 {
 		t.Fatalf("expected top choke point to disconnect >=2 high/crit facts, got %+v", top)
 	}
+
+	// Regression: broad co-occurrence CORR-003 must NOT glue unrelated CI workflows to npm CVEs.
+	snap2 := store.Snapshot{
+		Nodes: []store.Node{
+			{ID: 1, Kind: "cve", Key: "CVE-2026-4242", Label: "CVE-2026-4242"},
+			{ID: 2, Kind: "workflow", Key: "ci.yml", Label: "ci.yml"},
+			{ID: 3, Kind: "secret_fp", Key: "deadbeef1234", Label: "deadbeef1234"},
+		},
+		Facts: []store.Fact{
+			{ID: 1, SkillID: "trivy-json", RuleID: "TRIVY-CVE-2026-4242", Severity: "CRITICAL", Title: "CVE", SourcePath: "lock", EvidenceSHA256: sha, AnchorRef: "a", LinkedNodeIDs: []int64{1}},
+			{ID: 2, SkillID: "zizmor", RuleID: "ZIZMOR-TEMPLATE-INJECTION", Severity: "HIGH", Title: "CI", SourcePath: "ci.yml", EvidenceSHA256: sha, AnchorRef: "b", LinkedNodeIDs: []int64{2}},
+			{ID: 3, SkillID: "correlate", RuleID: "CORR-003", Severity: "HIGH", Title: "co-occ", SourcePath: "ci.yml", EvidenceSHA256: sha, AnchorRef: "c", LinkedNodeIDs: []int64{2, 3}},
+			{ID: 4, SkillID: "betterleaks", RuleID: "SECRET-PAT", Severity: "HIGH", Title: "tok", SourcePath: "app.js", EvidenceSHA256: sha, AnchorRef: "d", LinkedNodeIDs: []int64{3}},
+		},
+	}
+	rep2 := Analyze(snap2)
+	if rep2.ChainCount != 3 {
+		t.Fatalf("expected 3 separate chains (CORR-003 must not fuse domains), got %d: %+v", rep2.ChainCount, rep2.Chains)
+	}
 }

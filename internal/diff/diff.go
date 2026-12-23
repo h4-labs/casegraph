@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -41,33 +42,45 @@ func Compare(before, after store.Snapshot) Report {
 		ResolvedFacts: []store.Fact{},
 	}
 
+	normPath := func(p, root string) string {
+		return redact.StripBasePrefix(p, root)
+	}
+
 	bEv := map[string]string{}
 	for _, e := range before.Evidence {
-		bEv[e.Path] = e.SHA256
+		bEv[normPath(e.Path, before.Summary.Case.TargetPath)] = e.SHA256
 	}
 	aEv := map[string]string{}
 	for _, e := range after.Evidence {
-		aEv[e.Path] = e.SHA256
-		if oldSHA, ok := bEv[e.Path]; !ok {
-			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: e.Path, Change: "ADDED", AfterSHA: e.SHA256})
+		np := normPath(e.Path, after.Summary.Case.TargetPath)
+		aEv[np] = e.SHA256
+		if oldSHA, ok := bEv[np]; !ok {
+			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: np, Change: "ADDED", AfterSHA: e.SHA256})
 		} else if oldSHA != e.SHA256 {
-			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: e.Path, Change: "MODIFIED", BeforeSHA: oldSHA, AfterSHA: e.SHA256})
+			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: np, Change: "MODIFIED", BeforeSHA: oldSHA, AfterSHA: e.SHA256})
 		}
 	}
 	for _, e := range before.Evidence {
-		if _, ok := aEv[e.Path]; !ok {
-			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: e.Path, Change: "REMOVED", BeforeSHA: e.SHA256})
+		np := normPath(e.Path, before.Summary.Case.TargetPath)
+		if _, ok := aEv[np]; !ok {
+			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: np, Change: "REMOVED", BeforeSHA: e.SHA256})
 		}
 	}
 	sort.Slice(rep.EvidenceDiff, func(i, j int) bool { return rep.EvidenceDiff[i].Path < rep.EvidenceDiff[j].Path })
 
+	normNodeKey := func(n store.Node, root string) string {
+		if n.Kind == "file" || n.Kind == "workflow" || n.Kind == "agent_session" {
+			return n.Kind + "\x00" + normPath(n.Key, root)
+		}
+		return n.Kind + "\x00" + n.Key
+	}
 	bNodes := map[string]store.Node{}
 	for _, n := range before.Nodes {
-		bNodes[n.Kind+"\x00"+n.Key] = n
+		bNodes[normNodeKey(n, before.Summary.Case.TargetPath)] = n
 	}
 	aNodes := map[string]store.Node{}
 	for _, n := range after.Nodes {
-		k := n.Kind + "\x00" + n.Key
+		k := normNodeKey(n, after.Summary.Case.TargetPath)
 		aNodes[k] = n
 		if _, ok := bNodes[k]; !ok {
 			rep.AddedNodes = append(rep.AddedNodes, n)
@@ -79,16 +92,16 @@ func Compare(before, after store.Snapshot) Report {
 		}
 	}
 
-	factKey := func(f store.Fact) string {
-		return f.RuleID + "\x00" + f.SourcePath + "\x00" + f.AnchorRef
+	factKey := func(f store.Fact, root string) string {
+		return f.RuleID + "\x00" + normPath(f.SourcePath, root) + "\x00" + f.AnchorRef
 	}
 	bFacts := map[string]store.Fact{}
 	for _, f := range before.Facts {
-		bFacts[factKey(f)] = f
+		bFacts[factKey(f, before.Summary.Case.TargetPath)] = f
 	}
 	aFacts := map[string]store.Fact{}
 	for _, f := range after.Facts {
-		k := factKey(f)
+		k := factKey(f, after.Summary.Case.TargetPath)
 		aFacts[k] = f
 		if _, ok := bFacts[k]; !ok {
 			rep.NewFacts = append(rep.NewFacts, f)

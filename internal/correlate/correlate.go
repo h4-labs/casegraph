@@ -1,7 +1,9 @@
 package correlate
 
 import (
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"os"
@@ -187,10 +189,10 @@ func evalSharedEntity(r Rule, facts []store.Fact, nodeByID map[int64]store.Node,
 			RuleID:         r.ID,
 			Severity:       r.Severity,
 			Title:          fmt.Sprintf("%s (%s:%s)", r.Title, b.node.Kind, b.node.Key),
-			Detail:         fmt.Sprintf("%s | collectors=%s | facts=%s", r.Description, strings.Join(skillList, ","), joinFactIDs(b.facts)),
+			Detail:         fmt.Sprintf("%s | collectors=%s | facts=%s", r.Description, strings.Join(skillList, ","), joinFactSigs(b.facts)),
 			SourcePath:     primary.SourcePath,
 			EvidenceSHA256: primary.EvidenceSHA256,
-			AnchorRef:      fmt.Sprintf("corr:%s:entity=%s:%s:facts=[%s]", r.ID, b.node.Kind, b.node.Key, joinFactIDs(b.facts)),
+			AnchorRef:      fmt.Sprintf("corr:%s:entity=%s:%s:facts=[%s]", r.ID, b.node.Kind, b.node.Key, joinFactSigs(b.facts)),
 			Links:          dedupNodeRefs(links),
 		})
 	}
@@ -247,10 +249,10 @@ func evalSharedEntityRulePair(r Rule, facts []store.Fact, nodeByID map[int64]sto
 			RuleID:         r.ID,
 			Severity:       r.Severity,
 			Title:          fmt.Sprintf("%s (%s)", r.Title, b.node.Label),
-			Detail:         fmt.Sprintf("%s | entity=%s:%s | primary=[%s] secondary=[%s]", r.Description, b.node.Kind, b.node.Key, joinFactIDs(b.prim), joinFactIDs(b.sec)),
+			Detail:         fmt.Sprintf("%s | entity=%s:%s | primary=[%s] secondary=[%s]", r.Description, b.node.Kind, b.node.Key, joinFactSigs(b.prim), joinFactSigs(b.sec)),
 			SourcePath:     primary.SourcePath,
 			EvidenceSHA256: primary.EvidenceSHA256,
-			AnchorRef:      fmt.Sprintf("corr:%s:entity=%s:%d:facts=[%s]", r.ID, b.node.Kind, b.node.ID, joinFactIDs(all)),
+			AnchorRef:      fmt.Sprintf("corr:%s:entity=%s:%s:facts=[%s]", r.ID, b.node.Kind, b.node.Key, joinFactSigs(all)),
 			Links:          dedupNodeRefs(collectUniqueNodeRefs(all, nodeByID)),
 		})
 	}
@@ -267,15 +269,16 @@ func evalFactMatch(r Rule, facts []store.Fact, nodeByID map[int64]store.Node, hy
 			continue
 		}
 		links := collectUniqueNodeRefs([]store.Fact{f}, nodeByID)
+		sig := factSig(f)
 		out = append(out, store.FactInput{
 			HypothesisID:   hypID,
 			RuleID:         r.ID,
 			Severity:       r.Severity,
 			Title:          fmt.Sprintf("%s (%s)", r.Title, f.RuleID),
-			Detail:         fmt.Sprintf("%s | fact=%d | %s", r.Description, f.ID, f.Detail),
+			Detail:         fmt.Sprintf("%s | fact=%s | %s", r.Description, sig, f.Detail),
 			SourcePath:     f.SourcePath,
 			EvidenceSHA256: f.EvidenceSHA256,
-			AnchorRef:      fmt.Sprintf("corr:%s:facts=[%d]", r.ID, f.ID),
+			AnchorRef:      fmt.Sprintf("corr:%s:fact=%s", r.ID, sig),
 			ObservedAt:     f.ObservedAt,
 			Links:          dedupNodeRefs(links),
 		})
@@ -306,10 +309,10 @@ func evalCoOccurrence(r Rule, facts []store.Fact, nodeByID map[int64]store.Node,
 		RuleID:         r.ID,
 		Severity:       r.Severity,
 		Title:          r.Title,
-		Detail:         fmt.Sprintf("%s | primary=%d (%s) secondary=%d (%s)", r.Description, len(prim), joinFactIDs(prim), len(sec), joinFactIDs(sec)),
+		Detail:         fmt.Sprintf("%s | primary=%d (%s) secondary=%d (%s)", r.Description, len(prim), joinFactSigs(prim), len(sec), joinFactSigs(sec)),
 		SourcePath:     primary.SourcePath,
 		EvidenceSHA256: primary.EvidenceSHA256,
-		AnchorRef:      fmt.Sprintf("corr:%s:facts=[%s]", r.ID, joinFactIDs(all)),
+		AnchorRef:      fmt.Sprintf("corr:%s:facts=[%s]", r.ID, joinFactSigs(all)),
 		Links:          dedupNodeRefs(collectUniqueNodeRefs(all, nodeByID)),
 	}}
 }
@@ -346,16 +349,17 @@ func evalTextHitsNetwork(r Rule, facts []store.Fact, nodes []store.Node, nodeByI
 				continue
 			}
 			seen[key] = true
+			sig := factSig(f)
 			links := append(collectUniqueNodeRefs([]store.Fact{f}, nodeByID), store.NodeRef{Kind: nn.Kind, Key: nn.Key, Role: "network_observable"})
 			out = append(out, store.FactInput{
 				HypothesisID:   hypID,
 				RuleID:         r.ID,
 				Severity:       r.Severity,
 				Title:          fmt.Sprintf("%s (%s)", r.Title, nn.Key),
-				Detail:         fmt.Sprintf("%s | fact=%d (%s) matched %s:%s", r.Description, f.ID, f.SkillID, nn.Kind, nn.Key),
+				Detail:         fmt.Sprintf("%s | fact=%s (%s) matched %s:%s", r.Description, sig, f.SkillID, nn.Kind, nn.Key),
 				SourcePath:     f.SourcePath,
 				EvidenceSHA256: f.EvidenceSHA256,
-				AnchorRef:      fmt.Sprintf("corr:%s:fact=%d:%s=%s", r.ID, f.ID, nn.Kind, nn.Key),
+				AnchorRef:      fmt.Sprintf("corr:%s:fact=%s:%s=%s", r.ID, sig, nn.Kind, nn.Key),
 				ObservedAt:     f.ObservedAt,
 				Links:          dedupNodeRefs(links),
 			})
@@ -384,17 +388,29 @@ func hasAnyPrefixFold(s string, prefixes []string) bool {
 	return false
 }
 
-func joinFactIDs(facts []store.Fact) string {
+// factSig returns a stable, content-derived 10-hex identifier independent of SQLite row IDs.
+func factSig(f store.Fact) string {
+	sum := sha256.Sum256([]byte(f.RuleID + "\x00" + f.SourcePath + "\x00" + f.AnchorRef))
+	return hex.EncodeToString(sum[:5])
+}
+
+func joinFactSigs(facts []store.Fact) string {
 	const maxIDs = 8
-	parts := make([]string, 0, len(facts))
-	for i, f := range facts {
-		if i >= maxIDs {
-			parts = append(parts, fmt.Sprintf("+%d", len(facts)-maxIDs))
-			break
+	sigs := make([]string, 0, len(facts))
+	seen := map[string]bool{}
+	for _, f := range facts {
+		sg := factSig(f)
+		if !seen[sg] {
+			seen[sg] = true
+			sigs = append(sigs, sg)
 		}
-		parts = append(parts, fmt.Sprintf("%d", f.ID))
 	}
-	return strings.Join(parts, ",")
+	sort.Strings(sigs)
+	if len(sigs) > maxIDs {
+		extra := len(sigs) - maxIDs
+		sigs = append(sigs[:maxIDs], fmt.Sprintf("+%d", extra))
+	}
+	return strings.Join(sigs, ",")
 }
 
 func collectUniqueNodeRefs(facts []store.Fact, nodeByID map[int64]store.Node) []store.NodeRef {

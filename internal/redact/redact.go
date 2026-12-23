@@ -117,3 +117,21 @@ func CleanTargetPath(p string) string {
 	}
 	return slash
 }
+
+// StripBasePrefix converts an absolute or UNC path rooted under base into a
+// clean relative slash path (leaving paths outside base unchanged).
+func StripBasePrefix(p, base string) string {
+	cp := CleanTargetPath(p)
+	cb := CleanTargetPath(base)
+	if cp == "" || cb == "" {
+		return cp
+	}
+	if strings.EqualFold(cp, cb) {
+		return filepath.Base(cp)
+	}
+	prefix := strings.TrimSuffix(cb, "/") + "/"
+	if len(cp) > len(prefix) && strings.EqualFold(cp[:len(prefix)], prefix) {
+		return cp[len(prefix):]
+	}
+	return cp
+}

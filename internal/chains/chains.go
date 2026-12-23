@@ -10,24 +10,26 @@ import (
 )
 
 // Chain represents one connected multi-fact attack/exposure chain derived strictly
-// from shared entities and directed edges inside the dual graph.
+// from physical shared observables and directed edges (never gluing unrelated
+// subsystems together via case-wide co-occurrence rules).
 type Chain struct {
-	ID         string             `json:"id"`
-	Title      string             `json:"title"`
-	Severity   string             `json:"severity"`
-	Score      int                `json:"score"`
-	Collectors []string           `json:"collectors"`
-	Facts      []store.Fact       `json:"facts"`
-	Nodes      []store.Node       `json:"nodes"`
-	Edges      []store.Edge       `json:"edges"`
-	Techniques []attack.Technique `json:"techniques"`
-	Correlated bool               `json:"correlated"`
-	Summary    string             `json:"summary"`
-	PathSteps  []string           `json:"path_steps"`
+	ID             string             `json:"id"`
+	Title          string             `json:"title"`
+	Severity       string             `json:"severity"`
+	Score          int                `json:"score"`
+	ScoreBreakdown string             `json:"score_breakdown,omitempty"`
+	Collectors     []string           `json:"collectors"`
+	Facts          []store.Fact       `json:"facts"`
+	Nodes          []store.Node       `json:"nodes"`
+	Edges          []store.Edge       `json:"edges"`
+	Techniques     []attack.Technique `json:"techniques"`
+	Correlated     bool               `json:"correlated"`
+	Summary        string             `json:"summary"`
+	PathSteps      []string           `json:"path_steps"`
 }
 
 // ChokePoint identifies a single shared observable whose remediation disconnects
-// the largest amount of high/critical risk across collectors and chains.
+// the largest amount of high/critical risk across collectors, chains, and graph bridges.
 type ChokePoint struct {
 	NodeID       int64    `json:"node_id"`
 	Kind         string   `json:"kind"`
@@ -35,6 +37,7 @@ type ChokePoint struct {
 	Label        string   `json:"label"`
 	FactCount    int      `json:"fact_count"`
 	ChainCount   int      `json:"chain_count"`
+	BridgeScore  int      `json:"bridge_score"`
 	Collectors   []string `json:"collectors"`
 	RiskScore    int      `json:"risk_score"`
 	Action       string   `json:"action"`
@@ -51,6 +54,14 @@ type Report struct {
 	CompressionPercent int          `json:"compression_percent"`
 	Chains             []Chain      `json:"chains"`
 	ChokePoints        []ChokePoint `json:"choke_points"`
+}
+
+// Broad case-wide co-occurrence rules annotate risk without transitively fusing
+// separate attack domains (e.g. CI workflows vs. network C2 vs. npm CVEs).
+var nonBridgingCorrs = map[string]bool{
+	"CORR-003": true,
+	"CORR-004": true,
+	"CORR-006": true,
 }
 
 func sevRank(s string) int {
@@ -83,8 +94,8 @@ func sevWeight(s string) int {
 	}
 }
 
-// Analyze collapses individual facts into connected attack chains and ranks choke points.
-// Only non-INFO facts seed chains; INFO facts directly linked to those nodes join as context.
+// Analyze collapses individual facts into semantically distinct connected attack chains
+// and computes bridge-weighted choke-point remediation priorities.
 func Analyze(snap store.Snapshot) Report {
 	rep := Report{
 		RawFactCount:     len(snap.Facts),
@@ -101,18 +112,30 @@ func Analyze(snap store.Snapshot) Report {
 		nodeByID[n.ID] = n
 	}
 
+	// Partition base actionable facts vs broad non-bridging co-occurrence annotations.
 	var actionable []store.Fact
+	var annotations []store.Fact
 	for _, f := range snap.Facts {
-		if sevRank(f.Severity) >= 1 {
-			actionable = append(actionable, f)
+		if sevRank(f.Severity) < 1 {
+			continue
 		}
+		if nonBridgingCorrs[strings.ToUpper(f.RuleID)] {
+			annotations = append(annotations, f)
+			continue
+		}
+		actionable = append(actionable, f)
 	}
-	rep.ActionableFacts = len(actionable)
-	if len(actionable) == 0 {
+	rep.ActionableFacts = len(actionable) + len(annotations)
+	if len(actionable) == 0 && len(annotations) == 0 {
 		return rep
 	}
+	if len(actionable) == 0 {
+		actionable = annotations
+		annotations = nil
+	}
 
-	// Build union-find over actionable fact indices joined by shared nodes or explicit edges.
+	// Union-find over actionable facts joined ONLY by shared physical observables
+	// or explicit 1-hop entity edges (excluding non-bridging co-occurrence facts).
 	parent := make([]int, len(actionable))
 	for i := range parent {
 		parent[i] = i
@@ -134,6 +157,10 @@ func Analyze(snap store.Snapshot) Report {
 	nodeToFacts := map[int64][]int{}
 	for i, f := range actionable {
 		for _, nid := range f.LinkedNodeIDs {
+			// Skip generic event IDs so unrelated records cannot accidentally bridge.
+			if n, ok := nodeByID[nid]; ok && n.Kind == "event" {
+				continue
+			}
 			nodeToFacts[nid] = append(nodeToFacts[nid], i)
 		}
 	}
@@ -142,7 +169,6 @@ func Analyze(snap store.Snapshot) Report {
 			union(idxs[0], idxs[i])
 		}
 	}
-	// Bridge facts connected by explicit 1-hop entity edges (e.g., package -> cve, ip -> domain).
 	for _, ed := range snap.Edges {
 		srcFacts := nodeToFacts[ed.SrcNodeID]
 		dstFacts := nodeToFacts[ed.DstNodeID]
@@ -170,17 +196,20 @@ func Analyze(snap store.Snapshot) Report {
 		nodeSet := map[int64]bool{}
 		collSet := map[string]bool{}
 		techMap := map[string]attack.Technique{}
+		corrRules := map[string]bool{}
 		maxSev := "LOW"
-		score := 0
+		baseScore := 0
+		corrBonus := 0
 		correlated := false
 		for _, f := range facts {
 			if sevRank(f.Severity) > sevRank(maxSev) {
 				maxSev = strings.ToUpper(f.Severity)
 			}
-			score += sevWeight(f.Severity)
+			baseScore += sevWeight(f.Severity)
 			if strings.HasPrefix(f.RuleID, "CORR-") || f.SkillID == "correlate" {
 				correlated = true
-				score += 15
+				corrBonus += 15
+				corrRules[f.RuleID] = true
 			} else if f.SkillID != "" {
 				collSet[f.SkillID] = true
 			}
@@ -191,13 +220,39 @@ func Analyze(snap store.Snapshot) Report {
 				techMap[t.ID] = t
 			}
 		}
-		if len(collSet) >= 2 {
+
+		// Attach matching non-bridging co-occurrence annotations as risk amplifiers (no merge).
+		allFacts := append([]store.Fact{}, facts...)
+		for _, ann := range annotations {
+			touches := false
+			for _, nid := range ann.LinkedNodeIDs {
+				if nodeSet[nid] {
+					touches = true
+					break
+				}
+			}
+			if !touches {
+				continue
+			}
+			allFacts = append(allFacts, ann)
 			correlated = true
-			score += (len(collSet) - 1) * 20
+			corrBonus += 10
+			corrRules[ann.RuleID] = true
+			if sevRank(ann.Severity) > sevRank(maxSev) {
+				maxSev = strings.ToUpper(ann.Severity)
+			}
+			for _, t := range attack.MapFact(ann.RuleID, ann.Title, ann.Detail) {
+				techMap[t.ID] = t
+			}
 		}
 
-		// Pull in directly adjacent INFO facts as supporting context (e.g. ZEEK-DNS, SBOM-COMP, SURICATA-FILEINFO).
-		allFacts := append([]store.Fact{}, facts...)
+		multiBonus := 0
+		if len(collSet) >= 2 {
+			correlated = true
+			multiBonus = (len(collSet) - 1) * 20
+		}
+
+		// Pull directly adjacent INFO facts as supporting context.
 		for _, f := range snap.Facts {
 			if sevRank(f.Severity) > 0 {
 				continue
@@ -249,23 +304,35 @@ func Analyze(snap store.Snapshot) Report {
 		}
 		sort.Slice(techs, func(i, j int) bool { return techs[i].ID < techs[j].ID })
 
-		steps := buildPathSteps(nodes, facts)
+		score := baseScore + multiBonus + corrBonus
+		var crList []string
+		for cr := range corrRules {
+			crList = append(crList, cr)
+		}
+		sort.Strings(crList)
+		breakdown := fmt.Sprintf("facts=%d + multi_collector=%d + corr=%d", baseScore, multiBonus, corrBonus)
+		if len(crList) > 0 {
+			breakdown += " (" + strings.Join(crList, ",") + ")"
+		}
+
+		steps := buildPathSteps(nodes, edges, facts)
 		title := facts[0].Title
 		if len(nodes) > 0 && correlated {
 			title = fmt.Sprintf("%s chain (%s)", strings.ToUpper(maxSev), buildChainHeadline(nodes))
 		}
 		built = append(built, Chain{
-			Title:      title,
-			Severity:   maxSev,
-			Score:      score,
-			Collectors: colls,
-			Facts:      allFacts,
-			Nodes:      nodes,
-			Edges:      edges,
-			Techniques: techs,
-			Correlated: correlated,
-			Summary:    fmt.Sprintf("%d fact(s) across %d collector(s), %d observable(s), %d ATT&CK tag(s)", len(allFacts), len(colls), len(nodes), len(techs)),
-			PathSteps:  steps,
+			Title:          title,
+			Severity:       maxSev,
+			Score:          score,
+			ScoreBreakdown: breakdown,
+			Collectors:     colls,
+			Facts:          allFacts,
+			Nodes:          nodes,
+			Edges:          edges,
+			Techniques:     techs,
+			Correlated:     correlated,
+			Summary:        fmt.Sprintf("%d fact(s) across %d collector(s), %d observable(s), %d ATT&CK tag(s)", len(allFacts), len(colls), len(nodes), len(techs)),
+			PathSteps:      steps,
 		})
 	}
 
@@ -296,7 +363,32 @@ func Analyze(snap store.Snapshot) Report {
 		rep.CompressionPercent = ((rep.RawFactCount - rep.ChainCount) * 100) / rep.RawFactCount
 	}
 
-	// Compute remediation choke points: observables connecting the most high/critical risk.
+	// Compute bridge centrality (how many distinct neighbors/pairs each node bridges) across chains.
+	deg := map[int64]map[int64]bool{}
+	addAdj := func(a, b int64) {
+		if a == b {
+			return
+		}
+		if deg[a] == nil {
+			deg[a] = map[int64]bool{}
+		}
+		if deg[b] == nil {
+			deg[b] = map[int64]bool{}
+		}
+		deg[a][b] = true
+		deg[b][a] = true
+	}
+	for _, ed := range snap.Edges {
+		addAdj(ed.SrcNodeID, ed.DstNodeID)
+	}
+	for _, f := range actionable {
+		for i := 0; i < len(f.LinkedNodeIDs); i++ {
+			for j := i + 1; j < len(f.LinkedNodeIDs); j++ {
+				addAdj(f.LinkedNodeIDs[i], f.LinkedNodeIDs[j])
+			}
+		}
+	}
+
 	type cpAgg struct {
 		node     store.Node
 		facts    int
@@ -305,10 +397,10 @@ func Analyze(snap store.Snapshot) Report {
 		colls    map[string]bool
 	}
 	aggs := map[int64]*cpAgg{}
-	for _, f := range actionable {
+	for _, f := range append(append([]store.Fact{}, actionable...), annotations...) {
 		for _, nid := range f.LinkedNodeIDs {
 			n, ok := nodeByID[nid]
-			if !ok {
+			if !ok || n.Kind == "event" {
 				continue
 			}
 			a := aggs[nid]
@@ -336,6 +428,7 @@ func Analyze(snap store.Snapshot) Report {
 			colls = append(colls, c)
 		}
 		sort.Strings(colls)
+		bridge := len(deg[nid])
 		cps = append(cps, ChokePoint{
 			NodeID:       nid,
 			Kind:         a.node.Kind,
@@ -343,8 +436,9 @@ func Analyze(snap store.Snapshot) Report {
 			Label:        a.node.Label,
 			FactCount:    a.facts,
 			ChainCount:   len(nodeToChains[nid]),
+			BridgeScore:  bridge,
 			Collectors:   colls,
-			RiskScore:    a.score + (len(colls) * 15),
+			RiskScore:    a.score + (len(colls) * 20) + (bridge * 8),
 			Action:       remediationAction(a.node.Kind),
 			Disconnected: a.highCrit,
 		})
@@ -364,12 +458,17 @@ func Analyze(snap store.Snapshot) Report {
 
 func buildChainHeadline(nodes []store.Node) string {
 	var parts []string
+	seen := map[string]bool{}
 	for _, n := range nodes {
 		if len(parts) >= 3 {
 			break
 		}
 		switch n.Kind {
-		case "cve", "secret_fp", "package", "domain", "electron_app":
+		case "cve", "secret_fp", "package", "domain", "electron_app", "workflow":
+			if seen[n.Kind] {
+				continue
+			}
+			seen[n.Kind] = true
 			parts = append(parts, n.Kind+":"+n.Label)
 		}
 	}
@@ -379,11 +478,17 @@ func buildChainHeadline(nodes []store.Node) string {
 	return strings.Join(parts, " -> ")
 }
 
-func buildPathSteps(nodes []store.Node, facts []store.Fact) []string {
+func buildPathSteps(nodes []store.Node, edges []store.Edge, facts []store.Fact) []string {
 	order := map[string]int{
 		"cve": 0, "package": 1, "workflow": 2, "electron_app": 2,
 		"file": 3, "secret_fp": 4, "process": 5, "hash": 6,
-		"domain": 7, "ip": 8, "user": 9, "host": 10,
+		"domain": 7, "ip": 8, "user": 9, "host": 10, "event": 11,
+	}
+	// Prefer nodes with higher degree in chain edges so SVG path shows the real spine.
+	edgeDeg := map[int64]int{}
+	for _, e := range edges {
+		edgeDeg[e.SrcNodeID]++
+		edgeDeg[e.DstNodeID]++
 	}
 	sorted := append([]store.Node{}, nodes...)
 	sort.Slice(sorted, func(i, j int) bool {
@@ -398,13 +503,27 @@ func buildPathSteps(nodes []store.Node, facts []store.Fact) []string {
 		if oi != oj {
 			return oi < oj
 		}
+		if edgeDeg[sorted[i].ID] != edgeDeg[sorted[j].ID] {
+			return edgeDeg[sorted[i].ID] > edgeDeg[sorted[j].ID]
+		}
 		return sorted[i].Label < sorted[j].Label
 	})
 	var steps []string
+	seenLabel := map[string]bool{}
 	for _, n := range sorted {
 		if len(steps) >= 7 {
 			break
 		}
+		// Avoid showing both workflow:ci.yml and file:ci.yml when identical basename exists.
+		lbl := n.Label
+		if strings.Contains(lbl, "/") && (n.Kind == "file" || n.Kind == "workflow") {
+			parts := strings.Split(lbl, "/")
+			lbl = parts[len(parts)-1]
+		}
+		if seenLabel[lbl] && n.Kind == "file" {
+			continue
+		}
+		seenLabel[lbl] = true
 		steps = append(steps, n.Kind+":"+n.Label)
 	}
 	if len(steps) == 0 && len(facts) > 0 {
