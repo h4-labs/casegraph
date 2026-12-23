@@ -24,6 +24,29 @@ var secretPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`\bAIza[0-9A-Za-z_\-]{35}\b`),
 }
 
+// CanonicalSecretFP normalizes a credential SHA-256 fingerprint across all collectors
+// (agentir emits 12-hex, betterleaks emits 64-hex, gitleaks emits raw values) so
+// cross-tool correlation joins identical secrets deterministically.
+func CanonicalSecretFP(fp string) string {
+	s := strings.ToLower(strings.TrimSpace(fp))
+	if len(s) < 12 {
+		return s
+	}
+	for i := 0; i < 12; i++ {
+		c := s[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			return Fingerprint12(s)
+		}
+	}
+	return s[:12]
+}
+
+// Fingerprint12 returns a stable 12-hex-character SHA-256 prefix matching agentir.
+func Fingerprint12(raw string) string {
+	sum := sha256.Sum256([]byte(raw))
+	return hex.EncodeToString(sum[:6])
+}
+
 // Fingerprint16 returns a stable 16-hex-character SHA-256 prefix for deduplicating
 // sensitive values or node keys without persisting raw secrets.
 func Fingerprint16(raw string) string {
