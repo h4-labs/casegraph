@@ -41,6 +41,8 @@ func Parse(parserID string, raw []byte, pc ParseContext) (store.GraphDelta, erro
 		return ParseYARA(raw, pc)
 	case "ocsf-jsonl":
 		return ParseOCSFJSONL(raw, pc)
+	case "sarif":
+		return ParseSARIF(raw, pc)
 	case "casegraph-jsonl":
 		return ParseGenericJSONL(raw, pc)
 	default:

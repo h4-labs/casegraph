@@ -136,4 +136,30 @@ func TestParseMCPDiffYARAAndOCSF(t *testing.T) {
 	if err != nil || len(do.Facts) != 1 || do.Facts[0].RuleID != "MCP-SSRF" {
 		t.Fatalf("ocsf failed: %+v err=%v", do, err)
 	}
+
+	// Real Hayabusa v4.5.2 verbose JSONL row (MitreTags + large RecordID + nested Details + SHA256).
+	hbReal := []byte(`{ "Timestamp":"2019-03-25 09:09:14.916 +00:00","RuleTitle":"Log Cleared","Level":"high","Computer":"DC1.insecurebank.local","Channel":"Sec","EventID":1102,"MitreTactics":["Stealth"],"MitreTags":["T1070.001"],"RecordID":198238040,"Details":{"User":"bob","Proc":"C:\\Windows\\Installer\\MSI4FFD.tmp","Hashes":"SHA256=A89385CCD4BE489CD069C65DA10A0B952CB3DE9090EF4C9F02E1368392CD66C5"},"RuleID":"c2f690ac-53f8-4745-8cfe-7127dda28c74","EvtxFile":"exec.evtx" }` + "\n")
+	dhr, err := ParseHayabusa(hbReal, ParseContext{TargetPath: "exec.evtx"})
+	if err != nil || len(dhr.Facts) != 1 || !strings.HasPrefix(dhr.Facts[0].RuleID, "HAYABUSA-") || !strings.Contains(dhr.Facts[0].Detail, "attack:T1070.001") {
+		t.Fatalf("real hayabusa row failed: %+v err=%v", dhr, err)
+	}
+	if dhr.Facts[0].AnchorRef != "channel:Sec:eid:1102:record:198238040" {
+		t.Fatalf("expected integer RecordID without scientific notation, got %q", dhr.Facts[0].AnchorRef)
+	}
+	kinds := map[string]bool{}
+	for _, n := range dhr.Nodes {
+		kinds[n.Kind] = true
+	}
+	for _, k := range []string{"host", "user", "process", "hash", "event"} {
+		if !kinds[k] {
+			t.Fatalf("expected entity kind %q extracted from Hayabusa Details, got %v", k, kinds)
+		}
+	}
+
+	// Universal SARIF 2.1.0 importer (CodeQL / Opengrep / Trivy / OSV-Scanner).
+	sarifRaw := []byte(`{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"Opengrep","rules":[{"id":"js.sqli","shortDescription":{"text":"SQL injection"},"properties":{"security-severity":"8.8"}}]}},"results":[{"ruleId":"js.sqli","level":"error","message":{"text":"Untrusted input in query"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"file:///repo/app.js"},"region":{"startLine":12,"endLine":14}}}]}]}]}`)
+	ds, err := ParseSARIF(sarifRaw, ParseContext{TargetPath: "/repo"})
+	if err != nil || len(ds.Facts) != 1 || ds.Facts[0].Severity != "CRITICAL" && ds.Facts[0].Severity != "HIGH" || ds.Facts[0].AnchorRef != "line:12-14:rule:js.sqli" {
+		t.Fatalf("sarif parse failed: %+v err=%v", ds, err)
+	}
 }

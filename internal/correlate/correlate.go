@@ -32,6 +32,7 @@ type Rule struct {
 
 var validKinds = map[string]bool{
 	"shared_entity_multi_skill": true,
+	"shared_entity_rule_pair":   true,
 	"fact_match":                true,
 	"co_occurrence":             true,
 	"text_hits_network_entity":  true,
@@ -126,6 +127,8 @@ func Evaluate(snap store.Snapshot, rules []Rule, hypID *int64) store.GraphDelta 
 		switch r.Kind {
 		case "shared_entity_multi_skill":
 			delta.Facts = append(delta.Facts, evalSharedEntity(r, baseFacts, nodeByID, hypID)...)
+		case "shared_entity_rule_pair":
+			delta.Facts = append(delta.Facts, evalSharedEntityRulePair(r, baseFacts, nodeByID, hypID)...)
 		case "fact_match":
 			delta.Facts = append(delta.Facts, evalFactMatch(r, baseFacts, nodeByID, hypID)...)
 		case "co_occurrence":
@@ -189,6 +192,66 @@ func evalSharedEntity(r Rule, facts []store.Fact, nodeByID map[int64]store.Node,
 			EvidenceSHA256: primary.EvidenceSHA256,
 			AnchorRef:      fmt.Sprintf("corr:%s:entity=%s:%s:facts=[%s]", r.ID, b.node.Kind, b.node.Key, joinFactIDs(b.facts)),
 			Links:          dedupNodeRefs(links),
+		})
+	}
+	return out
+}
+
+func evalSharedEntityRulePair(r Rule, facts []store.Fact, nodeByID map[int64]store.Node, hypID *int64) []store.FactInput {
+	type bucket struct {
+		node store.Node
+		prim []store.Fact
+		sec  []store.Fact
+	}
+	byNode := map[int64]*bucket{}
+	for _, f := range facts {
+		isPrim := hasAnyPrefixFold(f.RuleID, r.PrimaryRulePrefixes)
+		isSec := hasAnyPrefixFold(f.RuleID, r.SecondaryRulePrefixes)
+		if !isPrim && !isSec {
+			continue
+		}
+		for _, nid := range f.LinkedNodeIDs {
+			n, ok := nodeByID[nid]
+			if !ok || n.Kind != r.EntityKind {
+				continue
+			}
+			b := byNode[nid]
+			if b == nil {
+				b = &bucket{node: n}
+				byNode[nid] = b
+			}
+			if isPrim {
+				b.prim = append(b.prim, f)
+			}
+			if isSec {
+				b.sec = append(b.sec, f)
+			}
+		}
+	}
+	var out []store.FactInput
+	var nids []int64
+	for nid := range byNode {
+		nids = append(nids, nid)
+	}
+	sort.Slice(nids, func(i, j int) bool { return nids[i] < nids[j] })
+	for _, nid := range nids {
+		b := byNode[nid]
+		if len(b.prim) == 0 || len(b.sec) == 0 {
+			continue
+		}
+		all := append(append([]store.Fact{}, b.prim...), b.sec...)
+		sort.Slice(all, func(i, j int) bool { return all[i].ID < all[j].ID })
+		primary := b.prim[0]
+		out = append(out, store.FactInput{
+			HypothesisID:   hypID,
+			RuleID:         r.ID,
+			Severity:       r.Severity,
+			Title:          fmt.Sprintf("%s (%s)", r.Title, b.node.Label),
+			Detail:         fmt.Sprintf("%s | entity=%s:%s | primary=[%s] secondary=[%s]", r.Description, b.node.Kind, b.node.Key, joinFactIDs(b.prim), joinFactIDs(b.sec)),
+			SourcePath:     primary.SourcePath,
+			EvidenceSHA256: primary.EvidenceSHA256,
+			AnchorRef:      fmt.Sprintf("corr:%s:entity=%s:%d:facts=[%s]", r.ID, b.node.Kind, b.node.ID, joinFactIDs(all)),
+			Links:          dedupNodeRefs(collectUniqueNodeRefs(all, nodeByID)),
 		})
 	}
 	return out

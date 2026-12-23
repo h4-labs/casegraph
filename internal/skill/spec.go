@@ -53,6 +53,7 @@ var KnownParsers = map[string]bool{
 	"mcp-diff":          true,
 	"yara":              true,
 	"ocsf-jsonl":        true,
+	"sarif":             true,
 	"casegraph-jsonl":   true,
 }
 

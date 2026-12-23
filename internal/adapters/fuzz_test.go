@@ -13,10 +13,11 @@ func FuzzAdapters(f *testing.F) {
 	f.Add("mcp-diff", []byte(`{"findings":[]}`))
 	f.Add("yara", []byte("R1 [severity=\"HIGH\"] a.bin\n0x4:$a: foo\n"))
 	f.Add("ocsf-jsonl", []byte(`{"class_uid":2004,"severity":"HIGH","message":"x"}`))
+	f.Add("sarif", []byte(`{"version":"2.1.0","runs":[]}`))
 
 	f.Fuzz(func(t *testing.T, parserID string, data []byte) {
 		switch parserID {
-		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "mcp-diff", "yara", "ocsf-jsonl":
+		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "mcp-diff", "yara", "ocsf-jsonl", "sarif":
 			_, _ = Parse(parserID, data, ParseContext{TargetPath: "fuzz"})
 		}
 	})
