@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
-<title>casegraph report — demo-bundle</title>
+<title>casegraph report — demo-v070</title>
 <style>
   :root { color-scheme:dark; --bg:#0b0d12; --card:#131722; --alt:#191f2e; --border:#273043; --text:#e5e9f2; --muted:#93a0b8; --accent:#58a6ff; --crit:#f85149; --high:#f0883e; --med:#d29922; --low:#58a6ff; --info:#8b949e; --ok:#3fb950; }
   * { box-sizing:border-box; }
@@ -32,6 +32,11 @@
   .badge-LOW { background:var(--low); }
   .badge-INFO { background:var(--info); }
   .pill { display:inline-block; padding:1px 6px; border:1px solid var(--border); border-radius:999px; font:10.5px ui-monospace,monospace; color:var(--muted); margin-left:6px; }
+  .phase-strip { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .phase-chip { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font:11.5px ui-monospace,monospace; }
+  .phase-chip strong { color:var(--accent); margin-left:6px; }
+  .blind-box { background:#2a1912; border:1px solid #8a4b1f; border-radius:6px; padding:10px 14px; margin:10px 0 14px; color:#f7c69d; font-size:12px; }
+  .blind-box ul { margin:4px 0 0 18px; padding:0; }
   .tbl-scroll { overflow-x:auto; border-radius:8px; border:1px solid var(--border); background:var(--card); }
   table { width:100%; border-collapse:collapse; }
   th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
@@ -47,20 +52,20 @@
 <header>
   <div>
     <h1>casegraph</h1>
-    <div class="meta">case=demo-bundle · target=demo_clean.tar.gz · engine=v0.6.0</div>
+    <div class="meta">case=demo-v070 · target=demo_v070.tar.gz · engine=v0.7.0</div>
   </div>
   <div class="meta">Zero-CDN static report · CSP default-src 'none' · SHA-256 anchored facts</div>
 </header>
 
 <section class="hero">
   <div class="kpi collapse">
-    <span class="num">31 facts → 5 chains (83% collapsed)</span>
+    <span class="num">39 facts → 4 chains (89% collapsed)</span>
     <span class="lbl">Cross-tool noise reduction · 2 correlated multi-tool chain(s)</span>
   </div>
-  <div class="kpi"><span class="num">4 / 15</span><span class="lbl">Critical / High</span></div>
-  <div class="kpi"><span class="num">54</span><span class="lbl">Entities</span></div>
-  <div class="kpi"><span class="num">37</span><span class="lbl">Directed Edges</span></div>
-  <div class="kpi"><span class="num">16</span><span class="lbl">Evidence Files</span></div>
+  <div class="kpi"><span class="num">7 / 20</span><span class="lbl">Critical / High</span></div>
+  <div class="kpi"><span class="num">69</span><span class="lbl">Entities</span></div>
+  <div class="kpi"><span class="num">49</span><span class="lbl">Directed Edges</span></div>
+  <div class="kpi"><span class="num">20</span><span class="lbl">Evidence Files</span></div>
 </section>
 
 
@@ -69,6 +74,33 @@
 <table>
   <thead><tr><th>Observable</th><th>Kind</th><th>High/Crit</th><th>Chains</th><th>Collectors</th><th>Recommended Action</th></tr></thead>
   <tbody>
+  
+    <tr>
+      <td class="mono wrap">203.0.113.42</td>
+      <td class="mono nw">ip</td>
+      <td class="mono nw">11 / 11</td>
+      <td class="mono nw">1</td>
+      <td class="mono">cloudtrail-json, nuclei-jsonl, suricata-eve, velociraptor-jsonl</td>
+      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">10.0.0.5</td>
+      <td class="mono nw">ip</td>
+      <td class="mono nw">7 / 7</td>
+      <td class="mono nw">1</td>
+      <td class="mono">suricata-eve</td>
+      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">beacon.example</td>
+      <td class="mono nw">domain</td>
+      <td class="mono nw">7 / 7</td>
+      <td class="mono nw">1</td>
+      <td class="mono">nuclei-jsonl, suricata-eve</td>
+      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+    </tr>
   
     <tr>
       <td class="mono wrap">app.js</td>
@@ -80,83 +112,56 @@
     </tr>
   
     <tr>
-      <td class="mono wrap">d04bdcb45583</td>
-      <td class="mono nw">secret_fp</td>
-      <td class="mono nw">5 / 5</td>
-      <td class="mono nw">1</td>
-      <td class="mono">secretscan, trivy-json</td>
-      <td>Rotate and revoke credential; purge history &amp; VACUUM agent SQLite stores.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">10.0.0.5</td>
-      <td class="mono nw">ip</td>
-      <td class="mono nw">5 / 5</td>
-      <td class="mono nw">1</td>
-      <td class="mono">suricata-eve</td>
-      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">203.0.113.42</td>
-      <td class="mono nw">ip</td>
-      <td class="mono nw">5 / 5</td>
-      <td class="mono nw">1</td>
-      <td class="mono">suricata-eve</td>
-      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">package-lock.json</td>
-      <td class="mono nw">file</td>
-      <td class="mono nw">4 / 4</td>
-      <td class="mono nw">1</td>
-      <td class="mono">trivy-json</td>
-      <td>Remediate vulnerability and rotate any secret referencing this file.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">pkg:npm/hono@4.0.0</td>
-      <td class="mono nw">package</td>
-      <td class="mono nw">3 / 3</td>
-      <td class="mono nw">1</td>
-      <td class="mono">cyclonedx-json, trivy-json</td>
-      <td>Upgrade or patch dependency and regenerate SBOM &#43; CI checks.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">CVE-2026-4242</td>
-      <td class="mono nw">cve</td>
-      <td class="mono nw">3 / 3</td>
-      <td class="mono nw">1</td>
-      <td class="mono">cyclonedx-json, trivy-json</td>
-      <td>Upgrade or patch dependency and regenerate SBOM &#43; CI checks.</td>
-    </tr>
-  
-    <tr>
       <td class="mono wrap">ebb64c4ed0e0c6a1dbee5995ae961868fdd111ac5e7c91e481831ff3b09e818f</td>
       <td class="mono nw">hash</td>
-      <td class="mono nw">4 / 4</td>
+      <td class="mono nw">5 / 5</td>
       <td class="mono nw">1</td>
       <td class="mono">yara</td>
       <td>Quarantine matching binary across endpoints and search SIEM/EDR by SHA-256.</td>
     </tr>
   
     <tr>
-      <td class="mono wrap">beacon.example</td>
-      <td class="mono nw">domain</td>
-      <td class="mono nw">4 / 4</td>
+      <td class="mono wrap">package-lock.json</td>
+      <td class="mono nw">file</td>
+      <td class="mono nw">6 / 6</td>
       <td class="mono nw">1</td>
-      <td class="mono">suricata-eve</td>
-      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+      <td class="mono">osv-json, trivy-json</td>
+      <td>Remediate vulnerability and rotate any secret referencing this file.</td>
     </tr>
   
     <tr>
-      <td class="mono wrap">PC01.example.corp</td>
-      <td class="mono nw">host</td>
-      <td class="mono nw">2 / 2</td>
+      <td class="mono wrap">70908f9bbc59198febe0d1ca0e34a9e79c68f5053a39a0ba0c6f6cec9ed1a875</td>
+      <td class="mono nw">hash</td>
+      <td class="mono nw">3 / 3</td>
       <td class="mono nw">1</td>
-      <td class="mono">hayabusa</td>
+      <td class="mono">hayabusa, velociraptor-jsonl</td>
+      <td>Quarantine matching binary across endpoints and search SIEM/EDR by SHA-256.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">pkg:npm/hono@4.0.0</td>
+      <td class="mono nw">package</td>
+      <td class="mono nw">5 / 5</td>
+      <td class="mono nw">1</td>
+      <td class="mono">cyclonedx-json, osv-json, trivy-json</td>
+      <td>Upgrade or patch dependency and regenerate SBOM &#43; CI checks.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">CVE-2026-4242</td>
+      <td class="mono nw">cve</td>
+      <td class="mono nw">5 / 5</td>
+      <td class="mono nw">1</td>
+      <td class="mono">cyclonedx-json, osv-json, trivy-json</td>
+      <td>Upgrade or patch dependency and regenerate SBOM &#43; CI checks.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">arn:aws:iam::111122223333:user/ci-deploy</td>
+      <td class="mono nw">user</td>
+      <td class="mono nw">3 / 3</td>
+      <td class="mono nw">1</td>
+      <td class="mono">cloudtrail-json</td>
       <td>Review linked evidence anchors and isolate affected resource.</td>
     </tr>
   
@@ -166,14 +171,86 @@
 
 
 
-<h2>Ranked Attack &amp; Exposure Chains (5)</h2>
+<h2>Kill-Chain Phases &amp; Temporal Clusters (12 observed · 27 undated · dwell=3h 8m (max cluster))</h2>
+
+<div class="phase-strip">
+  <div class="phase-chip">Initial Access<strong>11</strong></div><div class="phase-chip">Execution<strong>1</strong></div><div class="phase-chip">Persistence<strong>1</strong></div><div class="phase-chip">Defense Evasion<strong>4</strong></div><div class="phase-chip">Credential Access<strong>3</strong></div><div class="phase-chip">Command and Control<strong>5</strong></div>
+</div>
+
+
+<div class="tbl-scroll">
+<table>
+  <thead><tr><th>Cluster</th><th>Start (UTC)</th><th>End (UTC)</th><th>Dwell</th><th>Events</th><th>Max Sev</th><th>Tactic Progression</th></tr></thead>
+  <tbody>
+  
+    <tr>
+      <td class="mono nw">C-1</td>
+      <td class="mono nw">2019-03-19T23:34:25Z</td>
+      <td class="mono nw">2019-03-19T23:35:07Z</td>
+      <td class="mono nw">42s</td>
+      <td class="mono nw">2</td>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono">Defense Evasion</td>
+    </tr>
+  
+    <tr>
+      <td class="mono nw">C-2</td>
+      <td class="mono nw">2019-05-26T04:01:43Z</td>
+      <td class="mono nw">2019-05-26T04:01:43Z</td>
+      <td class="mono nw">0s</td>
+      <td class="mono nw">1</td>
+      <td class="nw"><span class="badge badge-MEDIUM">MEDIUM</span></td>
+      <td class="mono"></td>
+    </tr>
+  
+    <tr>
+      <td class="mono nw">C-3</td>
+      <td class="mono nw">2020-02-10T10:08:24Z</td>
+      <td class="mono nw">2020-02-10T10:08:24Z</td>
+      <td class="mono nw">0s</td>
+      <td class="mono nw">1</td>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono"></td>
+    </tr>
+  
+    <tr>
+      <td class="mono nw">C-4</td>
+      <td class="mono nw">2025-12-23T17:10:02Z</td>
+      <td class="mono nw">2025-12-23T17:10:03Z</td>
+      <td class="mono nw">0s</td>
+      <td class="mono nw">2</td>
+      <td class="nw"><span class="badge badge-INFO">INFO</span></td>
+      <td class="mono"></td>
+    </tr>
+  
+    <tr>
+      <td class="mono nw">C-5</td>
+      <td class="mono nw">2026-12-23T14:01:20Z</td>
+      <td class="mono nw">2026-12-23T17:10:01Z</td>
+      <td class="mono nw">3h 8m</td>
+      <td class="mono nw">6</td>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono">Initial Access -&gt; Defense Evasion -&gt; Persistence -&gt; Execution -&gt; Command and Control</td>
+    </tr>
+  
+  </tbody>
+</table>
+</div>
+
+
+<div class="blind-box"><strong>Telemetry Blind Spots</strong><ul><li>Event log clearing detected (indicator removal) — events prior to the clear timestamp may be missing.</li><li>CloudTrail/logging tampering detected — cloud audit history after this event cannot be assumed complete.</li></ul></div>
+
+
+
+
+<h2>Ranked Attack &amp; Exposure Chains (4)</h2>
 
 <article class="chain-card correlated">
   <div class="chain-head">
     <div class="chain-title"><span class="badge badge-CRITICAL">CRITICAL</span> CHAIN-01 — CRITICAL chain (cve:CVE-2026-4242 -&gt; domain:beacon.example -&gt; package:pkg:npm/hono@4.0.0)<span class="pill">CORRELATED</span></div>
-    <div class="meta">score=595</div>
+    <div class="meta">score=992</div>
   </div>
-  <div class="chain-meta">19 fact(s) across 7 collector(s), 9 observable(s), 5 ATT&amp;CK tag(s) · collectors=[cyclonedx-json, sarif, secretscan, suricata-eve, trivy-json, yara, zeek-jsonl] · ATT&amp;CK=[T1071.001, T1071.004, T1190, T1195.002, T1552.001]</div>
+  <div class="chain-meta">29 fact(s) across 13 collector(s), 22 observable(s), 8 ATT&amp;CK tag(s) · collectors=[builtin-inventory, cloudtrail-json, cyclonedx-json, hayabusa, nuclei-jsonl, osv-json, sarif, secretscan, suricata-eve, trivy-json, velociraptor-jsonl, yara, zeek-jsonl] · ATT&amp;CK=[T1059, T1070, T1071.001, T1071.004, T1098, T1190, T1195.002, T1552.001]</div>
   
   <div class="svg-scroll">
     <svg width="1160" height="68" viewBox="0 0 1160 68" xmlns="http://www.w3.org/2000/svg">
@@ -216,27 +293,27 @@
           <path d="M 661 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
         
         <rect x="662" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="662" y="12" width="4" height="44" rx="2" fill="#f85149"/>
-        <text x="662" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">secret_fp</text>
-        <text x="662" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">d04bdcb45583</text>
+        <rect x="662" y="12" width="4" height="44" rx="2" fill="#58a6ff"/>
+        <text x="662" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">file</text>
+        <text x="662" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">DE_BYOV_Zam64_CA_M…</text>
       
         
           <line x1="808" y1="34" x2="825" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
           <path d="M 825 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
         
         <rect x="826" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="826" y="12" width="4" height="44" rx="2" fill="#8b949e"/>
-        <text x="826" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">hash</text>
-        <text x="826" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">ebb64c4ed0e0c6a1db…</text>
+        <rect x="826" y="12" width="4" height="44" rx="2" fill="#f85149"/>
+        <text x="826" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">secret_fp</text>
+        <text x="826" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">d04bdcb45583</text>
       
         
           <line x1="972" y1="34" x2="989" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
           <path d="M 989 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
         
         <rect x="990" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="990" y="12" width="4" height="44" rx="2" fill="#a3e635"/>
-        <text x="990" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">domain</text>
-        <text x="990" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">beacon.example</text>
+        <rect x="990" y="12" width="4" height="44" rx="2" fill="#d29922"/>
+        <text x="990" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">process</text>
+        <text x="990" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">C:\Temp\ppldump.exe</text>
       
     </svg>
   </div>
@@ -332,73 +409,7 @@
 
 <article class="chain-card ">
   <div class="chain-head">
-    <div class="chain-title"><span class="badge badge-HIGH">HIGH</span> CHAIN-04 — Proc Exec (Sysmon Alert)</div>
-    <div class="meta">score=22</div>
-  </div>
-  <div class="chain-meta">2 fact(s) across 2 collector(s), 6 observable(s), 0 ATT&amp;CK tag(s) · collectors=[builtin-inventory, hayabusa]</div>
-  
-  <div class="svg-scroll">
-    <svg width="996" height="68" viewBox="0 0 996 68" xmlns="http://www.w3.org/2000/svg">
-      
-        
-        <rect x="6" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="6" y="12" width="4" height="44" rx="2" fill="#58a6ff"/>
-        <text x="6" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">file</text>
-        <text x="6" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">DE_BYOV_Zam64_CA_M…</text>
-      
-        
-          <line x1="152" y1="34" x2="169" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
-          <path d="M 169 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
-        
-        <rect x="170" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="170" y="12" width="4" height="44" rx="2" fill="#d29922"/>
-        <text x="170" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">process</text>
-        <text x="170" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">ppldump.exe</text>
-      
-        
-          <line x1="316" y1="34" x2="333" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
-          <path d="M 333 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
-        
-        <rect x="334" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="334" y="12" width="4" height="44" rx="2" fill="#8b949e"/>
-        <text x="334" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">hash</text>
-        <text x="334" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">sha256:70908f9bbc5…</text>
-      
-        
-          <line x1="480" y1="34" x2="497" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
-          <path d="M 497 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
-        
-        <rect x="498" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="498" y="12" width="4" height="44" rx="2" fill="#2dd4bf"/>
-        <text x="498" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">user</text>
-        <text x="498" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">MSEDGEWIN10\IEUser</text>
-      
-        
-          <line x1="644" y1="34" x2="661" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
-          <path d="M 661 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
-        
-        <rect x="662" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="662" y="12" width="4" height="44" rx="2" fill="#38bdf8"/>
-        <text x="662" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">host</text>
-        <text x="662" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">MSEDGEWIN10</text>
-      
-        
-          <line x1="808" y1="34" x2="825" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
-          <path d="M 825 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
-        
-        <rect x="826" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="826" y="12" width="4" height="44" rx="2" fill="#93a0b8"/>
-        <text x="826" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">event</text>
-        <text x="826" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">EID 1 #20012</text>
-      
-    </svg>
-  </div>
-  
-</article>
-
-<article class="chain-card ">
-  <div class="chain-head">
-    <div class="chain-title"><span class="badge badge-MEDIUM">MEDIUM</span> CHAIN-05 — Proc Injection</div>
+    <div class="chain-title"><span class="badge badge-MEDIUM">MEDIUM</span> CHAIN-04 — Proc Injection</div>
     <div class="meta">score=10</div>
   </div>
   <div class="chain-meta">2 fact(s) across 2 collector(s), 5 observable(s), 0 ATT&amp;CK tag(s) · collectors=[builtin-inventory, hayabusa]</div>
@@ -455,7 +466,7 @@
 
 
 
-<h2>Anchored Facts (31)</h2>
+<h2>Anchored Facts (39)</h2>
 <div class="tbl-scroll">
 <table>
   <thead><tr><th>Severity</th><th>Rule</th><th>ATT&amp;CK</th><th>Title</th><th>Source</th><th>Anchor</th><th>SHA-256</th></tr></thead>
@@ -469,6 +480,26 @@
       <td class="mono wrap">bom_drop.whatever</td>
       <td class="mono wrap">sbom:vuln:CVE-2026-4242</td>
       <td class="mono nw">8cad91bb3de4</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">CLOUDTRAIL-STOPLOGGING</td>
+      <td class="mono nw">T1070</td>
+      <td>CloudTrail StopLogging (cloudtrail.amazonaws.com)</td>
+      <td class="mono wrap">cloud_drop.log</td>
+      <td class="mono wrap">cloudtrail:ct-9001:StopLogging</td>
+      <td class="mono nw">77c08c11506d</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">OSV-CVE-2026-4242</td>
+      <td class="mono nw">T1195.002, T1190</td>
+      <td>Routing middleware bypass in hono &lt;4.0.1</td>
+      <td class="mono wrap">package-lock.json</td>
+      <td class="mono wrap">osv:GHSA-demo-4242:pkg:npm/hono@4.0.0</td>
+      <td class="mono nw">eeace0c8a0d2</td>
     </tr>
   
     <tr>
@@ -502,6 +533,26 @@
     </tr>
   
     <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">CORR-012</td>
+      <td class="mono nw">T1070, T1071.001</td>
+      <td>CloudTrail IAM or logging event shares IP with network/exposure telemetry (203.0.113.42)</td>
+      <td class="mono wrap">cloud_drop.log</td>
+      <td class="mono wrap">corr:CORR-012:entity=ip:203.0.113.42:facts=[1c7037e179,2fc5230df2,36107a5f97,4d1618b6ec,6a71e82d41,ddfb147113,ff91703805]</td>
+      <td class="mono nw">77c08c11506d</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">NUCLEI-EXPOSED-ENV-FILE</td>
+      <td class="mono nw">T1190</td>
+      <td>Exposed .env file</td>
+      <td class="mono wrap">active_scan.ndjson</td>
+      <td class="mono wrap">nuclei:exposed-env-file:line:1</td>
+      <td class="mono nw">d6494f413892</td>
+    </tr>
+  
+    <tr>
       <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
       <td class="mono wrap">ZIZMOR-TEMPLATE-INJECTION</td>
       <td class="mono nw">T1195.002, T1059</td>
@@ -509,6 +560,26 @@
       <td class="mono wrap">.github/workflows/ci.yml</td>
       <td class="mono wrap">line:7-7:audit:template-injection</td>
       <td class="mono nw">3b451b5603d0</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">CLOUDTRAIL-CREATEACCESSKEY</td>
+      <td class="mono nw">T1098</td>
+      <td>CloudTrail CreateAccessKey (iam.amazonaws.com)</td>
+      <td class="mono wrap">cloud_drop.log</td>
+      <td class="mono wrap">cloudtrail:ct-9002:CreateAccessKey</td>
+      <td class="mono nw">77c08c11506d</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">VELO-WINDOWS-SYS-PSLIST</td>
+      <td class="mono nw">T1059</td>
+      <td>Velociraptor Windows.Sys.Pslist (ppldump.exe)</td>
+      <td class="mono wrap">hunt_drop.jsonl</td>
+      <td class="mono wrap">velo:Windows.Sys.Pslist:row:1</td>
+      <td class="mono nw">5fce7fcd8cba</td>
     </tr>
   
     <tr>
@@ -635,6 +706,16 @@
       <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
       <td class="mono wrap">CORR-011</td>
       <td class="mono nw">T1071.001</td>
+      <td>Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42)</td>
+      <td class="mono wrap">ids_stream.log</td>
+      <td class="mono wrap">corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805]</td>
+      <td class="mono nw">1da4f05575b7</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">CORR-011</td>
+      <td class="mono nw">T1071.001</td>
       <td>Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5)</td>
       <td class="mono wrap">ids_stream.log</td>
       <td class="mono wrap">corr:CORR-011:entity=ip:10.0.0.5:facts=[6a71e82d41,ddfb147113,ff91703805]</td>
@@ -643,12 +724,22 @@
   
     <tr>
       <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
-      <td class="mono wrap">CORR-011</td>
-      <td class="mono nw">T1071.001</td>
-      <td>Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42)</td>
-      <td class="mono wrap">ids_stream.log</td>
-      <td class="mono wrap">corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805]</td>
-      <td class="mono nw">1da4f05575b7</td>
+      <td class="mono wrap">CORR-013</td>
+      <td class="mono nw">T1190, T1071.001</td>
+      <td>Active Nuclei exposure confirmed on domain/IP observed in IDS or Zeek telemetry (beacon.example)</td>
+      <td class="mono wrap">active_scan.ndjson</td>
+      <td class="mono wrap">corr:CORR-013:entity=domain:beacon.example:facts=[4d1618b6ec,ddfb147113,ff91703805]</td>
+      <td class="mono nw">d6494f413892</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">CORR-014</td>
+      <td class="mono nw">T1195.002, T1190</td>
+      <td>OSV vulnerability matches CycloneDX SBOM component or Trivy finding (hono@4.0.0)</td>
+      <td class="mono wrap">package-lock.json</td>
+      <td class="mono wrap">corr:CORR-014:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,c17747ec19,f31d431013]</td>
+      <td class="mono nw">eeace0c8a0d2</td>
     </tr>
   
     <tr>
@@ -775,6 +866,6 @@
 </table>
 </div>
 
-<footer>Generated offline by casegraph v0.6.0 (MIT). All credential values are hashed to canonical 12-hex SHA-256 fingerprints before storage.</footer>
+<footer>Generated offline by casegraph v0.7.0 (MIT). All credential values are hashed to canonical 12-hex SHA-256 fingerprints before storage.</footer>
 </body>
 </html>

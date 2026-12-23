@@ -124,7 +124,10 @@
     if (p === "/api/snapshot") return jsonRes(bundle.snapshot);
     if (p === "/api/chains") return jsonRes(bundle.chains);
     if (p === "/api/correlations") return jsonRes({ correlations: bundle.correlations || [] });
-    if (p === "/api/timeline") return jsonRes({ events: bundle.timeline || [] });
+    if (p === "/api/timeline") {
+      if (bundle.timeline_report) return jsonRes(bundle.timeline_report);
+      return jsonRes({ events: bundle.timeline || [] });
+    }
     if (p === "/api/attack") return jsonRes({ techniques: bundle.attack || [] });
     if (p === "/api/skills") return jsonRes(bundle.skills || []);
     if (p === "/api/plan") return jsonRes({ recommendations: bundle.plan || [] });

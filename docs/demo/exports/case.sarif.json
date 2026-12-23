@@ -24,6 +24,46 @@
           }
         },
         {
+          "ruleId": "CLOUDTRAIL-STOPLOGGING",
+          "level": "error",
+          "message": {
+            "text": "CloudTrail StopLogging (cloudtrail.amazonaws.com) (anchor=cloudtrail:ct-9001:StopLogging, sha256=77c08c11506d) account=111122223333 region=us-east-1 user=arn:aws:iam::111122223333:user/ci-deploy src_ip=203.0.113.42"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloud_drop.log"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "cloudtrail:ct-9001:StopLogging",
+            "evidenceSha256": "77c08c11506d1d95f8e91e708caa9f907317132acfa3e7412507a629da65b957"
+          }
+        },
+        {
+          "ruleId": "OSV-CVE-2026-4242",
+          "level": "error",
+          "message": {
+            "text": "Routing middleware bypass in hono \u003c4.0.1 (anchor=osv:GHSA-demo-4242:pkg:npm/hono@4.0.0, sha256=eeace0c8a0d2) osv=GHSA-demo-4242 ecosystem=npm pkg=hono@4.0.0 purl=pkg:npm/hono@4.0.0"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "osv:GHSA-demo-4242:pkg:npm/hono@4.0.0",
+            "evidenceSha256": "eeace0c8a0d2eb1742eb7b7c7b2ccd44155f24922196a2b4f4477ee7115aa559"
+          }
+        },
+        {
           "ruleId": "TRIVY-CVE-2026-4242",
           "level": "error",
           "message": {
@@ -84,6 +124,46 @@
           }
         },
         {
+          "ruleId": "CORR-012",
+          "level": "error",
+          "message": {
+            "text": "CloudTrail IAM or logging event shares IP with network/exposure telemetry (203.0.113.42) (anchor=corr:CORR-012:entity=ip:203.0.113.42:facts=[1c7037e179,2fc5230df2,36107a5f97,4d1618b6ec,6a71e82d41,ddfb147113,ff91703805], sha256=77c08c11506d) A CloudTrail IAM/logging event shares a source IP observable with IDS, Zeek, TShark, Nuclei, or Velociraptor records. | entity=ip:203.0.113.42 | primary=[2fc5230df2,36107a5f97] secondary=[1c7037e179,4d1618b6ec,6a71e82d41,ddfb147113,ff91703805]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloud_drop.log"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "corr:CORR-012:entity=ip:203.0.113.42:facts=[1c7037e179,2fc5230df2,36107a5f97,4d1618b6ec,6a71e82d41,ddfb147113,ff91703805]",
+            "evidenceSha256": "77c08c11506d1d95f8e91e708caa9f907317132acfa3e7412507a629da65b957"
+          }
+        },
+        {
+          "ruleId": "NUCLEI-EXPOSED-ENV-FILE",
+          "level": "error",
+          "message": {
+            "text": "Exposed .env file (anchor=nuclei:exposed-env-file:line:1, sha256=d6494f413892) matched=https://beacon.example/.env | type= | tags=exposure,config"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "active_scan.ndjson"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "nuclei:exposed-env-file:line:1",
+            "evidenceSha256": "d6494f4138927f48c401ce108a2dd9609aa394e1f1f9f5c4b7d55b23d0d9a362"
+          }
+        },
+        {
           "ruleId": "ZIZMOR-TEMPLATE-INJECTION",
           "level": "error",
           "message": {
@@ -101,6 +181,46 @@
           "partialFingerprints": {
             "anchorRef": "line:7-7:audit:template-injection",
             "evidenceSha256": "3b451b5603d06be0f3716b1b88c8fe5aade5bb778cc87b6c6f0bc730def4068c"
+          }
+        },
+        {
+          "ruleId": "CLOUDTRAIL-CREATEACCESSKEY",
+          "level": "error",
+          "message": {
+            "text": "CloudTrail CreateAccessKey (iam.amazonaws.com) (anchor=cloudtrail:ct-9002:CreateAccessKey, sha256=77c08c11506d) account=111122223333 region=us-east-1 user=arn:aws:iam::111122223333:user/ci-deploy src_ip=203.0.113.42"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "cloud_drop.log"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "cloudtrail:ct-9002:CreateAccessKey",
+            "evidenceSha256": "77c08c11506d1d95f8e91e708caa9f907317132acfa3e7412507a629da65b957"
+          }
+        },
+        {
+          "ruleId": "VELO-WINDOWS-SYS-PSLIST",
+          "level": "error",
+          "message": {
+            "text": "Velociraptor Windows.Sys.Pslist (ppldump.exe) (anchor=velo:Windows.Sys.Pslist:row:1, sha256=5fce7fcd8cba) artifact=Windows.Sys.Pslist host=PC01.example.corp user=CORP\\ci-runner cmd=ppldump.exe -enc AAAA"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "hunt_drop.jsonl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "velo:Windows.Sys.Pslist:row:1",
+            "evidenceSha256": "5fce7fcd8cba688cbc424318bb7aed1be430128f7f36b56380c23f0d0dd426d4"
           }
         },
         {
@@ -347,6 +467,26 @@
           "ruleId": "CORR-011",
           "level": "error",
           "message": {
+            "text": "Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42) (anchor=corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:203.0.113.42 | primary=[ddfb147113] secondary=[6a71e82d41,ff91703805]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ids_stream.log"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805]",
+            "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
+          }
+        },
+        {
+          "ruleId": "CORR-011",
+          "level": "error",
+          "message": {
             "text": "Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5) (anchor=corr:CORR-011:entity=ip:10.0.0.5:facts=[6a71e82d41,ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:10.0.0.5 | primary=[ddfb147113] secondary=[6a71e82d41,ff91703805]"
           },
           "locations": [
@@ -364,23 +504,43 @@
           }
         },
         {
-          "ruleId": "CORR-011",
+          "ruleId": "CORR-013",
           "level": "error",
           "message": {
-            "text": "Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42) (anchor=corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805], sha256=1da4f05575b7) A Suricata IDS alert and Zeek/TShark protocol telemetry share the exact same IP address. | entity=ip:203.0.113.42 | primary=[ddfb147113] secondary=[6a71e82d41,ff91703805]"
+            "text": "Active Nuclei exposure confirmed on domain/IP observed in IDS or Zeek telemetry (beacon.example) (anchor=corr:CORR-013:entity=domain:beacon.example:facts=[4d1618b6ec,ddfb147113,ff91703805], sha256=d6494f413892) A Nuclei template hit targets the same domain or IP observable flagged in Suricata alerts or Zeek logs. | entity=domain:beacon.example | primary=[4d1618b6ec] secondary=[ddfb147113,ff91703805]"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "ids_stream.log"
+                  "uri": "active_scan.ndjson"
                 }
               }
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-011:entity=ip:203.0.113.42:facts=[6a71e82d41,ddfb147113,ff91703805]",
-            "evidenceSha256": "1da4f05575b720f1b89ec1dc88fe8931bb2bcb14186993bdadbd798c8977deb0"
+            "anchorRef": "corr:CORR-013:entity=domain:beacon.example:facts=[4d1618b6ec,ddfb147113,ff91703805]",
+            "evidenceSha256": "d6494f4138927f48c401ce108a2dd9609aa394e1f1f9f5c4b7d55b23d0d9a362"
+          }
+        },
+        {
+          "ruleId": "CORR-014",
+          "level": "error",
+          "message": {
+            "text": "OSV vulnerability matches CycloneDX SBOM component or Trivy finding (hono@4.0.0) (anchor=corr:CORR-014:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,c17747ec19,f31d431013], sha256=eeace0c8a0d2) A vulnerable package reported by osv-scanner is confirmed in CycloneDX SBOM inventory or Trivy scan results. | entity=package:pkg:npm/hono@4.0.0 | primary=[c17747ec19] secondary=[83b481365e,f31d431013]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "corr:CORR-014:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,c17747ec19,f31d431013]",
+            "evidenceSha256": "eeace0c8a0d2eb1742eb7b7c7b2ccd44155f24922196a2b4f4477ee7115aa559"
           }
         },
         {
@@ -629,6 +789,28 @@
           "name": "casegraph",
           "rules": [
             {
+              "id": "CLOUDTRAIL-CREATEACCESSKEY",
+              "shortDescription": {
+                "text": "CloudTrail CreateAccessKey (iam.amazonaws.com)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1098"
+                ]
+              }
+            },
+            {
+              "id": "CLOUDTRAIL-STOPLOGGING",
+              "shortDescription": {
+                "text": "CloudTrail StopLogging (cloudtrail.amazonaws.com)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1070"
+                ]
+              }
+            },
+            {
               "id": "CORR-001",
               "shortDescription": {
                 "text": "Cross-store secret persistence across multiple collectors (secret_fp:d04bdcb45583)"
@@ -701,11 +883,47 @@
             {
               "id": "CORR-011",
               "shortDescription": {
-                "text": "Suricata alert matches Zeek or TShark IP telemetry (10.0.0.5)"
+                "text": "Suricata alert matches Zeek or TShark IP telemetry (203.0.113.42)"
               },
               "properties": {
                 "tags": [
                   "attack.t1071.001"
+                ]
+              }
+            },
+            {
+              "id": "CORR-012",
+              "shortDescription": {
+                "text": "CloudTrail IAM or logging event shares IP with network/exposure telemetry (203.0.113.42)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1070",
+                  "attack.t1071.001"
+                ]
+              }
+            },
+            {
+              "id": "CORR-013",
+              "shortDescription": {
+                "text": "Active Nuclei exposure confirmed on domain/IP observed in IDS or Zeek telemetry (beacon.example)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1190",
+                  "attack.t1071.001"
+                ]
+              }
+            },
+            {
+              "id": "CORR-014",
+              "shortDescription": {
+                "text": "OSV vulnerability matches CycloneDX SBOM component or Trivy finding (hono@4.0.0)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1195.002",
+                  "attack.t1190"
                 ]
               }
             },
@@ -753,6 +971,29 @@
               "id": "INV-WORKFLOW",
               "shortDescription": {
                 "text": "GitHub Actions workflow detected"
+              }
+            },
+            {
+              "id": "NUCLEI-EXPOSED-ENV-FILE",
+              "shortDescription": {
+                "text": "Exposed .env file"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1190"
+                ]
+              }
+            },
+            {
+              "id": "OSV-CVE-2026-4242",
+              "shortDescription": {
+                "text": "Routing middleware bypass in hono \u003c4.0.1"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1195.002",
+                  "attack.t1190"
+                ]
               }
             },
             {
@@ -831,6 +1072,17 @@
               }
             },
             {
+              "id": "VELO-WINDOWS-SYS-PSLIST",
+              "shortDescription": {
+                "text": "Velociraptor Windows.Sys.Pslist (ppldump.exe)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1059"
+                ]
+              }
+            },
+            {
               "id": "YARA-DANGEROUSEVALJS",
               "shortDescription": {
                 "text": "DangerousEvalJS: Contains dynamic eval() sink"
@@ -872,7 +1124,7 @@
               }
             }
           ],
-          "version": "0.6.0"
+          "version": "0.7.0"
         }
       }
     }
