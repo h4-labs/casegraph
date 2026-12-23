@@ -23,14 +23,22 @@ const KIND_COLORS = {
   process: "#facc15",
 };
 
-let state = { snap: null, skills: [], plan: [], nodeById: new Map(), view: "investigation" };
+let state = {
+  snap: null,
+  skills: [],
+  plan: [],
+  correlations: [],
+  timeline: [],
+  attack: [],
+  nodeById: new Map(),
+  highlightNodeIds: new Set(),
+  view: "investigation",
+};
 
 function el(tag, attrs, text) {
   const node = document.createElement(tag);
   if (attrs) {
-    for (const [k, v] of Object.entries(attrs)) {
-      node.setAttribute(k, String(v));
-    }
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
   }
   if (text !== undefined && text !== null) node.textContent = String(text);
   return node;
@@ -39,9 +47,7 @@ function el(tag, attrs, text) {
 function svgEl(tag, attrs, text) {
   const node = document.createElementNS(SVG_NS, tag);
   if (attrs) {
-    for (const [k, v] of Object.entries(attrs)) {
-      node.setAttribute(k, String(v));
-    }
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
   }
   if (text !== undefined && text !== null) node.textContent = String(text);
   return node;
@@ -55,7 +61,6 @@ function clip(s, n) {
 function inspect(title, pairs) {
   const body = document.getElementById("inspector-body");
   body.textContent = "";
-  body.appendChild(el("div", { class: "kv" }, ""));
   const h = el("div", { class: "kv-v" }, title);
   h.style.fontWeight = "700";
   h.style.marginBottom = "10px";
@@ -74,6 +79,10 @@ function describeLinkedNodes(ids) {
     const n = state.nodeById.get(id);
     return n ? `#${id} ${n.kind}:${n.label}` : `#${id}`;
   }).join(", ");
+}
+
+function factsTouchingNode(nodeId) {
+  return (state.snap.facts || []).filter((f) => (f.linked_node_ids || []).includes(nodeId));
 }
 
 function filters() {
@@ -117,11 +126,12 @@ function renderMetrics(snap) {
     ["Evidence", s.evidence_count],
     ["Entities", s.node_count],
     ["Edges", s.edge_count],
-    ["Skill Runs", s.run_count],
+    ["Runs", s.run_count],
     ["Facts", s.fact_count],
+    ["Correlations", state.correlations.length],
+    ["ATT&CK", state.attack.length],
     ["CRITICAL", (s.facts_by_severity || {}).CRITICAL || 0],
     ["HIGH", (s.facts_by_severity || {}).HIGH || 0],
-    ["MEDIUM", (s.facts_by_severity || {}).MEDIUM || 0],
   ];
   for (const [label, val] of items) {
     const box = el("div", { class: "metric" });
@@ -129,6 +139,22 @@ function renderMetrics(snap) {
     box.appendChild(document.createTextNode(label));
     m.appendChild(box);
   }
+}
+
+function inspectFact(f) {
+  state.highlightNodeIds = new Set(f.linked_node_ids || []);
+  inspect(`Fact #${f.id} (${f.rule_id})`, [
+    ["Severity", f.severity],
+    ["Title", f.title],
+    ["Detail", f.detail],
+    ["Collector", `${f.skill_id} (run #${f.skill_run_id})`],
+    ["Source Path", f.source_path],
+    ["Anchor Ref", f.anchor_ref],
+    ["Evidence SHA-256", f.evidence_sha256],
+    ["Observed At", f.observed_at || f.created_at],
+    ["Linked Entities", describeLinkedNodes(f.linked_node_ids)],
+  ]);
+  renderEntityGraph(state.snap);
 }
 
 function renderInvestigationGraph(snap) {
@@ -214,16 +240,7 @@ function renderInvestigationGraph(snap) {
     g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: 4, height: p.h, fill: SEV_COLORS[f.severity] || "#94a3b8", stroke: "none" }));
     g.appendChild(svgEl("text", { x: p.x + 12, y: p.y + 18, class: "graph-label" }, clip(`[${f.severity}] ${f.title}`, 50)));
     g.appendChild(svgEl("text", { x: p.x + 12, y: p.y + 33, class: "graph-sub" }, `${clip(f.anchor_ref, 28)} · sha:${f.evidence_sha256.slice(0, 10)}`));
-    g.addEventListener("click", () => inspect(`Fact #${f.id} (${f.rule_id})`, [
-      ["Severity", f.severity],
-      ["Title", f.title],
-      ["Detail", f.detail],
-      ["Collector", `${f.skill_id} (run #${f.skill_run_id})`],
-      ["Source Path", f.source_path],
-      ["Anchor Ref", f.anchor_ref],
-      ["Evidence SHA-256", f.evidence_sha256],
-      ["Linked Entities", describeLinkedNodes(f.linked_node_ids)],
-    ]));
+    g.addEventListener("click", () => inspectFact(f));
     svg.appendChild(g);
   }
 }
@@ -231,7 +248,7 @@ function renderInvestigationGraph(snap) {
 function renderEntityGraph(snap) {
   const svg = document.getElementById("svg-entities");
   svg.textContent = "";
-  const nodes = filteredNodes(snap).slice(0, 90);
+  const nodes = filteredNodes(snap).slice(0, 100);
   const groups = new Map();
   for (const n of nodes) {
     if (!groups.has(n.kind)) groups.set(n.kind, []);
@@ -257,26 +274,107 @@ function renderEntityGraph(snap) {
     if (pos.has(e.src_node_id) && pos.has(e.dst_node_id)) {
       const a = pos.get(e.src_node_id);
       const b = pos.get(e.dst_node_id);
-      const d = `M ${a.x + a.w} ${a.y + 18} C ${a.x + a.w + 20} ${a.y + 18}, ${b.x - 20} ${b.y + 18}, ${b.x} ${b.y + 18}`;
-      svg.appendChild(svgEl("path", { d, class: "graph-edge" }));
+      svg.appendChild(svgEl("path", { d: `M ${a.x + a.w} ${a.y + 18} C ${a.x + a.w + 20} ${a.y + 18}, ${b.x - 20} ${b.y + 18}, ${b.x} ${b.y + 18}`, class: "graph-edge" }));
     }
   }
 
   for (const n of nodes) {
     const p = pos.get(n.id);
-    const g = svgEl("g", { class: "graph-node" });
+    const cls = state.highlightNodeIds.has(n.id) ? "graph-node selected" : "graph-node";
+    const g = svgEl("g", { class: cls });
     g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: p.w, height: p.h }));
     g.appendChild(svgEl("rect", { x: p.x, y: p.y, width: 4, height: p.h, fill: KIND_COLORS[n.kind] || "#94a3b8", stroke: "none" }));
     g.appendChild(svgEl("text", { x: p.x + 10, y: p.y + 22, class: "graph-label" }, clip(n.label, 22)));
-    g.addEventListener("click", () => inspect(`Entity #${n.id} (${n.kind})`, [
-      ["Key", n.key],
-      ["Label", n.label],
-      ["Metadata", JSON.stringify(n.meta || {})],
-      ["First Seen", n.first_seen],
-      ["Last Seen", n.last_seen],
-    ]));
+    g.addEventListener("click", () => {
+      const touching = factsTouchingNode(n.id).map((f) => `[${f.severity}] ${f.rule_id}: ${clip(f.title, 48)}`).join("\n");
+      inspect(`Entity #${n.id} (${n.kind})`, [
+        ["Key", n.key],
+        ["Label", n.label],
+        ["Metadata", JSON.stringify(n.meta || {})],
+        ["Touching Facts", touching || "none"],
+        ["First Seen", n.first_seen],
+        ["Last Seen", n.last_seen],
+      ]);
+    });
     svg.appendChild(g);
   }
+}
+
+function renderCorrelations() {
+  const wrap = document.getElementById("correlations-wrap");
+  wrap.textContent = "";
+  if (!state.correlations.length) {
+    wrap.appendChild(el("p", { class: "mono" }, "No multi-tool correlations fired for current evidence."));
+    return;
+  }
+  const table = el("table");
+  const hr = el("tr");
+  for (const h of ["Severity", "Rule", "Title", "Anchor", "SHA-256"]) hr.appendChild(el("th", null, h));
+  table.appendChild(el("thead")).appendChild(hr);
+  const tbody = el("tbody");
+  for (const f of state.correlations) {
+    const tr = el("tr", { class: "clickable" });
+    const tdSev = el("td");
+    tdSev.appendChild(el("span", { class: `sev sev-${f.severity}` }, f.severity));
+    tr.appendChild(tdSev);
+    tr.appendChild(el("td", { class: "mono" }, f.rule_id));
+    tr.appendChild(el("td", null, f.title));
+    tr.appendChild(el("td", { class: "mono" }, f.anchor_ref));
+    tr.appendChild(el("td", { class: "mono" }, f.evidence_sha256.slice(0, 12)));
+    tr.addEventListener("click", () => inspectFact(f));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+function renderTimeline() {
+  const wrap = document.getElementById("timeline-wrap");
+  wrap.textContent = "";
+  const table = el("table");
+  const hr = el("tr");
+  for (const h of ["Timestamp", "Kind", "Severity", "Collector", "Title", "Anchor"]) hr.appendChild(el("th", null, h));
+  table.appendChild(el("thead")).appendChild(hr);
+  const tbody = el("tbody");
+  for (const ev of state.timeline) {
+    const tr = el("tr");
+    tr.appendChild(el("td", { class: "mono" }, ev.timestamp));
+    tr.appendChild(el("td", { class: "mono" }, ev.kind));
+    const tdSev = el("td");
+    tdSev.appendChild(el("span", { class: `sev sev-${ev.severity || "INFO"}` }, ev.severity || "INFO"));
+    tr.appendChild(tdSev);
+    tr.appendChild(el("td", { class: "mono" }, ev.collector || "-"));
+    tr.appendChild(el("td", null, ev.title));
+    tr.appendChild(el("td", { class: "mono" }, ev.anchor_ref || "-"));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+function renderAttack() {
+  const wrap = document.getElementById("attack-wrap");
+  wrap.textContent = "";
+  if (!state.attack.length) {
+    wrap.appendChild(el("p", { class: "mono" }, "No MITRE ATT&CK techniques mapped yet."));
+    return;
+  }
+  const table = el("table");
+  const hr = el("tr");
+  for (const h of ["Technique", "Name", "Tactic", "Hits", "Rules"]) hr.appendChild(el("th", null, h));
+  table.appendChild(el("thead")).appendChild(hr);
+  const tbody = el("tbody");
+  for (const t of state.attack) {
+    const tr = el("tr");
+    tr.appendChild(el("td", { class: "mono" }, t.id));
+    tr.appendChild(el("td", null, t.name));
+    tr.appendChild(el("td", null, t.tactic));
+    tr.appendChild(el("td", { class: "mono" }, t.count));
+    tr.appendChild(el("td", { class: "mono" }, (t.rules || []).join(", ")));
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
 }
 
 function renderFactsTable(snap) {
@@ -284,12 +382,9 @@ function renderFactsTable(snap) {
   wrap.textContent = "";
   const facts = filteredFacts(snap);
   const table = el("table");
-  const thead = el("thead");
   const hr = el("tr");
   for (const h of ["Severity", "Rule", "Title", "Source", "Anchor", "SHA-256"]) hr.appendChild(el("th", null, h));
-  thead.appendChild(hr);
-  table.appendChild(thead);
-
+  table.appendChild(el("thead")).appendChild(hr);
   const tbody = el("tbody");
   for (const f of facts) {
     const tr = el("tr", { class: "clickable" });
@@ -301,15 +396,7 @@ function renderFactsTable(snap) {
     tr.appendChild(el("td", { class: "mono" }, f.source_path));
     tr.appendChild(el("td", { class: "mono" }, f.anchor_ref));
     tr.appendChild(el("td", { class: "mono" }, f.evidence_sha256.slice(0, 12)));
-    tr.addEventListener("click", () => inspect(`Fact #${f.id} (${f.rule_id})`, [
-      ["Severity", f.severity],
-      ["Title", f.title],
-      ["Detail", f.detail],
-      ["Collector", `${f.skill_id} (run #${f.skill_run_id})`],
-      ["Source Path", f.source_path],
-      ["Anchor Ref", f.anchor_ref],
-      ["Evidence SHA-256", f.evidence_sha256],
-    ]));
+    tr.addEventListener("click", () => inspectFact(f));
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);
@@ -319,8 +406,7 @@ function renderFactsTable(snap) {
 function renderSkills() {
   const wrap = document.getElementById("skills-wrap");
   wrap.textContent = "";
-  const h1 = el("h3", null, "Recommended Next Collectors");
-  wrap.appendChild(h1);
+  wrap.appendChild(el("h3", null, "Recommended Next Collectors"));
   if (!state.plan.length) {
     wrap.appendChild(el("p", { class: "mono" }, "No additional collectors recommended for current evidence inventory."));
   } else {
@@ -333,11 +419,9 @@ function renderSkills() {
 
   wrap.appendChild(el("h3", null, "Registered YAML Skills"));
   const table = el("table");
-  const thead = el("thead");
   const hr = el("tr");
   for (const h of ["ID", "Parser", "Status", "Binary", "Description"]) hr.appendChild(el("th", null, h));
-  thead.appendChild(hr);
-  table.appendChild(thead);
+  table.appendChild(el("thead")).appendChild(hr);
   const tbody = el("tbody");
   for (const sp of state.skills) {
     const tr = el("tr");
@@ -357,20 +441,29 @@ function renderAll() {
   renderMetrics(state.snap);
   renderInvestigationGraph(state.snap);
   renderEntityGraph(state.snap);
+  renderCorrelations();
+  renderTimeline();
+  renderAttack();
   renderFactsTable(state.snap);
   renderSkills();
 }
 
 async function boot() {
-  const [snapRes, skillsRes, planRes] = await Promise.all([
+  const [snapRes, skillsRes, planRes, corrRes, tlRes, attRes] = await Promise.all([
     fetch("/api/snapshot"),
     fetch("/api/skills"),
     fetch("/api/plan"),
+    fetch("/api/correlations"),
+    fetch("/api/timeline"),
+    fetch("/api/attack"),
   ]);
   state.snap = await snapRes.json();
   state.nodeById = new Map((state.snap.nodes || []).map((n) => [n.id, n]));
   state.skills = await skillsRes.json();
   state.plan = (await planRes.json()).recommendations || [];
+  state.correlations = (await corrRes.json()).correlations || [];
+  state.timeline = (await tlRes.json()).events || [];
+  state.attack = (await attRes.json()).techniques || [];
 
   const kindSel = document.getElementById("filter-kind");
   for (const k of Object.keys(state.snap.summary.nodes_by_kind || {}).sort()) {

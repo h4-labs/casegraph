@@ -82,4 +82,42 @@ func TestCLIEndToEndLifecycleAndVerify(t *testing.T) {
 	if code, vOut, _ := execCLI("verify", "--db", dbPath); code != 1 || !strings.Contains(vOut, "MODIFIED") {
 		t.Fatalf("expected exit 1 + MODIFIED after tamper, got code=%d out=%q", code, vOut)
 	}
+
+	// Import multi-tool synthetic reports (agentir + betterleaks sharing same fp + mcp-diff + yara) -> correlate -> timeline -> ocsf -> diff.
+	fp := "deadbeef01020304"
+	agFile := filepath.Join(td, "agentir.json")
+	_ = os.WriteFile(agFile, []byte(`{"exposures":[{"kind":"github_pat","severity":"CRITICAL","fingerprint":"`+fp+`","mask":"ghp_...[REDACTED]","agent":"cursor","layer":"DELETED_WAL_HISTORY","deletedOrSidecar":true,"sourceFile":"`+filepath.ToSlash(wfPath)+`"}]}`), 0o600)
+	blFile := filepath.Join(td, "bl.json")
+	_ = os.WriteFile(blFile, []byte(`{"schema_version":"1","findings":[{"rule_id":"github-pat","description":"PAT","confidence":"high","match":{"fingerprint":"`+fp+strings.Repeat("0", 48)+`"},"location":{"path":"`+filepath.ToSlash(wfPath)+`","start_line":1}}]}`), 0o600)
+	mdFile := filepath.Join(td, "mcpdiff.json")
+	_ = os.WriteFile(mdFile, []byte(`{"generatedAt":"2026-12-23T12:00:00Z","afterSource":"mcp.json","findings":[{"ruleId":"MCP-DIFF-001","severity":"HIGH","target":"evil.example","title":"Drift"}]}`), 0o600)
+
+	if code, _, errOut := execCLI("import", "--db", dbPath, "--parser", "agentir-leakcheck", "--file", agFile, "--auto-correlate=false"); code != 0 {
+		t.Fatalf("import agentir failed (%d): %s", code, errOut)
+	}
+	if code, _, errOut := execCLI("import", "--db", dbPath, "--parser", "secretscan", "--file", blFile, "--auto-correlate=false"); code != 0 {
+		t.Fatalf("import betterleaks failed (%d): %s", code, errOut)
+	}
+	if code, cOut, errOut := execCLI("import", "--db", dbPath, "--parser", "mcp-diff", "--file", mdFile); code != 0 || !strings.Contains(cOut, "correlate") {
+		t.Fatalf("import mcp-diff failed (%d): %s %s", code, cOut, errOut)
+	}
+
+	// Timeline + OCSF export.
+	if code, tlOut, errOut := execCLI("timeline", "--db", dbPath); code != 0 || !strings.Contains(tlOut, "CORR-001") || !strings.Contains(tlOut, "CORR-002") || !strings.Contains(tlOut, "CORR-006") {
+		t.Fatalf("timeline missing expected correlations (%d): %s %s", code, tlOut, errOut)
+	}
+	ocsfPath := filepath.Join(td, "out.ocsf.jsonl")
+	if code, _, errOut := execCLI("export", "--db", dbPath, "--format", "ocsf", "--out", ocsfPath); code != 0 {
+		t.Fatalf("export ocsf failed (%d): %s", code, errOut)
+	}
+	if rawOCSF, _ := os.ReadFile(ocsfPath); !strings.Contains(string(rawOCSF), `"class_uid":2004`) || !strings.Contains(string(rawOCSF), `"T1552.001"`) {
+		t.Fatalf("unexpected ocsf output: %s", string(rawOCSF))
+	}
+
+	// Diff against a fresh baseline DB -> must exit 1 (new CRITICAL/HIGH facts).
+	baseDB := filepath.Join(td, "base.db")
+	_, _, _ = execCLI("init", "--db", baseDB, "--name", "base", "--target", evidenceDir)
+	if code, dOut, _ := execCLI("diff", "--before", baseDB, "--after", dbPath, "--format", "md"); code != 1 || !strings.Contains(dOut, "CORR-001") {
+		t.Fatalf("expected diff exit 1 with CORR-001, got %d:\n%s", code, dOut)
+	}
 }

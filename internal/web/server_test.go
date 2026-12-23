@@ -55,7 +55,7 @@ func TestWebServerSecurityHeadersAndEndpoints(t *testing.T) {
 	}
 
 	// Exports + static index serve cleanly.
-	for _, path := range []string{"/", "/app.js", "/style.css", "/api/skills", "/api/plan", "/api/verify", "/api/export/sarif", "/api/export/dot", "/api/export/md"} {
+	for _, path := range []string{"/", "/app.js", "/style.css", "/api/skills", "/api/plan", "/api/verify", "/api/correlations", "/api/timeline", "/api/attack", "/api/export/ocsf", "/api/export/sarif", "/api/export/dot", "/api/export/md"} {
 		r := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:8477"+path, nil)
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)

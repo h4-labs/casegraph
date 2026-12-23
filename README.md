@@ -1,21 +1,23 @@
 # casegraph
 
-`casegraph` is a single-binary, pure-Go (`CGO_ENABLED=0`) local workbench for DFIR triage and offline security audits. It stores two linked graphs in one SQLite WAL database (`modernc.org/sqlite`), composes existing CLI tools through open YAML skill specs without Docker or PostgreSQL, and serves an embedded loopback web console (`go:embed`, zero CDN).
+`casegraph` is a single-binary, pure-Go (`CGO_ENABLED=0`) local workbench for DFIR triage and offline security audits. Instead of building a monolithic scanner from scratch, it composes existing CLI tools through open YAML skill specs over one SQLite WAL database (`modernc.org/sqlite`), correlates findings across collectors with declarative YAML rules, tags results with MITRE ATT&CK techniques, exports OCSF 1.3 and SARIF 2.1.0, and serves an embedded loopback web console (`go:embed`, zero CDN).
 
 ## What It Solves
 
-Running `agentir`, `asar-census`, `betterleaks`, `gitleaks`, `zizmor`, `hayabusa`, and `tshark` separately leaves disconnected JSON/TSV files with no shared entity view, no evidence integrity tracking, and inconsistent secret redaction. `casegraph` runs those binaries directly via `exec.CommandContext` (no shell), normalizes their output into linked graphs, and enforces two invariants in SQLite:
+Running `agentir`, `asar-census`, `betterleaks`, `gitleaks`, `zizmor`, `hayabusa`, `tshark`, `yara`, `mcp-diff`, and `agenttap` separately leaves disconnected files with no shared entity graph, no cross-tool correlation, inconsistent secret redaction, and no integrity baseline on source evidence. `casegraph` runs CLIs directly via `exec.CommandContext` (no shell) or imports pre-collected outputs (`casegraph import`), enforces two invariants in SQLite, and links everything into one auditable graph:
 
-1. **Anchored facts only:** `facts` enforces a foreign key to `skill_runs(id)`, non-empty `source_path`, non-empty `anchor_ref` (such as `line:10-10:audit:template-injection`, `frame:1`, or `offset:0x4:FUSE-004`), and a 64-character lowercase hex `evidence_sha256`. Unanchored claims cannot be inserted.
-2. **Zero raw secrets persisted:** Secret-bearing adapters (`agentir-leakcheck`, `secretscan` for Betterleaks v2 and Gitleaks v8) store 16-hex SHA-256 fingerprint nodes (`secret_fp`), drop raw credential fields (`secret`, `match`, `raw`, `token`, `password`), and scrub strings through `internal/redact`.
+1. **Anchored facts only:** `facts` enforces a foreign key to `skill_runs(id)`, non-empty `source_path`, non-empty `anchor_ref` (for example `line:10-10:audit:template-injection`, `frame:1`, `offset:0x4:FUSE-004`, or `corr:CORR-001:entity=secret_fp:86333bcf474c:facts=[3,14]`), and a 64-character lowercase hex `evidence_sha256`. Unanchored claims cannot be inserted.
+2. **Zero raw secrets persisted:** Secret-bearing adapters (`agentir-leakcheck`, `secretscan` for Betterleaks v2 and Gitleaks v8) normalize credentials to canonical 12-hex SHA-256 fingerprints (`secret_fp`), drop raw credential fields recursively, and scrub text via `internal/redact`. `yara` strips matched byte strings after offset/identifier capture.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SKILL_SPEC.md](docs/SKILL_SPEC.md).
 
 ## Installation
 
-Download a static binary (`linux`, `darwin`, `windows`; `amd64`/`arm64`) and verify against `SHA256SUMS.txt` from [GitHub Releases](https://github.com/h4-labs/casegraph/releases), or build from source:
+Download a static binary (`linux`, `darwin`, `windows`; `amd64`/`arm64`) and verify against `SHA256SUMS.txt` from [GitHub Releases](https://github.com/h4-labs/casegraph/releases), or install via:
 
 ```bash
+brew tap h4-labs/tap && brew install casegraph
+scoop bucket add h4-labs https://github.com/h4-labs/scoop-bucket && scoop install h4-labs/casegraph
 CGO_ENABLED=0 go build -trimpath -o casegraph ./cmd/casegraph
 ```
 
@@ -25,60 +27,65 @@ CGO_ENABLED=0 go build -trimpath -o casegraph ./cmd/casegraph
 casegraph skills list
 casegraph init --db case.db --name demo --target /path/to/evidence
 casegraph run --db case.db --skill all
-casegraph status --db case.db
+casegraph import --db case.db --parser yara --file yara.txt
+casegraph import --db case.db --parser mcp-diff --file mcp-diff.json
+casegraph import --db case.db --parser ocsf-jsonl --file agenttap.ocsf.jsonl
+casegraph correlate --db case.db
+casegraph timeline --db case.db
+casegraph diff --before mon.db --after fri.db --format md
 casegraph verify --db case.db
-casegraph plan --db case.db
+casegraph export --db case.db --format ocsf --out case.ocsf.jsonl
 casegraph export --db case.db --format sarif --out case.sarif.json
 casegraph serve --db case.db --addr 127.0.0.1:8477
 ```
 
-## Example Output (Synthetic Fixture)
+## Multi-Tool Correlation Output (Synthetic Live Fixture)
 
-Linux run with `agentir 0.8.0`, `asar-census`, and `tshark 4.6.10` on `PATH` (missing tools report `UNAVAILABLE`, unmatched artifact types report `SKIPPED`):
-
-```text
-Initialized case "synth-case" (id=1) -> /tmp/tmp.r2vot9HyOs/case
-[FINDINGS   ] builtin-inventory    evidence=4 nodes=10 edges=6 facts=2
-[FINDINGS   ] agentir-leakcheck    nodes=3 edges=2 facts=1
-[FINDINGS   ] asar-census          nodes=9 edges=1 facts=7
-[UNAVAILABLE] betterleaks          binary not found (betterleaks); Install from https://github.com/betterleaks/betterleaks/releases
-[UNAVAILABLE] gitleaks             binary not found (gitleaks); Install from https://github.com/gitleaks/gitleaks/releases
-[SKIPPED]     hayabusa             no matching [.evtx] artifacts discovered in case inventory
-[FINDINGS   ] tshark               nodes=4 edges=2 facts=1
-[UNAVAILABLE] zizmor               binary not found (zizmor); Install from https://github.com/zizmorcore/zizmor/releases
-Case: synth-case (target: /tmp/tmp.r2vot9HyOs/case)
-Evidence files: 4 | Entities: 16 | Edges: 11 | Skill runs: 8 | Anchored facts: 11
-Facts by severity: map[CRITICAL:2 HIGH:4 INFO:3 MEDIUM:2]
-Runs by status:    map[FINDINGS:4 SKIPPED:1 UNAVAILABLE:3]
-Verified 4 file(s): 4 OK, 0 mismatch/missing
-```
-
-Windows run with `zizmor 1.33.1` and `betterleaks 2.0.3` on `PATH`:
+Running `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, imported `yara 4.6.0`, `mcp-diff`, and `betterleaks` JSON on one synthetic case triggers `CORR-001`, `CORR-004`, and `CORR-006` (while `CORR-002` correctly stays silent on `LIVE_TEXT` with `deleted_or_sidecar=false`):
 
 ```text
-[FINDINGS   ] builtin-inventory    evidence=2 nodes=5 edges=3 facts=1
-[FINDINGS   ] zizmor               nodes=10 edges=0 facts=5
-[FINDINGS   ] betterleaks          nodes=2 edges=1 facts=1
+[FINDINGS   ] correlate            matched=3 new=3 (rules=6)
+| CRITICAL | `AGENTIR-GITHUB_PAT`    | `T1552.001`        | Exposed github_pat (86333bcf474c) in LIVE_TEXT | ... | `layer:LIVE_TEXT:fp:86333bcf474c` |
+| CRITICAL | `CORR-001`              | `T1552.001`        | Cross-store secret persistence across multiple collectors (secret_fp:86333bcf474c) | ... | `corr:CORR-001:entity=secret_fp:86333bcf474c:facts=[3,14]` |
+| CRITICAL | `CORR-004`              | `T1574.006, T1059` | Under-hardened Electron fuse paired with runtime abuse telemetry | ... | `corr:CORR-004:facts=[5,6,12]` |
+| HIGH     | `YARA-ELECTRONENVABUSE` | `T1574.006`        | ElectronEnvAbuse: References ELECTRON_RUN_AS_NODE environment override | ... | `offset:0x7:$s:rule:ElectronEnvAbuse` |
+| HIGH     | `MCP-DIFF-001`          | `T1195.002, T1059` | Tool description drift detected | ... | `mcp-diff:1:MCP-DIFF-001:evil.example` |
+| HIGH     | `SECRET-GITHUB-PAT`     | `T1552.001`        | GitHub PAT in .env (fp:86333bcf474c) | ... | `line:1:rule:github-pat` |
+| MEDIUM   | `CORR-006`              | `T1195.002, T1552.001` | MCP configuration or tool drift paired with local agent credentials | ... | `corr:CORR-006:facts=[3,13]` |
 ```
 
-## Built-in & Embedded YAML Skills
+## Embedded Skills & Import Parsers
 
-| Skill ID | Parser | External Tool |
+| Skill / Parser ID | Tool / Format | Mode |
 |---|---|---|
-| `builtin-inventory` | `builtin-inventory` | None (pure Go SHA-256 + magic header indexer) |
-| `agentir-leakcheck` | `agentir-leakcheck` | `agentir` (`>= 0.8.0`) |
-| `asar-census` | `asar-census` | `asar-census` (`>= 0.2.x`) |
-| `betterleaks` | `secretscan` | `betterleaks` (`2.0.x`, `--redact` enabled) |
-| `gitleaks` | `secretscan` | `gitleaks` (`8.x`) |
-| `zizmor` | `zizmor` | `zizmor` (`1.33.x`, `--offline`) |
-| `hayabusa` | `hayabusa` | `hayabusa` (`4.5.x`, `dfir-timeline -t jsonl`) |
-| `tshark` | `tshark-tsv` | `tshark` (`4.6.x`) |
+| `builtin-inventory` | Pure Go SHA-256 + magic header indexer | `run` (zero deps) |
+| `agentir-leakcheck` | `agentir` (`>= 0.8.0`) | `run` / `import` |
+| `asar-census` | `asar-census` (`>= 0.2.x`) | `run` / `import` |
+| `betterleaks` / `secretscan` | `betterleaks` (`2.0.x`, `--redact`) | `run` / `import` |
+| `gitleaks` / `secretscan` | `gitleaks` (`8.x`) | `run` / `import` |
+| `zizmor` | `zizmor` (`1.33.x`, `--offline`) | `run` / `import` |
+| `hayabusa` | `hayabusa` (`4.5.x`, `dfir-timeline -t jsonl`) | `run` / `import` |
+| `tshark` / `tshark-tsv` | `tshark` (`4.6.x`) | `run` / `import` |
+| `mcp-diff` | `mcp-diff` (`0.3.x` JSON report) | `import` |
+| `yara` | `yara` (`4.6.x`, `-r -m -s`, strips matched bytes) | `import` |
+| `ocsf-jsonl` | OCSF 1.3 `class_uid: 2004` (incl. `agenttap` logs) | `import` |
+| `casegraph-jsonl` | Open custom tool JSONL (`docs/SKILL_SPEC.md`) | `import` / custom YAML |
 
-Custom tools can be added via YAML files using `--skills-dir` and the open `casegraph-jsonl` format (`docs/SKILL_SPEC.md`).
+## Embedded Multi-Tool Correlation Rules (`correlations/*.yaml`)
 
-## Optional Local LLM Planner
+- `CORR-001` (`CRITICAL`, `T1552.001`): Same canonical 12-hex `secret_fp` reported by 2+ collectors.
+- `CORR-002` (`HIGH`, `T1070`): Deleted/WAL/freeblock/rollback-journal credential residue (`deleted_or_sidecar=true`).
+- `CORR-003` (`HIGH`, `T1195.002`): High-risk GitHub Actions findings paired with exposed credential fingerprints.
+- `CORR-004` (`CRITICAL`, `T1574.006`): `RunAsNode` or `NODE_OPTIONS` fuse enabled paired with matching Hayabusa/YARA telemetry.
+- `CORR-005` (`HIGH`, `T1071.001`/`T1071.004`): Host alert text referencing a domain or IP captured by `tshark`.
+- `CORR-006` (`MEDIUM`, `T1195.002`): `mcp-diff` rug-pull/endpoint drift paired with exposed AI coding agent credentials.
 
-By default `casegraph plan` is deterministic and uses zero LLM calls. Passing `--llm-url http://127.0.0.1:8080/v1 --llm-model fast-9b` queries an OpenAI-compatible local endpoint to rank next skills; unknown skill IDs are rejected, and the planner cannot persist facts directly.
+Custom YAML correlation rules can be overlaid with `--correlations-dir`.
+
+## Exports & Web Console
+
+- Exports: `json`, `sarif` (2.1.0 with `attack.*` tags), `ocsf` (OCSF 1.3 `class_uid: 2004` JSONL), `dot`, and `md`.
+- Web UI (`127.0.0.1:8477` default): tabs for `Investigation`, `Entities` (with cross-graph click highlighting), `Correlations`, `Timeline`, `ATT&CK`, `Facts`, and `Skills`.
 
 ## Verification & Fuzzing
 
@@ -86,19 +93,17 @@ By default `casegraph plan` is deterministic and uses zero LLM calls. Passing `-
 gofmt -l .
 go vet ./...
 go test -race -cover ./...
-go test -run='^$' -fuzz=FuzzParseSpec -fuzztime=4s ./internal/skill
+go test -run='^$' -fuzz=FuzzParseRule -fuzztime=4s ./internal/correlate
 go test -run='^$' -fuzz=FuzzAdapters -fuzztime=4s ./internal/adapters
 ```
 
-Local run results: `store` 74.2%, `adapters` 80.4%, `export` 84.7%, `planner` 74.7%, `redact` 75.0%, `skill` 62.8%, `web` 64.1% statement coverage; `FuzzParseSpec` 319,260 execs and `FuzzAdapters` 568,013 execs with zero crashes.
+Local run results (`v0.2.0`): `diff` 96.9%, `correlate` 89.8%, `export` 83.9%, `adapters` 81.5%, `planner` 74.7%, `store` 74.2%, `skill` 62.8%, `web` 58.4%; `FuzzParseRule` 284,615 execs and `FuzzAdapters` 467,303 execs (plus `FuzzParseSpec` 319,260 execs in `v0.1.0`), zero crashes.
 
 ## Limitations
 
-- Tested live against `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, `zizmor 1.33.1`, and `betterleaks 2.0.3` on synthetic fixtures. `hayabusa` (`4.5.x`) and `gitleaks` (`8.x`) adapters are covered by unit tests and have not yet been executed against real EVTX datasets in this repo.
+- Tested live against `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, `yara 4.6.0`, `zizmor 1.33.1`, and `betterleaks 2.0.3` on synthetic fixtures. `hayabusa` (`4.5.x`) requires its `rules/` config directory at runtime and is currently covered by unit tests rather than a real EVTX capture in this repo; `gitleaks` (`8.x`), `mcp-diff`, and `ocsf-jsonl` import formats are unit-tested.
 - The embedded web console is read-only and has no authentication; it binds to `127.0.0.1` by default and rejects foreign `Host` headers. Do not expose it directly on untrusted networks.
-- `builtin-inventory` skips symlinks, directories named `.git`/`node_modules`/`__pycache__`/`.venv`/`venv`, files larger than 256 MiB, and stops after 5,000 files.
-- `tshark` extraction summarizes up to 500 unique IP-pair flows per PCAP.
-- `casegraph` does not execute or unpack untrusted binaries or archives; it delegates collection to the tools configured in `skills/*.yaml`.
+- `builtin-inventory` skips symlinks, `.git`/`node_modules`/`__pycache__`/`.venv`/`venv`, files larger than 256 MiB, and stops after 5,000 files.
 
 ## License
 

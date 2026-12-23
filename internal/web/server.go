@@ -7,9 +7,11 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
+	"github.com/h4-labs/casegraph/internal/attack"
 	"github.com/h4-labs/casegraph/internal/export"
 	"github.com/h4-labs/casegraph/internal/planner"
 	"github.com/h4-labs/casegraph/internal/skill"
@@ -28,6 +30,52 @@ type Config struct {
 	Addr    string
 }
 
+// TimelineEvent merges observed facts and evidence recordings into chronological order.
+type TimelineEvent struct {
+	Timestamp  string `json:"timestamp"`
+	Kind       string `json:"kind"` // fact | correlation | evidence
+	Severity   string `json:"severity,omitempty"`
+	RuleID     string `json:"rule_id,omitempty"`
+	Collector  string `json:"collector,omitempty"`
+	Title      string `json:"title"`
+	SourcePath string `json:"source_path"`
+	AnchorRef  string `json:"anchor_ref,omitempty"`
+	SHA256     string `json:"sha256"`
+}
+
+// BuildTimeline produces a sorted chronological timeline from a snapshot.
+func BuildTimeline(snap store.Snapshot) []TimelineEvent {
+	var out []TimelineEvent
+	for _, f := range snap.Facts {
+		ts := f.ObservedAt
+		if ts == "" {
+			ts = f.CreatedAt
+		}
+		k := "fact"
+		if strings.HasPrefix(f.RuleID, "CORR-") {
+			k = "correlation"
+		}
+		out = append(out, TimelineEvent{
+			Timestamp:  ts,
+			Kind:       k,
+			Severity:   f.Severity,
+			RuleID:     f.RuleID,
+			Collector:  f.SkillID,
+			Title:      f.Title,
+			SourcePath: f.SourcePath,
+			AnchorRef:  f.AnchorRef,
+			SHA256:     f.EvidenceSHA256,
+		})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Timestamp != out[j].Timestamp {
+			return out[i].Timestamp < out[j].Timestamp
+		}
+		return out[i].RuleID < out[j].RuleID
+	})
+	return out
+}
+
 // NewHandler constructs the HTTP handler with strict CSP, nosniff, and Host checks.
 func NewHandler(cfg Config) (http.Handler, error) {
 	sub, err := fs.Sub(staticFS, "static")
@@ -44,6 +92,80 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			return
 		}
 		writeJSON(w, http.StatusOK, snap)
+	})
+
+	mux.HandleFunc("GET /api/correlations", func(w http.ResponseWriter, r *http.Request) {
+		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		var corr []store.Fact
+		for _, f := range snap.Facts {
+			if f.SkillID == "correlate" || strings.HasPrefix(f.RuleID, "CORR-") {
+				corr = append(corr, f)
+			}
+		}
+		if corr == nil {
+			corr = []store.Fact{}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"correlations": corr})
+	})
+
+	mux.HandleFunc("GET /api/timeline", func(w http.ResponseWriter, r *http.Request) {
+		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		tl := BuildTimeline(snap)
+		if tl == nil {
+			tl = []TimelineEvent{}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"events": tl})
+	})
+
+	mux.HandleFunc("GET /api/attack", func(w http.ResponseWriter, r *http.Request) {
+		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		type entry struct {
+			attack.Technique
+			Count   int      `json:"count"`
+			FactIDs []int64  `json:"fact_ids"`
+			Rules   []string `json:"rules"`
+		}
+		byID := map[string]*entry{}
+		ruleSeen := map[string]map[string]bool{}
+		for _, f := range snap.Facts {
+			for _, t := range attack.MapFact(f.RuleID, f.Title, f.Detail) {
+				e := byID[t.ID]
+				if e == nil {
+					e = &entry{Technique: t}
+					byID[t.ID] = e
+					ruleSeen[t.ID] = map[string]bool{}
+				}
+				e.Count++
+				e.FactIDs = append(e.FactIDs, f.ID)
+				if !ruleSeen[t.ID][f.RuleID] {
+					ruleSeen[t.ID][f.RuleID] = true
+					e.Rules = append(e.Rules, f.RuleID)
+				}
+			}
+		}
+		list := make([]entry, 0, len(byID))
+		for _, e := range byID {
+			list = append(list, *e)
+		}
+		sort.Slice(list, func(i, j int) bool {
+			if list[i].Count != list[j].Count {
+				return list[i].Count > list[j].Count
+			}
+			return list[i].ID < list[j].ID
+		})
+		writeJSON(w, http.StatusOK, map[string]any{"techniques": list})
 	})
 
 	mux.HandleFunc("GET /api/skills", func(w http.ResponseWriter, r *http.Request) {
@@ -121,6 +243,15 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Type", "application/sarif+json; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.sarif.json"`)
 			_, _ = w.Write(b)
+		case "ocsf":
+			b, err := export.ToOCSFJSONL(snap, cfg.Version)
+			if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.ocsf.jsonl"`)
+			_, _ = w.Write(b)
 		case "dot":
 			w.Header().Set("Content-Type", "text/vnd.graphviz; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.dot"`)
@@ -130,7 +261,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph-report.md"`)
 			_, _ = w.Write([]byte(export.ToMarkdown(snap)))
 		default:
-			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, dot, md)")
+			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, dot, md)")
 		}
 	})
 

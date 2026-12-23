@@ -12,7 +12,10 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/h4-labs/casegraph/correlations"
 	"github.com/h4-labs/casegraph/internal/adapters"
+	"github.com/h4-labs/casegraph/internal/correlate"
+	"github.com/h4-labs/casegraph/internal/diff"
 	"github.com/h4-labs/casegraph/internal/export"
 	"github.com/h4-labs/casegraph/internal/planner"
 	"github.com/h4-labs/casegraph/internal/skill"
@@ -21,7 +24,7 @@ import (
 	"github.com/h4-labs/casegraph/skills"
 )
 
-var version = "0.1.0"
+var version = "0.2.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -37,6 +40,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdInit(args[1:], stdout, stderr)
 	case "run":
 		return cmdRun(args[1:], stdout, stderr)
+	case "import":
+		return cmdImport(args[1:], stdout, stderr)
+	case "correlate":
+		return cmdCorrelate(args[1:], stdout, stderr)
+	case "timeline":
+		return cmdTimeline(args[1:], stdout, stderr)
+	case "diff":
+		return cmdDiff(args[1:], stdout, stderr)
 	case "status":
 		return cmdStatus(args[1:], stdout, stderr)
 	case "verify":
@@ -66,14 +77,18 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, `casegraph - local dual-graph evidence workbench (SQLite WAL, pure Go)
 
 Usage:
-  casegraph init    --db case.db --name <case> --target <path> [--notes "..."]
-  casegraph run     --db case.db [--skill <id|all>] [--target <override>] [--skills-dir <dir>]
-  casegraph status  --db case.db [--format text|json]
-  casegraph verify  --db case.db [--format text|json]
-  casegraph export  --db case.db --format json|sarif|dot|md [--out <file>]
-  casegraph plan    --db case.db [--skills-dir <dir>] [--llm-url http://127.0.0.1:8080/v1 --llm-model fast-9b]
-  casegraph skills  list|validate [--skills-dir <dir>]
-  casegraph serve   --db case.db [--addr 127.0.0.1:8477] [--skills-dir <dir>]
+  casegraph init      --db case.db --name <case> --target <path> [--notes "..."]
+  casegraph run       --db case.db [--skill <id|all>] [--target <override>] [--skills-dir <dir>] [--auto-correlate=true]
+  casegraph import    --db case.db --parser <id> --file <report> [--source <artifact>] [--auto-correlate=true]
+  casegraph correlate --db case.db [--correlations-dir <dir>]
+  casegraph timeline  --db case.db [--format text|json]
+  casegraph diff      --before a.db --after b.db [--format text|json|md]
+  casegraph status    --db case.db [--format text|json]
+  casegraph verify    --db case.db [--format text|json]
+  casegraph export    --db case.db --format json|sarif|ocsf|dot|md [--out <file>]
+  casegraph plan      --db case.db [--skills-dir <dir>] [--llm-url http://127.0.0.1:8080/v1 --llm-model fast-9b]
+  casegraph skills    list|validate [--skills-dir <dir>]
+  casegraph serve     --db case.db [--addr 127.0.0.1:8477] [--skills-dir <dir>]
   casegraph version`)
 }
 
@@ -131,6 +146,8 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 	skillID := fs.String("skill", "all", "Skill ID to execute, or 'all'")
 	targetOverride := fs.String("target", "", "Optional target path override")
 	skillsDir := fs.String("skills-dir", "", "Optional directory of additional YAML skills")
+	corrDir := fs.String("correlations-dir", "", "Optional directory of additional YAML correlation rules")
+	autoCorr := fs.Bool("auto-correlate", true, "Run multi-tool correlation rules after collection")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -288,6 +305,252 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stdout, "[%-11s] %-20s nodes=%d edges=%d facts=%d\n", status, sp.ID, n, e, f)
 		}
 	}
+
+	if *autoCorr {
+		if err := runCorrelationPass(ctx, st, c.ID, *corrDir, stdout); err != nil {
+			fmt.Fprintf(stderr, "run: correlate: %v\n", err)
+			return 1
+		}
+	}
+	return 0
+}
+
+func cmdImport(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("import", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
+	parserID := fs.String("parser", "", "Adapter parser ID (e.g. mcp-diff, yara, ocsf-jsonl, hayabusa, zizmor, secretscan, tshark-tsv, agentir-leakcheck, asar-census, casegraph-jsonl)")
+	filePath := fs.String("file", "", "Path to tool output file to import")
+	sourcePath := fs.String("source", "", "Optional logical source artifact path")
+	corrDir := fs.String("correlations-dir", "", "Optional directory of additional YAML correlation rules")
+	autoCorr := fs.Bool("auto-correlate", true, "Run multi-tool correlation rules after import")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if *parserID == "" || *filePath == "" {
+		fmt.Fprintln(stderr, "import requires --parser and --file")
+		return 2
+	}
+	if !skill.KnownParsers[*parserID] || *parserID == "builtin-inventory" {
+		fmt.Fprintf(stderr, "import: unsupported parser %q\n", *parserID)
+		return 2
+	}
+	raw, err := os.ReadFile(*filePath)
+	if err != nil {
+		fmt.Fprintf(stderr, "import: %v\n", err)
+		return 1
+	}
+	fileSHA, err := store.HashFileSHA256(*filePath)
+	if err != nil {
+		fmt.Fprintf(stderr, "import: hash %s: %v\n", *filePath, err)
+		return 1
+	}
+	st, err := store.Open(*dbPath)
+	if err != nil {
+		fmt.Fprintf(stderr, "import: %v\n", err)
+		return 1
+	}
+	defer st.Close()
+	ctx := context.Background()
+	c, err := st.GetDefaultCase(ctx)
+	if err != nil {
+		fmt.Fprintf(stderr, "import: %v\n", err)
+		return 1
+	}
+	src := *sourcePath
+	if src == "" {
+		src = *filePath
+	}
+	known := st.ListKnownEvidenceHashes(ctx, c.ID)
+	delta, err := adapters.Parse(*parserID, raw, adapters.ParseContext{
+		TargetPath:   src,
+		OutputSHA256: fileSHA,
+		KnownHashes:  known,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "import: parse %s: %v\n", *parserID, err)
+		return 1
+	}
+	status := "OK"
+	if len(delta.Facts) > 0 {
+		status = "FINDINGS"
+	}
+	runID, err := st.RecordSkillRun(ctx, store.SkillRun{
+		CaseID: c.ID, SkillID: *parserID, BinaryPath: "import", TargetPath: src,
+		Status: status, StdoutSHA256: fileSHA, Args: []string{"import", *filePath},
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "import: record run: %v\n", err)
+		return 1
+	}
+	n, e, f, err := st.ApplyDelta(ctx, c.ID, runID, delta)
+	if err != nil {
+		fmt.Fprintf(stderr, "import: apply: %v\n", err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "[%-11s] import:%-14s nodes=%d edges=%d facts=%d\n", status, *parserID, n, e, f)
+	if *autoCorr {
+		if err := runCorrelationPass(ctx, st, c.ID, *corrDir, stdout); err != nil {
+			fmt.Fprintf(stderr, "import: correlate: %v\n", err)
+			return 1
+		}
+	}
+	return 0
+}
+
+func cmdCorrelate(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("correlate", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
+	corrDir := fs.String("correlations-dir", "", "Optional directory of additional YAML correlation rules")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	st, err := store.Open(*dbPath)
+	if err != nil {
+		fmt.Fprintf(stderr, "correlate: %v\n", err)
+		return 1
+	}
+	defer st.Close()
+	ctx := context.Background()
+	c, err := st.GetDefaultCase(ctx)
+	if err != nil {
+		fmt.Fprintf(stderr, "correlate: %v\n", err)
+		return 1
+	}
+	if err := runCorrelationPass(ctx, st, c.ID, *corrDir, stdout); err != nil {
+		fmt.Fprintf(stderr, "correlate: %v\n", err)
+		return 1
+	}
+	return 0
+}
+
+func runCorrelationPass(ctx context.Context, st *store.Store, caseID int64, corrDir string, stdout io.Writer) error {
+	rules, err := correlate.LoadWithOverlay(correlations.FS, ".", corrDir)
+	if err != nil {
+		return err
+	}
+	snap, err := st.GetSnapshot(ctx, caseID)
+	if err != nil {
+		return err
+	}
+	delta := correlate.Evaluate(snap, rules, nil)
+	if len(delta.Facts) == 0 {
+		fmt.Fprintf(stdout, "[OK         ] %-20s 0 correlations across %d rule(s)\n", "correlate", len(rules))
+		return nil
+	}
+	runID, err := st.RecordSkillRun(ctx, store.SkillRun{
+		CaseID: caseID, SkillID: "correlate", SkillVersion: version,
+		BinaryPath: "builtin", TargetPath: snap.Summary.Case.TargetPath,
+		Status: "FINDINGS", StdoutSHA256: delta.Facts[0].EvidenceSHA256,
+	})
+	if err != nil {
+		return err
+	}
+	_, _, added, err := st.ApplyDelta(ctx, caseID, runID, delta)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(stdout, "[FINDINGS   ] %-20s matched=%d new=%d (rules=%d)\n", "correlate", len(delta.Facts), added, len(rules))
+	return nil
+}
+
+func cmdTimeline(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("timeline", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
+	format := fs.String("format", "text", "Output format: text or json")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	st, err := store.Open(*dbPath)
+	if err != nil {
+		fmt.Fprintf(stderr, "timeline: %v\n", err)
+		return 1
+	}
+	defer st.Close()
+	ctx := context.Background()
+	c, err := st.GetDefaultCase(ctx)
+	if err != nil {
+		fmt.Fprintf(stderr, "timeline: %v\n", err)
+		return 1
+	}
+	snap, err := st.GetSnapshot(ctx, c.ID)
+	if err != nil {
+		fmt.Fprintf(stderr, "timeline: %v\n", err)
+		return 1
+	}
+	events := web.BuildTimeline(snap)
+	if strings.EqualFold(*format, "json") {
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(events)
+		return 0
+	}
+	for _, ev := range events {
+		fmt.Fprintf(stdout, "%s  [%-8s] %-16s %s (%s)\n", ev.Timestamp, ev.Severity, ev.RuleID, ev.Title, ev.AnchorRef)
+	}
+	return 0
+}
+
+func cmdDiff(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("diff", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	beforePath := fs.String("before", "", "Baseline SQLite case database")
+	afterPath := fs.String("after", "", "Current SQLite case database")
+	format := fs.String("format", "md", "Output format: text, json, or md")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if *beforePath == "" || *afterPath == "" {
+		fmt.Fprintln(stderr, "diff requires --before and --after")
+		return 2
+	}
+	sb, err := store.Open(*beforePath)
+	if err != nil {
+		fmt.Fprintf(stderr, "diff: before: %v\n", err)
+		return 1
+	}
+	defer sb.Close()
+	sa, err := store.Open(*afterPath)
+	if err != nil {
+		fmt.Fprintf(stderr, "diff: after: %v\n", err)
+		return 1
+	}
+	defer sa.Close()
+	ctx := context.Background()
+	cb, err := sb.GetDefaultCase(ctx)
+	if err != nil {
+		fmt.Fprintf(stderr, "diff: before case: %v\n", err)
+		return 1
+	}
+	ca, err := sa.GetDefaultCase(ctx)
+	if err != nil {
+		fmt.Fprintf(stderr, "diff: after case: %v\n", err)
+		return 1
+	}
+	snapB, err := sb.GetSnapshot(ctx, cb.ID)
+	if err != nil {
+		fmt.Fprintf(stderr, "diff: %v\n", err)
+		return 1
+	}
+	snapA, err := sa.GetSnapshot(ctx, ca.ID)
+	if err != nil {
+		fmt.Fprintf(stderr, "diff: %v\n", err)
+		return 1
+	}
+	rep := diff.Compare(snapB, snapA)
+	switch strings.ToLower(*format) {
+	case "json":
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(rep)
+	default:
+		fmt.Fprint(stdout, diff.FormatMarkdown(rep))
+	}
+	if rep.NewCriticalCnt > 0 || rep.NewHighCnt > 0 {
+		return 1
+	}
 	return 0
 }
 
@@ -429,7 +692,7 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("export", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
-	format := fs.String("format", "json", "Output format: json, sarif, dot, md")
+	format := fs.String("format", "json", "Output format: json, sarif, ocsf, dot, md")
 	outPath := fs.String("out", "", "Optional output file path")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -457,6 +720,8 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 		out, err = export.ToJSON(snap)
 	case "sarif":
 		out, err = export.ToSARIF(snap, version)
+	case "ocsf":
+		out, err = export.ToOCSFJSONL(snap, version)
 	case "dot":
 		out = []byte(export.ToDOT(snap))
 	case "md", "markdown":
