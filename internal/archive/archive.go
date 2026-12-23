@@ -1,0 +1,169 @@
+package archive
+
+import (
+	"archive/tar"
+	"archive/zip"
+	"compress/gzip"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+const (
+	MaxFiles       = 2000
+	MaxSingleBytes = 32 * 1024 * 1024
+	MaxTotalBytes  = 256 * 1024 * 1024
+)
+
+// IsSupported reports whether path looks like a supported triage archive (.zip, .tar.gz, .tgz).
+func IsSupported(path string) bool {
+	low := strings.ToLower(path)
+	return strings.HasSuffix(low, ".zip") || strings.HasSuffix(low, ".tar.gz") || strings.HasSuffix(low, ".tgz")
+}
+
+// ExtractSafe unpacks a .zip, .tar.gz, or .tgz archive into dstDir with strict bounds
+// against zip-slip traversal, symlinks, device nodes, and decompression bombs.
+func ExtractSafe(archivePath, dstDir string) (int, error) {
+	low := strings.ToLower(archivePath)
+	if strings.HasSuffix(low, ".zip") {
+		return extractZip(archivePath, dstDir)
+	}
+	if strings.HasSuffix(low, ".tar.gz") || strings.HasSuffix(low, ".tgz") {
+		return extractTarGz(archivePath, dstDir)
+	}
+	return 0, fmt.Errorf("unsupported archive format: %s", archivePath)
+}
+
+func safeJoin(base, name string) (string, error) {
+	if strings.ContainsRune(name, '\x00') {
+		return "", errors.New("null byte in archive member path")
+	}
+	clean := filepath.Clean(strings.ReplaceAll(name, `\`, "/"))
+	if clean == "." || clean == "" || strings.HasPrefix(clean, "/") || strings.HasPrefix(clean, "../") || clean == ".." {
+		return "", errors.New("unsafe archive member path")
+	}
+	if len(clean) >= 2 && clean[1] == ':' {
+		return "", errors.New("absolute drive path in archive")
+	}
+	full := filepath.Join(base, clean)
+	rel, err := filepath.Rel(base, full)
+	if err != nil || strings.HasPrefix(rel, "..") {
+		return "", errors.New("archive path escapes destination")
+	}
+	return full, nil
+}
+
+func extractZip(path, dstDir string) (int, error) {
+	r, err := zip.OpenReader(path)
+	if err != nil {
+		return 0, err
+	}
+	defer r.Close()
+
+	absDst, err := filepath.Abs(dstDir)
+	if err != nil {
+		return 0, err
+	}
+	var total int64
+	count := 0
+	for _, f := range r.File {
+		if f.FileInfo().IsDir() || f.Mode()&os.ModeSymlink != 0 {
+			continue
+		}
+		if count >= MaxFiles {
+			return count, fmt.Errorf("archive exceeds max file count (%d)", MaxFiles)
+		}
+		outPath, serr := safeJoin(absDst, f.Name)
+		if serr != nil {
+			return count, serr
+		}
+		rc, oerr := f.Open()
+		if oerr != nil {
+			return count, oerr
+		}
+		written, werr := writeBoundedFile(outPath, rc, MaxSingleBytes, MaxTotalBytes-total)
+		_ = rc.Close()
+		if werr != nil {
+			return count, werr
+		}
+		total += written
+		count++
+	}
+	return count, nil
+}
+
+func extractTarGz(path, dstDir string) (int, error) {
+	fh, err := os.Open(path)
+	if err != nil {
+		return 0, err
+	}
+	defer fh.Close()
+	gz, err := gzip.NewReader(fh)
+	if err != nil {
+		return 0, err
+	}
+	defer gz.Close()
+	tr := tar.NewReader(gz)
+
+	absDst, err := filepath.Abs(dstDir)
+	if err != nil {
+		return 0, err
+	}
+	var total int64
+	count := 0
+	for {
+		hdr, herr := tr.Next()
+		if herr == io.EOF {
+			break
+		}
+		if herr != nil {
+			return count, herr
+		}
+		if hdr.Typeflag != tar.TypeReg {
+			continue // skip dirs, symlinks, hardlinks, FIFOs, device nodes
+		}
+		if count >= MaxFiles {
+			return count, fmt.Errorf("archive exceeds max file count (%d)", MaxFiles)
+		}
+		outPath, serr := safeJoin(absDst, hdr.Name)
+		if serr != nil {
+			return count, serr
+		}
+		written, werr := writeBoundedFile(outPath, tr, MaxSingleBytes, MaxTotalBytes-total)
+		if werr != nil {
+			return count, werr
+		}
+		total += written
+		count++
+	}
+	return count, nil
+}
+
+func writeBoundedFile(outPath string, src io.Reader, singleMax, remaining int64) (int64, error) {
+	limit := singleMax
+	if remaining < limit {
+		limit = remaining
+	}
+	if limit < 0 {
+		return 0, errors.New("archive exceeds total unpacked size limit")
+	}
+	if err := os.MkdirAll(filepath.Dir(outPath), 0o750); err != nil {
+		return 0, err
+	}
+	out, err := os.OpenFile(outPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return 0, err
+	}
+	defer out.Close()
+	n, err := io.Copy(out, io.LimitReader(src, limit+1))
+	if err != nil {
+		return n, err
+	}
+	if n > limit {
+		return n, fmt.Errorf("archive member %s exceeds size limit", filepath.Base(outPath))
+	}
+	return n, nil
+}
