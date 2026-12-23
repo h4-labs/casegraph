@@ -1,6 +1,9 @@
 package attack
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 // Technique identifies a MITRE ATT&CK technique or sub-technique.
 type Technique struct {
@@ -18,6 +21,7 @@ var (
 	techAppProtocolWeb     = Technique{ID: "T1071.001", Name: "Application Layer Protocol: Web Protocols", Tactic: "Command and Control"}
 	techScripting          = Technique{ID: "T1059", Name: "Command and Scripting Interpreter", Tactic: "Execution"}
 	techExploitPublic      = Technique{ID: "T1190", Name: "Exploit Public-Facing Application", Tactic: "Initial Access"}
+	reInlineAttackID       = regexp.MustCompile(`(?i)attack:(T\d{4}(?:\.\d{3})?)`)
 )
 
 // MapFact maps a casegraph rule ID, title, and detail deterministically to MITRE ATT&CK techniques.
@@ -31,6 +35,12 @@ func MapFact(ruleID, title, detail string) []Technique {
 			seen[t.ID] = true
 			out = append(out, t)
 		}
+	}
+
+	// First honor explicit upstream ATT&CK tags (e.g. Hayabusa/Sigma MitreTags).
+	for _, m := range reInlineAttackID.FindAllStringSubmatch(detail, -1) {
+		tid := strings.ToUpper(m[1])
+		add(Technique{ID: tid, Name: tid, Tactic: "Upstream Tag"})
 	}
 
 	switch {
@@ -49,6 +59,9 @@ func MapFact(ruleID, title, detail string) []Technique {
 		add(techAppProtocolWeb)
 		add(techAppProtocolDNS)
 	case r == "CORR-006":
+		add(techSupplyChain)
+		add(techCredentialsInFiles)
+	case r == "CORR-007":
 		add(techSupplyChain)
 		add(techCredentialsInFiles)
 	case strings.HasPrefix(r, "AGENTIR-"):
@@ -94,7 +107,11 @@ func MapFact(ruleID, title, detail string) []Technique {
 		if strings.Contains(hay, "electron_run_as_node") || strings.Contains(hay, "node_options") || strings.Contains(hay, "ld_preload") {
 			add(techRuntimeHijack)
 		}
-	case strings.Contains(hay, "powershell") || strings.Contains(hay, "cmd.exe") || strings.Contains(hay, "command"):
+	case strings.Contains(strings.ToLower(title), "powershell") ||
+		strings.Contains(strings.ToLower(title), "cmd.exe") ||
+		strings.Contains(strings.ToLower(title), "wscript") ||
+		strings.Contains(strings.ToLower(title), "cscript") ||
+		strings.Contains(strings.ToLower(title), "mshta"):
 		add(techScripting)
 	}
 	return out

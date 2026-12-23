@@ -1,11 +1,11 @@
 id: hayabusa
 name: Hayabusa DFIR Timeline
 version: "4.5.x"
-description: Run Sigma-based EVTX event hunting via Hayabusa v4 dfir-timeline and anchor alerts to channel, EventID, and RecordID.
+description: Run Sigma-based EVTX event hunting via Hayabusa v4 dfir-timeline (verbose JSONL with MitreTags/MitreTactics) and anchor alerts to channel, EventID, and RecordID.
 hypothesis: Suspicious host events or network egress
 category: dfir-evtx
 binaries: [hayabusa]
-args: ["dfir-timeline", "-d", "{{target}}", "-w", "-q", "-Q", "-C", "-U", "-t", "jsonl", "-o", "{{tmp_out}}"]
+args: ["dfir-timeline", "-d", "{{target}}", "-p", "verbose", "-m", "medium", "-w", "-q", "-Q", "-C", "-U", "-t", "jsonl", "-o", "{{tmp_out}}"]
 parser: hayabusa
 output_mode: file
 output_ext: .jsonl

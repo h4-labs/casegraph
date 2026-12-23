@@ -117,7 +117,13 @@ func parseTimeMillis(raw string) int64 {
 	if raw == "" {
 		return 0
 	}
-	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, "2006-01-02 15:04:05"} {
+	for _, layout := range []string{
+		time.RFC3339Nano,
+		time.RFC3339,
+		"2006-01-02 15:04:05.999999999 -07:00",
+		"2006-01-02 15:04:05 -07:00",
+		"2006-01-02 15:04:05",
+	} {
 		if t, err := time.Parse(layout, raw); err == nil {
 			return t.UTC().UnixMilli()
 		}

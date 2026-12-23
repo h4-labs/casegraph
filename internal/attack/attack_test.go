@@ -19,4 +19,13 @@ func TestMapFact(t *testing.T) {
 	if len(t3) != 1 || t3[0].ID != "T1071.004" {
 		t.Fatalf("unexpected mapping for NET-DNS: %+v", t3)
 	}
+	// Ensure prose words like "ApacheBench command line utility" inside Details do not trigger T1059.
+	t4 := MapFact("HAYABUSA-8D1487F1", "Proc Exec (Non-Exe Filetype)", "Description=ApacheBench command line utility")
+	if len(t4) != 0 {
+		t.Fatalf("expected no false T1059 on benign word 'command' in detail, got %+v", t4)
+	}
+	t5 := MapFact("HAYABUSA-C2F690AC", "Log Cleared", "User=bob | attack:T1070.001 tactic:Stealth")
+	if len(t5) != 1 || t5[0].ID != "T1070.001" {
+		t.Fatalf("expected upstream tag T1070.001 preserved, got %+v", t5)
+	}
 }
