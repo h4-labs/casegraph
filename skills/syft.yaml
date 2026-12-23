@@ -1,0 +1,14 @@
+id: syft
+name: Syft CycloneDX SBOM
+version: "1.x"
+description: Generate a CycloneDX JSON SBOM for local directories to correlate package inventory with Trivy and OSV vulnerabilities.
+hypothesis: Software supply-chain dependency inventory
+category: sbom
+binaries: [syft]
+args: ["scan", "{{target}}", "-o", "cyclonedx-json", "-q"]
+parser: cyclonedx-json
+output_mode: stdout
+ok_exit_codes: [0]
+timeout_seconds: 240
+target_types: [dir]
+install_hint: "Install from https://github.com/anchore/syft/releases"

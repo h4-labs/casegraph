@@ -1,0 +1,15 @@
+id: osv-scanner
+name: Google OSV-Scanner (Offline)
+version: "2.x"
+description: Scan project lockfiles offline against cached OSV advisories, emitting canonical PURL package and CVE/GHSA nodes.
+hypothesis: Known vulnerabilities in project dependencies
+category: sca
+binaries: [osv-scanner]
+args: ["scan", "source", "--format", "json", "--offline", "--output-file", "{{tmp_out}}", "{{target}}"]
+parser: osv-json
+output_mode: file
+output_ext: .json
+ok_exit_codes: [0, 1]
+timeout_seconds: 180
+target_types: [dir]
+install_hint: "Install from https://github.com/google/osv-scanner/releases"

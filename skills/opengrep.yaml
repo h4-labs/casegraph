@@ -1,0 +1,15 @@
+id: opengrep
+name: Opengrep Offline SAST
+version: "2.x"
+description: Run Opengrep static analysis offline into SARIF 2.1.0 when OPENGREP_RULES is configured pointing at local rule YAML files.
+hypothesis: Static code vulnerabilities in source files
+category: sast
+binaries: [opengrep]
+args: ["scan", "--sarif", "--quiet", "--output", "{{tmp_out}}", "{{target}}"]
+parser: sarif
+output_mode: file
+output_ext: .sarif
+ok_exit_codes: [0, 1]
+timeout_seconds: 240
+target_types: [dir, file]
+install_hint: "Install from https://github.com/opengrep/opengrep/releases (set OPENGREP_RULES=/path/to/rules)"

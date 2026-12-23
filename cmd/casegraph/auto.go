@@ -456,6 +456,13 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 							runSp.Args = append(runSp.Args, "-c", cdir)
 						}
 					}
+					if runSp.ID == "opengrep" {
+						ogRules := strings.TrimSpace(os.Getenv("OPENGREP_RULES"))
+						if ogRules == "" {
+							continue
+						}
+						runSp.Args = append(append([]string{}, sp.Args...), "--config", ogRules)
+					}
 					jobs = append(jobs, job{sp: runSp, rt: rt})
 				}
 			}

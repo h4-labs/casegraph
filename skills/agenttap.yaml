@@ -1,0 +1,15 @@
+id: agenttap
+name: agenttap Offline MCP & Skill Scanner
+version: "0.7.4"
+description: Scan local workspace MCP configs and SKILL.md files offline without reading home credentials, emitting SARIF 2.1.0.
+hypothesis: Local MCP or agent-skill misconfigurations
+category: ai-agent
+binaries: [agenttap]
+args: ["scan", "--no-home", "--path", "{{target}}", "--format", "sarif", "--out", "{{tmp_out}}", "--fail-on", "none"]
+parser: sarif
+output_mode: file
+output_ext: .sarif
+ok_exit_codes: [0, 1]
+timeout_seconds: 180
+target_types: [dir]
+install_hint: "Install from https://github.com/h4-labs/agenttap/releases"

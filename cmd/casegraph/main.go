@@ -26,7 +26,7 @@ import (
 	"github.com/h4-labs/casegraph/skills"
 )
 
-var version = "0.7.0"
+var version = "0.8.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -282,6 +282,13 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 					if _, serr := os.Stat(cdir); serr == nil {
 						spCopy.Args = append(spCopy.Args, "-c", cdir)
 					}
+					sp = spCopy
+				}
+			}
+			if sp.ID == "opengrep" {
+				if ogRules := strings.TrimSpace(os.Getenv("OPENGREP_RULES")); ogRules != "" {
+					spCopy := sp
+					spCopy.Args = append(append([]string{}, sp.Args...), "--config", ogRules)
 					sp = spCopy
 				}
 			}

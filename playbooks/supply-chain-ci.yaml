@@ -4,6 +4,10 @@ description: Correlates CI workflow flaws, leaked secrets, SAST SARIF findings, 
 skills:
   - builtin-inventory
   - zizmor
+  - opengrep
+  - trivy
+  - osv-scanner
+  - syft
   - betterleaks
   - gitleaks
 parsers:

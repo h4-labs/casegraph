@@ -1,0 +1,15 @@
+id: trivy
+name: Trivy Offline Filesystem Audit
+version: "0.6x"
+description: Scan local lockfiles, container configs, and secrets offline with Trivy JSON output (secret values hashed to SHA-256 fingerprints before storage).
+hypothesis: Vulnerable dependencies or exposed secrets
+category: sca-secrets
+binaries: [trivy]
+args: ["fs", "--format", "json", "--offline-scan", "--quiet", "-o", "{{tmp_out}}", "{{target}}"]
+parser: trivy-json
+output_mode: file
+output_ext: .json
+ok_exit_codes: [0, 1]
+timeout_seconds: 240
+target_types: [dir]
+install_hint: "Install from https://github.com/aquasecurity/trivy/releases"

@@ -4,6 +4,8 @@ description: Correlates exposed tokens in local AI coding agent stores with MCP 
 skills:
   - builtin-inventory
   - agentir-leakcheck
+  - agenttap
+  - opengrep
   - betterleaks
   - gitleaks
 parsers:
