@@ -20,11 +20,12 @@ import (
 	"github.com/h4-labs/casegraph/internal/planner"
 	"github.com/h4-labs/casegraph/internal/skill"
 	"github.com/h4-labs/casegraph/internal/store"
+	"github.com/h4-labs/casegraph/internal/trace"
 	"github.com/h4-labs/casegraph/internal/web"
 	"github.com/h4-labs/casegraph/skills"
 )
 
-var version = "0.3.0"
+var version = "0.4.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -48,6 +49,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return cmdTimeline(args[1:], stdout, stderr)
 	case "diff":
 		return cmdDiff(args[1:], stdout, stderr)
+	case "trace":
+		return cmdTrace(args[1:], stdout, stderr)
 	case "status":
 		return cmdStatus(args[1:], stdout, stderr)
 	case "verify":
@@ -83,9 +86,10 @@ Usage:
   casegraph correlate --db case.db [--correlations-dir <dir>]
   casegraph timeline  --db case.db [--format text|json]
   casegraph diff      --before a.db --after b.db [--format text|json|md]
+  casegraph trace     --db case.db --entity <kind:key|query> [--depth 2] [--format text|json]
   casegraph status    --db case.db [--format text|json]
   casegraph verify    --db case.db [--format text|json]
-  casegraph export    --db case.db --format json|sarif|ocsf|dot|md|html [--out <file>]
+  casegraph export    --db case.db --format json|sarif|ocsf|stix|dot|md|html [--out <file>]
   casegraph plan      --db case.db [--skills-dir <dir>] [--llm-url http://127.0.0.1:8080/v1 --llm-model fast-9b]
   casegraph skills    list|validate [--skills-dir <dir>]
   casegraph serve     --db case.db [--addr 127.0.0.1:8477] [--skills-dir <dir>]
@@ -568,6 +572,48 @@ func cmdDiff(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+func cmdTrace(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("trace", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
+	entity := fs.String("entity", "", "Seed entity query (kind:key or substring)")
+	depth := fs.Int("depth", 2, "Maximum BFS hop depth (0..6)")
+	format := fs.String("format", "text", "Output format: text or json")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if strings.TrimSpace(*entity) == "" {
+		fmt.Fprintln(stderr, "trace requires --entity <kind:key|query>")
+		return 2
+	}
+	st, err := store.Open(*dbPath)
+	if err != nil {
+		fmt.Fprintf(stderr, "trace: %v\n", err)
+		return 1
+	}
+	defer st.Close()
+	ctx := context.Background()
+	c, err := st.GetDefaultCase(ctx)
+	if err != nil {
+		fmt.Fprintf(stderr, "trace: %v\n", err)
+		return 1
+	}
+	snap, err := st.GetSnapshot(ctx, c.ID)
+	if err != nil {
+		fmt.Fprintf(stderr, "trace: %v\n", err)
+		return 1
+	}
+	res := trace.Build(snap, *entity, *depth)
+	if strings.EqualFold(*format, "json") {
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(res)
+		return 0
+	}
+	fmt.Fprint(stdout, trace.FormatText(res))
+	return 0
+}
+
 func pickSkillTargets(sp skill.Spec, target string, st *store.Store, ctx context.Context, caseID int64) ([]string, string) {
 	if len(sp.FileExts) == 0 {
 		return []string{target}, ""
@@ -706,7 +752,7 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("export", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
-	format := fs.String("format", "json", "Output format: json, sarif, ocsf, dot, md, html")
+	format := fs.String("format", "json", "Output format: json, sarif, ocsf, stix, dot, md, html")
 	outPath := fs.String("out", "", "Optional output file path")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -736,6 +782,8 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 		out, err = export.ToSARIF(snap, version)
 	case "ocsf":
 		out, err = export.ToOCSFJSONL(snap, version)
+	case "stix":
+		out, err = export.ToSTIXBundle(snap, version)
 	case "dot":
 		out = []byte(export.ToDOT(snap))
 	case "md", "markdown":
