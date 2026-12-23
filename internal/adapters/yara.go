@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -78,6 +79,14 @@ func ParseYARA(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			detail += " | matched offsets: " + strings.Join(h.offsets, ", ")
 		}
 		delta.Nodes = append(delta.Nodes, store.Node{Kind: "file", Key: src, Label: filepath.Base(src)})
+		links := []store.NodeRef{{Kind: "file", Key: src, Role: "matched_file"}}
+		if _, known := pc.KnownHashes[src]; known && redact.IsHexSHA256(sha) {
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "hash", Key: sha, Label: sha[:12]})
+			delta.Edges = append(delta.Edges, store.EdgeInput{
+				SrcKind: "file", SrcKey: src, Rel: "has_sha256", DstKind: "hash", DstKey: sha, EvidenceRef: anchor,
+			})
+			links = append(links, store.NodeRef{Kind: "hash", Key: sha, Role: "sha256"})
+		}
 		delta.Facts = append(delta.Facts, store.FactInput{
 			HypothesisID:   pc.HypothesisID,
 			RuleID:         "YARA-" + strings.ToUpper(h.rule),
@@ -87,7 +96,7 @@ func ParseYARA(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			SourcePath:     src,
 			EvidenceSHA256: sha,
 			AnchorRef:      anchor,
-			Links:          []store.NodeRef{{Kind: "file", Key: src, Role: "matched_file"}},
+			Links:          links,
 		})
 	}
 	return delta, sc.Err()

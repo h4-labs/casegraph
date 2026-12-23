@@ -54,6 +54,10 @@ var KnownParsers = map[string]bool{
 	"yara":              true,
 	"ocsf-jsonl":        true,
 	"sarif":             true,
+	"suricata-eve":      true,
+	"zeek-jsonl":        true,
+	"trivy-json":        true,
+	"cyclonedx-json":    true,
 	"casegraph-jsonl":   true,
 }
 

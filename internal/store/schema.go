@@ -74,7 +74,8 @@ CREATE TABLE IF NOT EXISTS nodes (
 	case_id    INTEGER NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
 	kind       TEXT NOT NULL CHECK (kind IN (
 		'host','user','file','process','ip','domain','hash',
-		'secret_fp','agent_session','electron_app','workflow','event'
+		'secret_fp','agent_session','electron_app','workflow','event',
+		'package','cve'
 	)),
 	node_key   TEXT NOT NULL,
 	label      TEXT NOT NULL,

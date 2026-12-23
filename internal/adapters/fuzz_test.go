@@ -14,10 +14,14 @@ func FuzzAdapters(f *testing.F) {
 	f.Add("yara", []byte("R1 [severity=\"HIGH\"] a.bin\n0x4:$a: foo\n"))
 	f.Add("ocsf-jsonl", []byte(`{"class_uid":2004,"severity":"HIGH","message":"x"}`))
 	f.Add("sarif", []byte(`{"version":"2.1.0","runs":[]}`))
+	f.Add("suricata-eve", []byte(`{"timestamp":"2026-12-23T12:00:00.000000+0000","flow_id":123,"event_type":"alert","src_ip":"10.0.0.5","dest_ip":"203.0.113.9","alert":{"signature_id":2001,"signature":"test","severity":1}}`))
+	f.Add("zeek-jsonl", []byte(`{"ts":1766491200.5,"uid":"C1","id.orig_h":"10.0.0.5","id.resp_h":"203.0.113.9","query":"c2.example"}`))
+	f.Add("trivy-json", []byte(`{"ArtifactName":"app","Results":[{"Target":"go.sum","Vulnerabilities":[{"VulnerabilityID":"CVE-2026-1111","PkgName":"foo","InstalledVersion":"1.0.0","Severity":"HIGH"}]}]}`))
+	f.Add("cyclonedx-json", []byte(`{"bomFormat":"CycloneDX","specVersion":"1.5","components":[{"bom-ref":"a","name":"foo","version":"1.0.0","purl":"pkg:golang/example.com/foo@1.0.0"}]}`))
 
 	f.Fuzz(func(t *testing.T, parserID string, data []byte) {
 		switch parserID {
-		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "mcp-diff", "yara", "ocsf-jsonl", "sarif":
+		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "mcp-diff", "yara", "ocsf-jsonl", "sarif", "suricata-eve", "zeek-jsonl", "trivy-json", "cyclonedx-json":
 			_, _ = Parse(parserID, data, ParseContext{TargetPath: "fuzz"})
 		}
 	})

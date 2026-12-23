@@ -24,6 +24,9 @@ type sarifRun struct {
 				ShortDescription struct {
 					Text string `json:"text"`
 				} `json:"shortDescription"`
+				DefaultConfiguration struct {
+					Level string `json:"level"`
+				} `json:"defaultConfiguration"`
 				Properties map[string]any `json:"properties"`
 			} `json:"rules"`
 		} `json:"driver"`
@@ -76,9 +79,13 @@ func ParseSARIF(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 
 		ruleDesc := map[string]string{}
 		ruleSev := map[string]string{}
+		ruleLevel := map[string]string{}
 		for _, rl := range run.Tool.Driver.Rules {
 			if rl.ShortDescription.Text != "" {
 				ruleDesc[rl.ID] = rl.ShortDescription.Text
+			}
+			if rl.DefaultConfiguration.Level != "" {
+				ruleLevel[rl.ID] = rl.DefaultConfiguration.Level
 			}
 			if secSev, ok := rl.Properties["security-severity"].(string); ok && secSev != "" {
 				ruleSev[rl.ID] = cvssStringSeverity(secSev)
@@ -111,7 +118,8 @@ func ParseSARIF(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 					anchor = fmt.Sprintf("line:%d:rule:%s", startLine, res.RuleID)
 				}
 			}
-			sev := sarifSeverity(res.Level, ruleSev[res.RuleID])
+			level := firstNonEmpty(res.Level, ruleLevel[res.RuleID])
+			sev := sarifSeverity(level, ruleSev[res.RuleID])
 			title := firstNonEmpty(ruleDesc[res.RuleID], res.RuleID, "SARIF finding")
 			detail := fmt.Sprintf("tool=%s | %s", toolName, strings.TrimSpace(res.Message.Text))
 			ruleID := "SARIF-" + toolSlug + "-" + strings.ToUpper(strings.TrimSpace(res.RuleID))

@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 )
 
@@ -97,12 +98,22 @@ func TruncateUTF8(s string, maxRunes int) string {
 	return s
 }
 
+var reWSLPrefix = regexp.MustCompile(`(?i)^/+(?:wsl\.localhost|wsl\$)/[^/]+(/.*)$`)
+
 // CleanTargetPath normalizes a file path to slash form for consistent graph keys
-// while preserving drive letters or leading slashes.
+// while preserving drive letters or leading slashes. On Linux/WSL, Windows UNC
+// prefixes pointing back into the distro (//wsl.localhost/<distro>/...) are stripped
+// so Windows CLI outputs join with Linux CLI outputs on the same file entity.
 func CleanTargetPath(p string) string {
 	p = strings.TrimSpace(p)
 	if p == "" {
 		return ""
 	}
-	return filepath.ToSlash(filepath.Clean(p))
+	slash := filepath.ToSlash(filepath.Clean(strings.ReplaceAll(p, `\`, "/")))
+	if runtime.GOOS == "linux" {
+		if m := reWSLPrefix.FindStringSubmatch(slash); m != nil {
+			return filepath.ToSlash(filepath.Clean(m[1]))
+		}
+	}
+	return slash
 }
