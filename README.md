@@ -1,111 +1,102 @@
 # casegraph
 
-`casegraph` is a single-binary, pure-Go (`CGO_ENABLED=0`) local workbench for DFIR triage, supply-chain auditing, and threat-intel export. Instead of building a monolithic scanner from scratch, it composes existing CLI tools through open YAML skill specs over one SQLite WAL database (`modernc.org/sqlite`), correlates findings across collectors with declarative YAML rules (`CORR-001..011`), traverses blast radius with generated SPL/KQL/Zeek hunt queries (`casegraph trace`), tags results with MITRE ATT&CK techniques, exports OCSF 1.3, STIX 2.1, SARIF 2.1.0, and self-contained HTML, and serves an embedded loopback web console (`go:embed`, zero CDN).
+![casegraph architecture](docs/architecture.svg)
 
-## What It Solves
+`casegraph` collapses noisy outputs from existing DFIR, AppSec, secret, CI, SBOM, and IDS tools into ranked attack chains and single-fix choke points — inside one static pure-Go binary (`CGO_ENABLED=0`) over SQLite WAL (`modernc.org/sqlite`), with zero Docker, zero database server, zero CDN, and zero raw secrets stored.
 
-Running `agentir`, `asar-census`, `betterleaks`, `gitleaks`, `zizmor`, `hayabusa`, `tshark`, `yara`, `mcp-diff`, and `agenttap` separately leaves disconnected files with no shared entity graph, no cross-tool correlation, inconsistent secret redaction, and no integrity baseline on source evidence. `casegraph` runs CLIs directly via `exec.CommandContext` (no shell) or imports pre-collected outputs (`casegraph import`), enforces two invariants in SQLite, and links everything into one auditable graph:
+**[Static HTML Demo Report (zero install)](https://h4-labs.github.io/casegraph/)** · [Architecture](docs/ARCHITECTURE.md) · [Skill Spec](docs/SKILL_SPEC.md) · [v0.5.0 Auto Benchmark](docs/v050-auto-benchmark-2026-12.md) · [EVTX Benchmark](docs/evtx-benchmark-2026-12.md)
 
-1. **Anchored facts only:** `facts` enforces a foreign key to `skill_runs(id)`, non-empty `source_path`, non-empty `anchor_ref` (for example `line:10-10:audit:template-injection`, `frame:1`, `offset:0x4:FUSE-004`, or `corr:CORR-001:entity=secret_fp:86333bcf474c:facts=[3,14]`), and a 64-character lowercase hex `evidence_sha256`. Unanchored claims cannot be inserted.
-2. **Zero raw secrets persisted:** Secret-bearing adapters (`agentir-leakcheck`, `secretscan` for Betterleaks v2 and Gitleaks v8) normalize credentials to canonical 12-hex SHA-256 fingerprints (`secret_fp`), drop raw credential fields recursively, and scrub text via `internal/redact`. `yara` strips matched byte strings after offset/identifier capture.
+## Why It Exists
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SKILL_SPEC.md](docs/SKILL_SPEC.md).
+Security teams already have strong single-purpose CLIs (`opengrep`, `zizmor`, `betterleaks`, `gitleaks`, `trivy`, `syft`/CycloneDX, `hayabusa`, `yara`, `tshark`, Suricata, Zeek, `agentir`, `asar-census`, `mcp-diff`, `agenttap`). What breaks down is stitching 10 disconnected JSON/TSV dumps together to answer three questions:
+
+1. **Which alerts belong to the same incident or attack chain?**
+2. **Which single observable (credential, package, file, domain, IP, hash) disconnects the most risk?**
+3. **How do I hand that graph straight to BloodHound CE, MITRE ATT&CK Navigator, MISP/OpenCTI, or a SIEM?**
+
+## One-Command Usage (`casegraph auto`)
+
+Point `casegraph auto` at any directory of logs, scanner dumps (even with arbitrary extensions), repo files, or EVTX captures. It sniffs 15 formats by content signature, runs matching installed CLIs, executes `CORR-001..011`, ranks attack chains and choke points, emits all interop exports, and optionally fails CI only on **correlated** chains:
+
+```bash
+casegraph auto ./evidence-or-repo --out-dir casegraph-out --fail-on-chain CRITICAL
+casegraph auto ./repo --playbook supply-chain-ci --out-dir out
+casegraph sniff ./dropped-files
+casegraph chains --db casegraph-out/case.db
+casegraph trace --db casegraph-out/case.db --entity domain:beacon.example --depth 2
+casegraph serve --db casegraph-out/case.db --addr 127.0.0.1:8477
+```
+
+Real measured output from [docs/v050-auto-benchmark-2026-12.md](docs/v050-auto-benchmark-2026-12.md) (mismatched extensions + live `opengrep 2.1.0`, `zizmor 1.33.1`, `betterleaks 2.0.3`, `yara 4.6.0`, `hayabusa v4.5.2` over 4 public `EVTX-ATTACK-SAMPLES` logs + Suricata/Zeek/Trivy/CycloneDX fixtures):
+
+```text
+[INVENTORY  ] files=16
+[AUTO-IMPORT] cyclonedx-json   (bom_drop.whatever) nodes=3 edges=2 facts=3
+[AUTO-IMPORT] zizmor           (ci_drop.txt) nodes=4 edges=0 facts=2
+[AUTO-IMPORT] suricata-eve     (ids_stream.log) nodes=6 edges=4 facts=2
+[AUTO-IMPORT] secretscan       (leaks_drop.json) nodes=2 edges=1 facts=1
+[AUTO-IMPORT] zeek-jsonl       (net_meta.ndjson) nodes=6 edges=1 facts=2
+[AUTO-IMPORT] sarif            (sast_drop.dat) nodes=1 edges=0 facts=1
+[AUTO-IMPORT] trivy-json       (sca_drop.bin) nodes=4 edges=2 facts=2
+[AUTO-IMPORT] yara             (yr_hits.log) nodes=2 edges=0 facts=1
+[AUTO-RUN   ] hayabusa         nodes=19 edges=10 facts=4
+[FINDINGS   ] correlate        matched=8 new=8 (rules=11)
+
+VERDICT: 31 raw fact(s) -> 4 attack chain(s) (87% collapsed | 1 correlated | max=CRITICAL)
+  CHAIN-01 [CRITICAL] [CORR  ] score=674 CRITICAL chain (cve:CVE-2026-4242 -> domain:beacon.example -> package:pkg:npm/hono@4.0.0)
+  CHAIN-02 [HIGH    ] [single] score=44  Important Log File Cleared
+  CHAIN-03 [HIGH    ] [single] score=22  Proc Exec (Sysmon Alert)
+  CHAIN-04 [MEDIUM  ] [single] score=10  Proc Injection
+
+Top Choke-Point Remediations:
+  #1 /tmp/cg_auto_in/app.js  (file)      disconnects 7/7 high-crit facts across [sarif,secretscan,yara]
+  #2 d04bdcb45583            (secret_fp) disconnects 5/5 high-crit facts across [secretscan,trivy-json]
+  #3 10.0.0.5                (ip)        disconnects 5/5 high-crit facts across [suricata-eve]
+```
+
+## GitHub Action (`action.yml`)
+
+```yaml
+- uses: h4-labs/casegraph@v0.5.0
+  with:
+    target: .
+    playbook: supply-chain-ci
+    fail-on-chain-severity: HIGH
+```
+
+Downloads the release binary, verifies `SHA256SUMS.txt`, runs `casegraph auto`, writes the Markdown report to `$GITHUB_STEP_SUMMARY`, uploads `casegraph-out` artifacts (HTML, BloodHound OpenGraph, ATT&CK Navigator, STIX 2.1, OCSF 1.3, SARIF 2.1.0), and gates the PR on correlated attack chains.
 
 ## Installation
-
-Download a static binary (`linux`, `darwin`, `windows`; `amd64`/`arm64`) and verify against `SHA256SUMS.txt` from [GitHub Releases](https://github.com/h4-labs/casegraph/releases), or install via:
 
 ```bash
 brew tap h4-labs/tap && brew install casegraph
 scoop bucket add h4-labs https://github.com/h4-labs/scoop-bucket && scoop install h4-labs/casegraph
-CGO_ENABLED=0 go build -trimpath -o casegraph ./cmd/casegraph
+go install github.com/h4-labs/casegraph/cmd/casegraph@v0.5.0
 ```
 
-## Quick Start
+Prebuilt static binaries (`linux`, `darwin`, `windows`; `amd64`/`arm64`) with `SHA256SUMS.txt` are published on [GitHub Releases](https://github.com/h4-labs/casegraph/releases).
 
-```bash
-casegraph skills list
-casegraph init --db case.db --name demo --target /path/to/evidence
-casegraph run --db case.db --skill all
-casegraph import --db case.db --parser yara --file yara.txt
-casegraph import --db case.db --parser mcp-diff --file mcp-diff.json
-casegraph import --db case.db --parser ocsf-jsonl --file agenttap.ocsf.jsonl
-casegraph correlate --db case.db
-casegraph timeline --db case.db
-casegraph diff --before mon.db --after fri.db --format md
-casegraph verify --db case.db
-casegraph export --db case.db --format ocsf --out case.ocsf.jsonl
-casegraph export --db case.db --format sarif --out case.sarif.json
-casegraph export --db case.db --format html --out case.html
-casegraph import --db case.db --parser sarif --file opengrep.sarif.json
-casegraph import --db case.db --parser suricata-eve --file eve.json
-casegraph import --db case.db --parser zeek-jsonl --file dns.log
-casegraph import --db case.db --parser trivy-json --file trivy.json
-casegraph import --db case.db --parser cyclonedx-json --file sbom.cdx.json
-casegraph trace --db case.db --entity domain:beacon.example --depth 2
-casegraph export --db case.db --format stix --out case.stix.json
-casegraph serve --db case.db --addr 127.0.0.1:8477
-```
+## Core Guarantees
 
-## Multi-Tool Correlation Output (Synthetic Live Fixture)
+1. **Anchored facts only:** SQLite `facts` enforces a foreign key to `skill_runs(id)`, non-empty `source_path`, non-empty `anchor_ref`, and a 64-char lowercase hex `evidence_sha256`. `casegraph verify` re-hashes every cited evidence file on disk.
+2. **Zero raw secrets persisted:** `agentir`, `betterleaks`, `gitleaks`, and `trivy-json` normalize credentials to canonical 12-hex SHA-256 `secret_fp` nodes and discard raw values; `yara` strips matched byte strings.
+3. **No shell interpolation:** CLI skills execute directly via `exec.CommandContext` with explicit argv slices.
 
-Running `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, imported `yara 4.6.0`, `mcp-diff`, and `betterleaks` JSON on one synthetic case triggers `CORR-001`, `CORR-004`, and `CORR-006` (while `CORR-002` correctly stays silent on `LIVE_TEXT` with `deleted_or_sidecar=false`):
+## Supported Formats (15) & Interop Exports (9)
 
-```text
-[FINDINGS   ] correlate            matched=3 new=3 (rules=6)
-| CRITICAL | `AGENTIR-GITHUB_PAT`    | `T1552.001`        | Exposed github_pat (86333bcf474c) in LIVE_TEXT | ... | `layer:LIVE_TEXT:fp:86333bcf474c` |
-| CRITICAL | `CORR-001`              | `T1552.001`        | Cross-store secret persistence across multiple collectors (secret_fp:86333bcf474c) | ... | `corr:CORR-001:entity=secret_fp:86333bcf474c:facts=[3,14]` |
-| CRITICAL | `CORR-004`              | `T1574.006, T1059` | Under-hardened Electron fuse paired with runtime abuse telemetry | ... | `corr:CORR-004:facts=[5,6,12]` |
-| HIGH     | `YARA-ELECTRONENVABUSE` | `T1574.006`        | ElectronEnvAbuse: References ELECTRON_RUN_AS_NODE environment override | ... | `offset:0x7:$s:rule:ElectronEnvAbuse` |
-| HIGH     | `MCP-DIFF-001`          | `T1195.002, T1059` | Tool description drift detected | ... | `mcp-diff:1:MCP-DIFF-001:evil.example` |
-| HIGH     | `SECRET-GITHUB-PAT`     | `T1552.001`        | GitHub PAT in .env (fp:86333bcf474c) | ... | `line:1:rule:github-pat` |
-| MEDIUM   | `CORR-006`              | `T1195.002, T1552.001` | MCP configuration or tool drift paired with local agent credentials | ... | `corr:CORR-006:facts=[3,13]` |
-```
-
-## Embedded Skills & Import Parsers
-
-| Skill / Parser ID | Tool / Format | Mode |
-|---|---|---|
-| `builtin-inventory` | Pure Go SHA-256 + magic header indexer | `run` (zero deps) |
-| `agentir-leakcheck` | `agentir` (`>= 0.8.0`) | `run` / `import` |
-| `asar-census` | `asar-census` (`>= 0.2.x`) | `run` / `import` |
-| `betterleaks` / `secretscan` | `betterleaks` (`2.0.x`, `--redact`) | `run` / `import` |
-| `gitleaks` / `secretscan` | `gitleaks` (`8.x`) | `run` / `import` |
-| `zizmor` | `zizmor` (`1.33.x`, `--offline`) | `run` / `import` |
-| `hayabusa` | `hayabusa` (`4.5.x`, `dfir-timeline -t jsonl`) | `run` / `import` |
-| `tshark` / `tshark-tsv` | `tshark` (`4.6.x`) | `run` / `import` |
-| `mcp-diff` | `mcp-diff` (`0.3.x` JSON report) | `import` |
-| `yara` | `yara` (`4.6.x`, `-r -m -s`, strips matched bytes) | `import` |
-| `ocsf-jsonl` | OCSF 1.3 `class_uid: 2004` (incl. `agenttap` logs) | `import` |
-| `sarif` | Universal SARIF 2.1.0 (CodeQL, Opengrep, Semgrep, Trivy, `asar-census`, etc.; honors `defaultConfiguration.level`) | `import` |
-| `suricata-eve` | Suricata `eve.json` JSONL (`alert`, `dns`, `http`, `tls`, `fileinfo`) | `import` |
-| `zeek-jsonl` | Zeek JSONL logs (`conn`, `dns`, `http`, `ssl`, `notice`, `files`) | `import` |
-| `trivy-json` | Native Trivy JSON (vulnerabilities, secrets hashed to 12-hex `secret_fp`, misconfigs) | `import` |
-| `cyclonedx-json` | CycloneDX 1.4–1.6 JSON SBOM (components, dependency edges, vulnerabilities) | `import` |
-| `casegraph-jsonl` | Open custom tool JSONL (`docs/SKILL_SPEC.md`) | `import` / custom YAML |
-
-## Embedded Multi-Tool Correlation Rules (`correlations/*.yaml`)
-
-- `CORR-001` (`CRITICAL`, `T1552.001`): Same canonical 12-hex `secret_fp` reported by 2+ collectors.
-- `CORR-002` (`HIGH`, `T1070`): Deleted/WAL/freeblock/rollback-journal credential residue (`deleted_or_sidecar=true`).
-- `CORR-003` (`HIGH`, `T1195.002`): High-risk GitHub Actions findings paired with exposed credential fingerprints.
-- `CORR-004` (`CRITICAL`, `T1574.006`): `RunAsNode` or `NODE_OPTIONS` fuse enabled paired with matching Hayabusa/YARA telemetry.
-- `CORR-005` (`HIGH`, `T1071.001`/`T1071.004`): Host alert text referencing a domain or IP captured by `tshark`.
-- `CORR-006` (`MEDIUM`, `T1195.002`): `mcp-diff` rug-pull/endpoint drift paired with exposed AI coding agent credentials.
-- `CORR-007` (`HIGH`, `T1552.001`/`T1059`): Static analysis finding (`SARIF-`/`ZIZMOR-`) and exposed secret (`SECRET-`/`AGENTIR-`) anchored to the same file path.
-- `CORR-008` (`CRITICAL`, `T1071.001`): Host/YARA/OCSF detection and Suricata/Zeek `fileinfo`/`files` record share the exact same SHA-256 `hash` entity.
-- `CORR-009` (`HIGH`, `T1195.002`/`T1190`): Vulnerable package (`TRIVY-CVE-`/`TRIVY-GHSA-`/`SBOM-VULN-`) confirmed in a CycloneDX SBOM (`SBOM-COMP`).
-- `CORR-010` (`HIGH`, `T1071.004`/`T1071.001`): Suricata IDS alert (`SURICATA-ALERT-*`) shares a `domain` observable with Zeek/TShark telemetry.
-- `CORR-011` (`HIGH`, `T1071.001`): Suricata IDS alert (`SURICATA-ALERT-*`) shares an `ip` observable with Zeek/TShark telemetry.
-
-Custom YAML correlation rules can be overlaid with `--correlations-dir`.
-
-## Exports & Web Console
-
-- Exports: `json`, `sarif` (2.1.0 with `attack.*` tags), `ocsf` (OCSF 1.3 `class_uid: 2004` JSONL), `stix` (deterministic UUIDv5 STIX 2.1 bundle for MISP/OpenCTI), `html` (self-contained static report, zero CDN/JS, inline CSP), `dot`, and `md`.
-- Blast-radius trace: `casegraph trace --db case.db --entity <kind:key|query> --depth 2` (BFS over directed edges + fact co-occurrence; emits Splunk SPL, KQL, and Zeek `jq` hunt queries from verified observables).
-- Web UI (`127.0.0.1:8477` default): tabs for `Investigation`, `Entities` (pan/zoom, `Reset View`, cross-graph click highlighting, and 2-hop `Trace Blast Radius` inspector button), `Correlations`, `Timeline`, `ATT&CK`, `Facts`, and `Skills`, plus `JSON`/`SARIF`/`OCSF`/`STIX`/`HTML`/`MD` export links.
-- Benchmarks: [docs/evtx-benchmark-2026-12.md](docs/evtx-benchmark-2026-12.md) (`hayabusa v4.5.2` + `hayabusa-rules` over six public `sbousseaden/EVTX-ATTACK-SAMPLES` logs) and [docs/multi-tool-benchmark-2026-12.md](docs/multi-tool-benchmark-2026-12.md) (live `opengrep 2.1.0` + `zizmor 1.33.1` + `betterleaks 2.0.3` + `yara 4.6.0` + Suricata/Zeek/Trivy/CycloneDX fixtures, 7/7 applicable `CORR-*` rules fired, 112 valid STIX 2.1 objects, 0 raw secret leaks).
+- **Auto-sniffed inputs (`casegraph sniff` / `casegraph auto`):** `sarif` (CodeQL, Opengrep, Semgrep, Trivy, `asar-census`, etc.; honors `defaultConfiguration.level`), `zizmor`, `secretscan` (Betterleaks v2, Gitleaks v8), `trivy-json`, `cyclonedx-json` (1.4–1.6), `agentir-leakcheck`, `asar-census`, `mcp-diff`, `hayabusa` (`4.5.x`), `suricata-eve`, `zeek-jsonl`, `tshark-tsv`, `yara` (`-r -m -s`), `ocsf-jsonl` (`class_uid: 2004`), and `casegraph-jsonl`.
+- **Curated playbooks (`casegraph playbooks`):** `supply-chain-ci`, `ai-agent-audit`, `dfir-host-net`, `electron-hardening`.
+- **Multi-tool correlation rules (`CORR-001..011`):** shared 12-hex `secret_fp` across 2+ collectors, deleted/WAL agent secret residue, CI flaw + exposed secret, Electron fuse + runtime abuse, host alert hitting PCAP observable, MCP drift + agent secret, SAST + secret on the same file (incl. Windows/WSL UNC normalization), host/YARA + Suricata/Zeek SHA-256, vulnerable package confirmed in CycloneDX SBOM, and Suricata alert + Zeek/TShark domain or IP.
+- **Interop exports:**
+  - `opengraph` — SpecterOps BloodHound OpenGraph v8 JSON (`metadata={"source_kind":"Casegraph"}`, colon-free IDs)
+  - `navigator` — MITRE ATT&CK Navigator Layer v4.5 JSON (`enterprise-attack`)
+  - `stix` — Deterministic UUIDv5 STIX 2.1 bundle (MISP / OpenCTI)
+  - `ocsf` — OCSF 1.3 `class_uid: 2004` JSONL
+  - `sarif` — SARIF 2.1.0 with `attack.*` tags
+  - `html` — Self-contained report with inline pure-SVG attack-chain diagrams (zero JS/CDN, CSP `default-src 'none'`)
+  - `md`, `dot`, `json`
+- **Blast-radius trace:** `casegraph trace` traverses edges and fact co-occurrences by hop depth and generates escaped Splunk SPL, KQL, and Zeek `jq` hunt queries.
+- **Loopback web console (`127.0.0.1:8477`):** defaults to the **Attack Chains** landing view with alert-collapse KPIs, choke-point remediation ranking, interactive chain SVG cards, pan/zoom graphs, cross-graph highlighting, and direct export links.
 
 ## Verification & Fuzzing
 
@@ -113,18 +104,19 @@ Custom YAML correlation rules can be overlaid with `--correlations-dir`.
 gofmt -l .
 go vet ./...
 go test -race -cover ./...
+go test -run='^$' -fuzz=FuzzSniff -fuzztime=4s ./internal/sniff
+go test -run='^$' -fuzz=FuzzAdapters -fuzztime=6s ./internal/adapters
 go test -run='^$' -fuzz=FuzzParseRule -fuzztime=4s ./internal/correlate
-go test -run='^$' -fuzz=FuzzAdapters -fuzztime=4s ./internal/adapters
 ```
 
-Local run results (`v0.4.0`): `diff` 96.9%, `trace` 94.7%, `correlate` 91.5%, `export` 87.1%, `adapters` 81.4%, `planner` 74.7%, `store` 74.2%, `skill` 62.8%, `web` 60.6%, `redact` 50.0%, `cmd/casegraph` 47.6%, `attack` 34.4%; cumulative fuzz runs across `v0.1.0`–`v0.4.0`: `FuzzAdapters` 1,552,146 execs (15 parsers), `FuzzParseRule` 569,270 execs, `FuzzParseSpec` 319,260 execs (**2.44M+ total**, zero crashes).
+Measured (`v0.5.0`): `diff` 96.9%, `trace` 94.8%, `correlate` 91.5%, `chains` 87.7%, `export` 83.3%, `adapters` 81.4%, `sniff` 77.3%, `planner` 74.7%, `store` 74.2%, `skill` 62.8%, `web` 61.5%; cumulative fuzz runs across `v0.1.0`–`v0.5.0`: **3.18M+ executions, zero crashes** (`FuzzAdapters` 1,552,146, `FuzzSniff` 746,907, `FuzzParseRule` 569,270, `FuzzParseSpec` 319,260).
 
 ## Limitations
 
-- Tested live against `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, `yara 4.6.0`, `zizmor 1.33.1`, `betterleaks 2.0.3`, `opengrep 2.1.0` (SARIF), and `hayabusa v4.5.2` (with `Yamato-Security/hayabusa-rules` over six public `sbousseaden/EVTX-ATTACK-SAMPLES` logs, plus `asar-census --format sarif` round-trip). `suricata-eve`, `zeek-jsonl`, `trivy-json`, `cyclonedx-json`, `gitleaks` (`8.x`), `mcp-diff`, and `ocsf-jsonl` import formats are verified against schema-accurate fixtures and fuzzing rather than live daemons/captures in this repo.
-- `v0.4.0` adds `'package'` and `'cve'` to the SQLite `nodes.kind` `CHECK` constraint; initialize a fresh database when importing Trivy JSON or CycloneDX SBOM files.
-- The embedded web console is read-only and has no authentication; it binds to `127.0.0.1` by default and rejects foreign `Host` headers. Do not expose it directly on untrusted networks.
-- `builtin-inventory` skips symlinks, `.git`/`node_modules`/`__pycache__`/`.venv`/`venv`, files larger than 256 MiB, and stops after 5,000 files.
+- Tested live against `opengrep 2.1.0`, `zizmor 1.33.1`, `betterleaks 2.0.3`, `yara 4.6.0`, `tshark 4.6.10`, `agentir 0.8.0`, `asar-census`, and `hayabusa v4.5.2` (with `hayabusa-rules` over public `EVTX-ATTACK-SAMPLES` logs). `suricata-eve`, `zeek-jsonl`, `trivy-json`, `cyclonedx-json`, `gitleaks`, `mcp-diff`, and `ocsf-jsonl` are validated against schema-accurate fixtures and fuzzing rather than live daemons here.
+- `hayabusa` auto-execution requires `HAYABUSA_RULES_DIR` pointing at `hayabusa-rules/hayabusa`.
+- The embedded web console is read-only with no authentication (binds to `127.0.0.1` and rejects foreign `Host` headers). Do not expose it directly on untrusted networks.
+- `casegraph auto` creates a fresh database in `--out-dir` on each run; `v0.4.0+` adds `'package'` and `'cve'` to `nodes.kind`.
 
 ## License
 

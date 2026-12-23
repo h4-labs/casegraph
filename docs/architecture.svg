@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="310" viewBox="0 0 1120 310">
+  <rect width="1120" height="310" rx="10" fill="#0b0d12"/>
+  <text x="28" y="34" fill="#e5e9f2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700">casegraph — compose existing security CLIs into one local attack-path graph</text>
+  <text x="28" y="54" fill="#93a0b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Single static Go binary (CGO_ENABLED=0) · SQLite WAL · Zero Docker · Zero CDN · Zero raw secrets stored</text>
+
+  <!-- Column 1: Existing Tools -->
+  <rect x="28" y="78" width="236" height="206" rx="8" fill="#131722" stroke="#273043"/>
+  <text x="44" y="101" fill="#58a6ff" font-family="ui-monospace,monospace" font-size="11" font-weight="700">EXISTING TOOLS (15 FORMATS)</text>
+  <text x="44" y="124" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">AppSec  : Opengrep / SARIF 2.1.0</text>
+  <text x="44" y="146" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">CI/CD   : Zizmor, Gitleaks, Betterleaks</text>
+  <text x="44" y="168" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">Supply  : Trivy JSON, CycloneDX SBOM</text>
+  <text x="44" y="190" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">DFIR    : Hayabusa (EVTX), YARA, TShark</text>
+  <text x="44" y="212" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">IDS/Net : Suricata eve.json, Zeek JSONL</text>
+  <text x="44" y="234" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">AI/Desk : agentir, mcp-diff, asar-census</text>
+  <text x="44" y="256" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="10.5">+ OCSF 1.3 JSONL · custom YAML skills</text>
+
+  <!-- Arrow 1 -->
+  <line x1="264" y1="181" x2="314" y2="181" stroke="#58a6ff" stroke-width="2"/>
+  <path d="M 314 181 l -7 -5 l 0 10 z" fill="#58a6ff"/>
+  <text x="271" y="170" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">sniff</text>
+
+  <!-- Column 2: casegraph core -->
+  <rect x="318" y="78" width="278" height="206" rx="8" fill="#131b2c" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="334" y="101" fill="#58a6ff" font-family="ui-monospace,monospace" font-size="11" font-weight="700">CASEGRAPH AUTO (SQLITE WAL)</text>
+  <rect x="334" y="114" width="246" height="34" rx="5" fill="#131722" stroke="#273043"/>
+  <text x="346" y="135" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">Anchored-fact CHECK (SHA-256 + ref)</text>
+  <rect x="334" y="156" width="246" height="34" rx="5" fill="#131722" stroke="#273043"/>
+  <text x="346" y="177" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">Canonical 12-hex secret_fp redaction</text>
+  <rect x="334" y="198" width="246" height="34" rx="5" fill="#131722" stroke="#273043"/>
+  <text x="346" y="219" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">CORR-001..011 cross-tool rules (YAML)</text>
+  <rect x="334" y="240" width="246" height="32" rx="5" fill="#131722" stroke="#273043"/>
+  <text x="346" y="260" fill="#3fb950" font-family="ui-monospace,monospace" font-size="11">4 curated playbooks + verify hashes</text>
+
+  <!-- Arrow 2 -->
+  <line x1="596" y1="181" x2="646" y2="181" stroke="#58a6ff" stroke-width="2"/>
+  <path d="M 646 181 l -7 -5 l 0 10 z" fill="#58a6ff"/>
+  <text x="602" y="170" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">rank</text>
+
+  <!-- Column 3: Signal Collapse -->
+  <rect x="650" y="78" width="194" height="206" rx="8" fill="#131722" stroke="#273043"/>
+  <text x="666" y="101" fill="#f0883e" font-family="ui-monospace,monospace" font-size="11" font-weight="700">SIGNAL &amp; ACTION</text>
+  <text x="666" y="129" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11" font-weight="700">Alert Collapse</text>
+  <text x="666" y="146" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="10">N facts → K attack chains</text>
+  <text x="666" y="174" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11" font-weight="700">Choke-Point Ranker</text>
+  <text x="666" y="191" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="10">1 fix breaks max risk</text>
+  <text x="666" y="219" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11" font-weight="700">BFS Trace + Hunts</text>
+  <text x="666" y="236" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="10">SPL · KQL · Zeek jq</text>
+  <text x="666" y="264" fill="#f85149" font-family="ui-monospace,monospace" font-size="10.5">--fail-on-chain CI gate</text>
+
+  <!-- Arrow 3 -->
+  <line x1="844" y1="181" x2="884" y2="181" stroke="#58a6ff" stroke-width="2"/>
+  <path d="M 884 181 l -7 -5 l 0 10 z" fill="#58a6ff"/>
+
+  <!-- Column 4: Interop Outputs -->
+  <rect x="888" y="78" width="204" height="206" rx="8" fill="#131722" stroke="#273043"/>
+  <text x="904" y="101" fill="#3fb950" font-family="ui-monospace,monospace" font-size="11" font-weight="700">INTEROP EXPORTS</text>
+  <text x="904" y="126" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">BloodHound OpenGraph v8</text>
+  <text x="904" y="150" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">MITRE ATT&amp;CK Nav v4.5</text>
+  <text x="904" y="174" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">STIX 2.1 (UUIDv5 bundle)</text>
+  <text x="904" y="198" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">OCSF 1.3 (class 2004)</text>
+  <text x="904" y="222" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">SARIF 2.1.0 + DOT + MD</text>
+  <text x="904" y="246" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="11">Static SVG HTML Report</text>
+  <text x="904" y="266" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="10">Loopback UI + action.yml</text>
+</svg>
