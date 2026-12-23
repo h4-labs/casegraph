@@ -121,26 +121,25 @@ func sniffJSON(raw []byte) Result {
 		}
 		// agentir leakcheck JSON
 		if _, hasExp := obj["exposures"]; hasExp {
-			if _, hasRules := obj["rulesLoaded"]; hasRules {
-				return Result{Kind: "report", ParserID: "agentir-leakcheck", Format: "agentir-leakcheck", Reason: "agentir exposures + rulesLoaded"}
+			if hasAnyKey(obj, "rulesLoaded", "rootPath") {
+				return Result{Kind: "report", ParserID: "agentir-leakcheck", Format: "agentir-leakcheck", Reason: "agentir exposures + rulesLoaded/rootPath"}
 			}
 		}
-		// asar-census JSON
+		// asar-census / mcp-diff JSON
 		if _, hasFinds := obj["findings"]; hasFinds {
 			if _, hasT := obj["target"]; hasT {
 				return Result{Kind: "report", ParserID: "asar-census", Format: "asar-census", Reason: "asar-census target + findings"}
 			}
-			if _, hasSum := obj["summary"]; hasSum {
-				return Result{Kind: "report", ParserID: "mcp-diff", Format: "mcp-diff", Reason: "mcp-diff summary + findings"}
-			}
-			if _, hasBefore := obj["before"]; hasBefore {
-				return Result{Kind: "report", ParserID: "mcp-diff", Format: "mcp-diff", Reason: "mcp-diff before + findings"}
+			if hasAnyKey(obj, "summary", "before", "afterSource") {
+				return Result{Kind: "report", ParserID: "mcp-diff", Format: "mcp-diff", Reason: "mcp-diff envelope + findings"}
 			}
 		}
 		// Fallback for single-object mcp-diff
 		if arr, ok := obj["findings"].([]any); ok && len(arr) > 0 {
 			if m, ok := arr[0].(map[string]any); ok {
-				if id, _ := m["id"].(string); strings.HasPrefix(strings.ToUpper(id), "MCP-DIFF-") {
+				id, _ := m["id"].(string)
+				rid, _ := m["ruleId"].(string)
+				if strings.HasPrefix(strings.ToUpper(id), "MCP-DIFF-") || strings.HasPrefix(strings.ToUpper(rid), "MCP-DIFF-") {
 					return Result{Kind: "report", ParserID: "mcp-diff", Format: "mcp-diff", Reason: "MCP-DIFF finding ID"}
 				}
 			}
