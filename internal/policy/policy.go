@@ -43,11 +43,16 @@ func Load(path string) (Policy, error) {
 	if err != nil {
 		return Policy{}, err
 	}
+	return Parse(raw, path)
+}
+
+// Parse validates YAML policy bytes strictly with KnownFields enabled.
+func Parse(raw []byte, origin string) (Policy, error) {
 	var p Policy
 	dec := yaml.NewDecoder(strings.NewReader(string(raw)))
 	dec.KnownFields(true)
 	if err := dec.Decode(&p); err != nil {
-		return Policy{}, fmt.Errorf("parse policy %s: %w", path, err)
+		return Policy{}, fmt.Errorf("parse policy %s: %w", origin, err)
 	}
 	return p, nil
 }
