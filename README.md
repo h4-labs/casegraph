@@ -51,7 +51,7 @@ TIMELINE: 12 observed | 27 undated | 5 cluster(s) | dwell=3h 8m (max cluster)
     - CloudTrail/logging tampering detected — cloud audit history after this event cannot be assumed complete.
 ```
 
-On the full public `EVTX-ATTACK-SAMPLES` corpus (`83` files), `casegraph auto` finished in **`578 ms`** (`196` facts → `3` chains, **`98%` collapsed** across `16` disjoint 2019–2021 temporal clusters).
+On the full public `EVTX-ATTACK-SAMPLES` corpus (`311` files, `647` facts — see the honest [per-temporal-cluster audit](docs/evtx-cluster-audit-2026-12.md)), naive entity union-find collapses `647` → `2` (`99%`) **only because shared lab VMs (`MSEDGEWIN10`, `IEWIN7`) and generic OS binaries (`powershell.exe`, `notepad.exe`) bridge 79 disjoint 2019–2022 sessions into `CHAIN-01`**. Scoped per 6-hour temporal cluster (`81` clusters, `368` dated facts), realistic collapse is **`78.0%`** (e.g. `83→1` in `C-20`, `42→1` in `C-33`).
 
 ## Multi-Case Portfolio Rollup (`casegraph fleet`)
 
