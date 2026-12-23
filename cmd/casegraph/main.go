@@ -24,7 +24,7 @@ import (
 	"github.com/h4-labs/casegraph/skills"
 )
 
-var version = "0.2.0"
+var version = "0.3.0"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -85,7 +85,7 @@ Usage:
   casegraph diff      --before a.db --after b.db [--format text|json|md]
   casegraph status    --db case.db [--format text|json]
   casegraph verify    --db case.db [--format text|json]
-  casegraph export    --db case.db --format json|sarif|ocsf|dot|md [--out <file>]
+  casegraph export    --db case.db --format json|sarif|ocsf|dot|md|html [--out <file>]
   casegraph plan      --db case.db [--skills-dir <dir>] [--llm-url http://127.0.0.1:8080/v1 --llm-model fast-9b]
   casegraph skills    list|validate [--skills-dir <dir>]
   casegraph serve     --db case.db [--addr 127.0.0.1:8477] [--skills-dir <dir>]
@@ -248,6 +248,20 @@ func cmdRun(args []string, stdout, stderr io.Writer) int {
 				continue
 			}
 
+			if sp.ID == "hayabusa" {
+				if rdir := strings.TrimSpace(os.Getenv("HAYABUSA_RULES_DIR")); rdir != "" {
+					spCopy := sp
+					spCopy.Args = append(append([]string{}, sp.Args...), "-r", rdir)
+					cdir := filepath.Join(rdir, "config")
+					if _, serr := os.Stat(cdir); serr != nil {
+						cdir = filepath.Join(filepath.Dir(rdir), "config")
+					}
+					if _, serr := os.Stat(cdir); serr == nil {
+						spCopy.Args = append(spCopy.Args, "-c", cdir)
+					}
+					sp = spCopy
+				}
+			}
 			res := skill.Run(ctx, sp, runTarget, caseDir)
 			if res.Status != "OK" {
 				_, _ = st.RecordSkillRun(ctx, store.SkillRun{
@@ -692,7 +706,7 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("export", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
-	format := fs.String("format", "json", "Output format: json, sarif, ocsf, dot, md")
+	format := fs.String("format", "json", "Output format: json, sarif, ocsf, dot, md, html")
 	outPath := fs.String("out", "", "Optional output file path")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -726,6 +740,8 @@ func cmdExport(args []string, stdout, stderr io.Writer) int {
 		out = []byte(export.ToDOT(snap))
 	case "md", "markdown":
 		out = []byte(export.ToMarkdown(snap))
+	case "html":
+		out, err = export.ToHTML(snap, version)
 	default:
 		fmt.Fprintf(stderr, "export: unsupported format %q\n", *format)
 		return 2

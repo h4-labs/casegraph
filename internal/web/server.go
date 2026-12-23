@@ -260,8 +260,17 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph-report.md"`)
 			_, _ = w.Write([]byte(export.ToMarkdown(snap)))
+		case "html":
+			b, err := export.ToHTML(snap, cfg.Version)
+			if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Content-Disposition", `attachment; filename="casegraph-report.html"`)
+			_, _ = w.Write(b)
 		default:
-			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, dot, md)")
+			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, dot, md, html)")
 		}
 	})
 

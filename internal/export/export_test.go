@@ -44,8 +44,13 @@ func TestExports(t *testing.T) {
 	if !strings.Contains(md, `cred \| persistence`) || !strings.Contains(md, "T1195.002") {
 		t.Fatalf("expected escaped pipe and ATT&CK ID in Markdown: %s", md)
 	}
-	ocsf, err := ToOCSFJSONL(snap, "0.2.0")
+	ocsf, err := ToOCSFJSONL(snap, "0.3.0")
 	if err != nil || !strings.Contains(string(ocsf), `"class_uid":2004`) || !strings.Contains(string(ocsf), `"T1195.002"`) {
 		t.Fatalf("invalid OCSF JSONL: %s err=%v", string(ocsf), err)
+	}
+	snap.Facts[0].Title = `<script>alert(1)</script>`
+	htmlOut, err := ToHTML(snap, "0.3.0")
+	if err != nil || strings.Contains(string(htmlOut), "<script>") || !strings.Contains(string(htmlOut), "&lt;script&gt;") {
+		t.Fatalf("HTML report missing XSS escaping: err=%v", err)
 	}
 }
