@@ -1,6 +1,6 @@
 # casegraph
 
-`casegraph` is a single-binary, pure-Go (`CGO_ENABLED=0`) local workbench for DFIR triage and offline security audits. Instead of building a monolithic scanner from scratch, it composes existing CLI tools through open YAML skill specs over one SQLite WAL database (`modernc.org/sqlite`), correlates findings across collectors with declarative YAML rules, tags results with MITRE ATT&CK techniques, exports OCSF 1.3 and SARIF 2.1.0, and serves an embedded loopback web console (`go:embed`, zero CDN).
+`casegraph` is a single-binary, pure-Go (`CGO_ENABLED=0`) local workbench for DFIR triage, supply-chain auditing, and threat-intel export. Instead of building a monolithic scanner from scratch, it composes existing CLI tools through open YAML skill specs over one SQLite WAL database (`modernc.org/sqlite`), correlates findings across collectors with declarative YAML rules (`CORR-001..011`), traverses blast radius with generated SPL/KQL/Zeek hunt queries (`casegraph trace`), tags results with MITRE ATT&CK techniques, exports OCSF 1.3, STIX 2.1, SARIF 2.1.0, and self-contained HTML, and serves an embedded loopback web console (`go:embed`, zero CDN).
 
 ## What It Solves
 
@@ -38,6 +38,12 @@ casegraph export --db case.db --format ocsf --out case.ocsf.jsonl
 casegraph export --db case.db --format sarif --out case.sarif.json
 casegraph export --db case.db --format html --out case.html
 casegraph import --db case.db --parser sarif --file opengrep.sarif.json
+casegraph import --db case.db --parser suricata-eve --file eve.json
+casegraph import --db case.db --parser zeek-jsonl --file dns.log
+casegraph import --db case.db --parser trivy-json --file trivy.json
+casegraph import --db case.db --parser cyclonedx-json --file sbom.cdx.json
+casegraph trace --db case.db --entity domain:beacon.example --depth 2
+casegraph export --db case.db --format stix --out case.stix.json
 casegraph serve --db case.db --addr 127.0.0.1:8477
 ```
 
@@ -71,7 +77,11 @@ Running `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, imported `yara 4.6.0`, 
 | `mcp-diff` | `mcp-diff` (`0.3.x` JSON report) | `import` |
 | `yara` | `yara` (`4.6.x`, `-r -m -s`, strips matched bytes) | `import` |
 | `ocsf-jsonl` | OCSF 1.3 `class_uid: 2004` (incl. `agenttap` logs) | `import` |
-| `sarif` | Universal SARIF 2.1.0 (CodeQL, Opengrep, Semgrep, Trivy, `asar-census`, etc.) | `import` |
+| `sarif` | Universal SARIF 2.1.0 (CodeQL, Opengrep, Semgrep, Trivy, `asar-census`, etc.; honors `defaultConfiguration.level`) | `import` |
+| `suricata-eve` | Suricata `eve.json` JSONL (`alert`, `dns`, `http`, `tls`, `fileinfo`) | `import` |
+| `zeek-jsonl` | Zeek JSONL logs (`conn`, `dns`, `http`, `ssl`, `notice`, `files`) | `import` |
+| `trivy-json` | Native Trivy JSON (vulnerabilities, secrets hashed to 12-hex `secret_fp`, misconfigs) | `import` |
+| `cyclonedx-json` | CycloneDX 1.4–1.6 JSON SBOM (components, dependency edges, vulnerabilities) | `import` |
 | `casegraph-jsonl` | Open custom tool JSONL (`docs/SKILL_SPEC.md`) | `import` / custom YAML |
 
 ## Embedded Multi-Tool Correlation Rules (`correlations/*.yaml`)
@@ -83,14 +93,19 @@ Running `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, imported `yara 4.6.0`, 
 - `CORR-005` (`HIGH`, `T1071.001`/`T1071.004`): Host alert text referencing a domain or IP captured by `tshark`.
 - `CORR-006` (`MEDIUM`, `T1195.002`): `mcp-diff` rug-pull/endpoint drift paired with exposed AI coding agent credentials.
 - `CORR-007` (`HIGH`, `T1552.001`/`T1059`): Static analysis finding (`SARIF-`/`ZIZMOR-`) and exposed secret (`SECRET-`/`AGENTIR-`) anchored to the same file path.
+- `CORR-008` (`CRITICAL`, `T1071.001`): Host/YARA/OCSF detection and Suricata/Zeek `fileinfo`/`files` record share the exact same SHA-256 `hash` entity.
+- `CORR-009` (`HIGH`, `T1195.002`/`T1190`): Vulnerable package (`TRIVY-CVE-`/`TRIVY-GHSA-`/`SBOM-VULN-`) confirmed in a CycloneDX SBOM (`SBOM-COMP`).
+- `CORR-010` (`HIGH`, `T1071.004`/`T1071.001`): Suricata IDS alert (`SURICATA-ALERT-*`) shares a `domain` observable with Zeek/TShark telemetry.
+- `CORR-011` (`HIGH`, `T1071.001`): Suricata IDS alert (`SURICATA-ALERT-*`) shares an `ip` observable with Zeek/TShark telemetry.
 
 Custom YAML correlation rules can be overlaid with `--correlations-dir`.
 
 ## Exports & Web Console
 
-- Exports: `json`, `sarif` (2.1.0 with `attack.*` tags), `ocsf` (OCSF 1.3 `class_uid: 2004` JSONL), `html` (self-contained static report, zero CDN/JS, inline CSP), `dot`, and `md`.
-- Web UI (`127.0.0.1:8477` default): tabs for `Investigation`, `Entities` (with cross-graph click highlighting), `Correlations`, `Timeline`, `ATT&CK`, `Facts`, and `Skills`, plus `JSON`/`SARIF`/`OCSF`/`HTML`/`MD` export links.
-- Real-world benchmark: [docs/evtx-benchmark-2026-12.md](docs/evtx-benchmark-2026-12.md) (`hayabusa v4.5.2` + `hayabusa-rules` over six public `sbousseaden/EVTX-ATTACK-SAMPLES` logs).
+- Exports: `json`, `sarif` (2.1.0 with `attack.*` tags), `ocsf` (OCSF 1.3 `class_uid: 2004` JSONL), `stix` (deterministic UUIDv5 STIX 2.1 bundle for MISP/OpenCTI), `html` (self-contained static report, zero CDN/JS, inline CSP), `dot`, and `md`.
+- Blast-radius trace: `casegraph trace --db case.db --entity <kind:key|query> --depth 2` (BFS over directed edges + fact co-occurrence; emits Splunk SPL, KQL, and Zeek `jq` hunt queries from verified observables).
+- Web UI (`127.0.0.1:8477` default): tabs for `Investigation`, `Entities` (pan/zoom, `Reset View`, cross-graph click highlighting, and 2-hop `Trace Blast Radius` inspector button), `Correlations`, `Timeline`, `ATT&CK`, `Facts`, and `Skills`, plus `JSON`/`SARIF`/`OCSF`/`STIX`/`HTML`/`MD` export links.
+- Benchmarks: [docs/evtx-benchmark-2026-12.md](docs/evtx-benchmark-2026-12.md) (`hayabusa v4.5.2` + `hayabusa-rules` over six public `sbousseaden/EVTX-ATTACK-SAMPLES` logs) and [docs/multi-tool-benchmark-2026-12.md](docs/multi-tool-benchmark-2026-12.md) (live `opengrep 2.1.0` + `zizmor 1.33.1` + `betterleaks 2.0.3` + `yara 4.6.0` + Suricata/Zeek/Trivy/CycloneDX fixtures, 7/7 applicable `CORR-*` rules fired, 112 valid STIX 2.1 objects, 0 raw secret leaks).
 
 ## Verification & Fuzzing
 
@@ -102,11 +117,12 @@ go test -run='^$' -fuzz=FuzzParseRule -fuzztime=4s ./internal/correlate
 go test -run='^$' -fuzz=FuzzAdapters -fuzztime=4s ./internal/adapters
 ```
 
-Local run results (`v0.3.0`): `diff` 96.9%, `correlate` 90.6%, `export` 85.6%, `adapters` 80.6%, `planner` 74.7%, `store` 74.2%, `skill` 62.8%, `web` 58.9%, `redact` 55.3%, `cmd/casegraph` 50.5%, `attack` 42.0%; cumulative fuzz runs across `v0.1.0`–`v0.3.0`: `FuzzAdapters` 869,944 execs (incl. `sarif`), `FuzzParseRule` 413,678 execs, `FuzzParseSpec` 319,260 execs (1.60M+ total, zero crashes).
+Local run results (`v0.4.0`): `diff` 96.9%, `trace` 94.7%, `correlate` 91.5%, `export` 87.1%, `adapters` 81.4%, `planner` 74.7%, `store` 74.2%, `skill` 62.8%, `web` 60.6%, `redact` 50.0%, `cmd/casegraph` 47.6%, `attack` 34.4%; cumulative fuzz runs across `v0.1.0`–`v0.4.0`: `FuzzAdapters` 1,552,146 execs (15 parsers), `FuzzParseRule` 569,270 execs, `FuzzParseSpec` 319,260 execs (**2.44M+ total**, zero crashes).
 
 ## Limitations
 
-- Tested live against `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, `yara 4.6.0`, `zizmor 1.33.1`, `betterleaks 2.0.3`, and `hayabusa v4.5.2` (with `Yamato-Security/hayabusa-rules` over six public `sbousseaden/EVTX-ATTACK-SAMPLES` logs, plus `asar-census --format sarif` round-trip via `--parser sarif`). `gitleaks` (`8.x`), `mcp-diff`, and `ocsf-jsonl` import formats are unit-tested; `hayabusa` requires `HAYABUSA_RULES_DIR` (or `rules/` in CWD) when run directly via `casegraph run`.
+- Tested live against `agentir 0.8.0`, `asar-census`, `tshark 4.6.10`, `yara 4.6.0`, `zizmor 1.33.1`, `betterleaks 2.0.3`, `opengrep 2.1.0` (SARIF), and `hayabusa v4.5.2` (with `Yamato-Security/hayabusa-rules` over six public `sbousseaden/EVTX-ATTACK-SAMPLES` logs, plus `asar-census --format sarif` round-trip). `suricata-eve`, `zeek-jsonl`, `trivy-json`, `cyclonedx-json`, `gitleaks` (`8.x`), `mcp-diff`, and `ocsf-jsonl` import formats are verified against schema-accurate fixtures and fuzzing rather than live daemons/captures in this repo.
+- `v0.4.0` adds `'package'` and `'cve'` to the SQLite `nodes.kind` `CHECK` constraint; initialize a fresh database when importing Trivy JSON or CycloneDX SBOM files.
 - The embedded web console is read-only and has no authentication; it binds to `127.0.0.1` by default and rejects foreign `Host` headers. Do not expose it directly on untrusted networks.
 - `builtin-inventory` skips symlinks, `.git`/`node_modules`/`__pycache__`/`.venv`/`venv`, files larger than 256 MiB, and stops after 5,000 files.
 
