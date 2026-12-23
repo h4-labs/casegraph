@@ -62,7 +62,7 @@ Generate a starter policy with `casegraph policy init --out .casegraph.yml`. Unk
 ## GitHub Action (`action.yml`)
 
 ```yaml
-- uses: h4-labs/casegraph@v0.8.1
+- uses: h4-labs/casegraph@v0.8.2
   with:
     target: .
     playbook: supply-chain-ci
@@ -78,7 +78,7 @@ Downloads the release binary, verifies `SHA256SUMS.txt`, runs `casegraph auto`, 
 ```bash
 brew tap h4-labs/tap && brew install casegraph
 scoop bucket add h4-labs https://github.com/h4-labs/scoop-bucket && scoop install h4-labs/casegraph
-go install github.com/h4-labs/casegraph/cmd/casegraph@v0.8.1
+go install github.com/h4-labs/casegraph/cmd/casegraph@v0.8.2
 ```
 
 Prebuilt static binaries (`linux`, `darwin`, `windows`; `amd64`/`arm64`) with `SHA256SUMS.txt` are published on [GitHub Releases](https://github.com/h4-labs/casegraph/releases).

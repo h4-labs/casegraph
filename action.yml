@@ -26,9 +26,9 @@ inputs:
     required: false
     default: "none"
   version:
-    description: "casegraph release tag to download (e.g. v0.8.1)"
+    description: "casegraph release tag to download (e.g. v0.8.2)"
     required: false
-    default: "v0.8.1"
+    default: "v0.8.2"
   out-dir:
     description: "Output directory for report.html, OpenGraph, ATT&CK Navigator, STIX, OCSF, SARIF, and Markdown"
     required: false
