@@ -1,0 +1,9 @@
+id: builtin-inventory
+name: Built-in Evidence Inventory
+version: "0.1.0"
+description: Offline pure-Go file walker recording SHA-256 digests, magic file types (ELF, PE, Mach-O, SQLite, WAL, EVTX, PCAP, ASAR), and baseline Entity Graph nodes.
+hypothesis: Artifact inventory and binary integrity baseline
+category: inventory
+builtin: true
+parser: builtin-inventory
+target_types: [dir, file]

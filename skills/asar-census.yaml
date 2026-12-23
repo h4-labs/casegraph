@@ -1,0 +1,14 @@
+id: asar-census
+name: asar-census
+version: "0.2.4"
+description: Audit packaged Electron binaries, V1 fuse wires, and app.asar headers offline without executing target binaries.
+hypothesis: Desktop Electron fuse or ASAR hardening gaps
+category: desktop-hardening
+binaries: [asar-census]
+args: ["scan", "--format", "json", "--fail-on", "none", "{{target}}"]
+parser: asar-census
+output_mode: stdout
+ok_exit_codes: [0, 1]
+timeout_seconds: 180
+target_types: [dir, file]
+install_hint: "Install from https://github.com/h4-labs/asar-census/releases"

@@ -1,0 +1,15 @@
+id: betterleaks
+name: betterleaks
+version: "2.0.3"
+description: Scan files offline for leaked credentials using Betterleaks with 100% redaction before parsing into SHA-256 fingerprint nodes.
+hypothesis: Exposed credentials in agent logs or source trees
+category: secrets
+binaries: [betterleaks]
+args: ["auto", "{{target}}", "-o", "{{tmp_out}}", "--redact", "--no-banner", "--silent", "--exit-code", "0"]
+parser: secretscan
+output_mode: file
+output_ext: .json
+ok_exit_codes: [0, 1]
+timeout_seconds: 180
+target_types: [dir, file]
+install_hint: "Install from https://github.com/betterleaks/betterleaks/releases"

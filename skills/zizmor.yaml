@@ -1,0 +1,14 @@
+id: zizmor
+name: zizmor
+version: "1.33.x"
+description: Audit GitHub Actions workflows offline for template injection, unpinned refs, and credential persistence.
+hypothesis: GitHub Actions workflow supply-chain risks
+category: ci-supply-chain
+binaries: [zizmor]
+args: ["--offline", "--format", "json", "{{target}}"]
+parser: zizmor
+output_mode: stdout
+ok_exit_codes: [0, 1, 10, 11, 12, 13, 14]
+timeout_seconds: 120
+target_types: [dir, file]
+install_hint: "Install from https://github.com/zizmorcore/zizmor/releases"

@@ -1,0 +1,14 @@
+id: agentir-leakcheck
+name: agentir leakcheck
+version: "0.8.0"
+description: Scan live and deleted AI coding agent stores (SQLite, WAL, journal, JSONL, settings.local.json) and emit redacted SHA-256 credential fingerprints.
+hypothesis: Exposed credentials in agent logs or source trees
+category: dfir-agents
+binaries: [agentir]
+args: ["leakcheck", "--root", "{{target}}", "--format", "json"]
+parser: agentir-leakcheck
+output_mode: stdout
+ok_exit_codes: [0, 1]
+timeout_seconds: 180
+target_types: [dir]
+install_hint: "Install from https://github.com/h4-labs/agentir/releases"

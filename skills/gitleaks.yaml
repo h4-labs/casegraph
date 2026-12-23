@@ -1,0 +1,15 @@
+id: gitleaks
+name: gitleaks
+version: "8.30.x"
+description: Scan directories offline for hardcoded secrets using Gitleaks v8 JSON output (raw values hashed to SHA-256 fingerprints and discarded).
+hypothesis: Exposed credentials in agent logs or source trees
+category: secrets
+binaries: [gitleaks]
+args: ["detect", "--no-banner", "--no-git", "--source", "{{target}}", "--report-format", "json", "--report-path", "{{tmp_out}}", "--exit-code", "0"]
+parser: secretscan
+output_mode: file
+output_ext: .json
+ok_exit_codes: [0, 1]
+timeout_seconds: 180
+target_types: [dir]
+install_hint: "Install from https://github.com/gitleaks/gitleaks/releases"

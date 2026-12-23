@@ -1,0 +1,15 @@
+id: tshark
+name: TShark PCAP Flow Extractor
+version: "4.6.x"
+description: Extract IP/IPv6 communication edges, DNS queries, TLS SNI, and HTTP hosts from a PCAP/PCAPNG file anchored to frame numbers.
+hypothesis: Suspicious host events or network egress
+category: dfir-network
+binaries: [tshark]
+args: ["-r", "{{target}}", "-T", "fields", "-E", "header=n", "-E", "separator=/t", "-E", "occurrence=f", "-e", "frame.number", "-e", "frame.time_epoch", "-e", "ip.src", "-e", "ip.dst", "-e", "ipv6.src", "-e", "ipv6.dst", "-e", "dns.qry.name", "-e", "tls.handshake.extensions_server_name", "-e", "http.host", "-e", "http.request.uri"]
+parser: tshark-tsv
+output_mode: stdout
+ok_exit_codes: [0]
+timeout_seconds: 180
+target_types: [file]
+file_exts: [".pcap", ".pcapng"]
+install_hint: "Install Wireshark/tshark via OS package manager"
