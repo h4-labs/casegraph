@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/attack"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -24,8 +25,9 @@ func ToSARIF(snap store.Snapshot, version string) ([]byte, error) {
 		Text string `json:"text"`
 	}
 	type rule struct {
-		ID               string `json:"id"`
-		ShortDescription msg    `json:"shortDescription"`
+		ID               string         `json:"id"`
+		ShortDescription msg            `json:"shortDescription"`
+		Properties       map[string]any `json:"properties,omitempty"`
 	}
 	type physLoc struct {
 		ArtifactLocation struct {
@@ -47,7 +49,15 @@ func ToSARIF(snap store.Snapshot, version string) ([]byte, error) {
 	results := make([]result, 0, len(snap.Facts))
 	for _, f := range snap.Facts {
 		if _, ok := rulesMap[f.RuleID]; !ok {
-			rulesMap[f.RuleID] = rule{ID: f.RuleID, ShortDescription: msg{Text: f.Title}}
+			var props map[string]any
+			if techs := attack.MapFact(f.RuleID, f.Title, f.Detail); len(techs) > 0 {
+				tags := make([]string, 0, len(techs))
+				for _, t := range techs {
+					tags = append(tags, "attack."+strings.ToLower(t.ID))
+				}
+				props = map[string]any{"tags": tags}
+			}
+			rulesMap[f.RuleID] = rule{ID: f.RuleID, ShortDescription: msg{Text: f.Title}, Properties: props}
 		}
 		var l loc
 		l.PhysicalLocation.ArtifactLocation.URI = f.SourcePath
@@ -139,11 +149,20 @@ func ToMarkdown(snap store.Snapshot) string {
 		b.WriteString("No facts recorded.\n")
 		return b.String()
 	}
-	b.WriteString("| Severity | Rule | Title | Source | Anchor | SHA-256 |\n")
-	b.WriteString("|---|---|---|---|---|---|\n")
+	b.WriteString("| Severity | Rule | ATT&CK | Title | Source | Anchor | SHA-256 |\n")
+	b.WriteString("|---|---|---|---|---|---|---|\n")
 	for _, f := range snap.Facts {
-		fmt.Fprintf(&b, "| %s | `%s` | %s | `%s` | `%s` | `%s` |\n",
-			f.Severity, f.RuleID, mdPipeEscape(f.Title), mdPipeEscape(f.SourcePath), mdPipeEscape(f.AnchorRef), f.EvidenceSHA256[:12])
+		techs := attack.MapFact(f.RuleID, f.Title, f.Detail)
+		tids := make([]string, 0, len(techs))
+		for _, t := range techs {
+			tids = append(tids, t.ID)
+		}
+		attackCol := "-"
+		if len(tids) > 0 {
+			attackCol = strings.Join(tids, ", ")
+		}
+		fmt.Fprintf(&b, "| %s | `%s` | `%s` | %s | `%s` | `%s` | `%s` |\n",
+			f.Severity, f.RuleID, attackCol, mdPipeEscape(f.Title), mdPipeEscape(f.SourcePath), mdPipeEscape(f.AnchorRef), f.EvidenceSHA256[:12])
 	}
 	return b.String()
 }

@@ -1,0 +1,138 @@
+package diff
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"github.com/h4-labs/casegraph/internal/store"
+)
+
+// EvidenceChange records an added, removed, or modified artifact hash between two cases.
+type EvidenceChange struct {
+	Path      string `json:"path"`
+	Change    string `json:"change"` // ADDED | REMOVED | MODIFIED
+	BeforeSHA string `json:"before_sha256,omitempty"`
+	AfterSHA  string `json:"after_sha256,omitempty"`
+}
+
+// Report captures all dual-graph differences between baseline and current snapshots.
+type Report struct {
+	BeforeCase     string           `json:"before_case"`
+	AfterCase      string           `json:"after_case"`
+	EvidenceDiff   []EvidenceChange `json:"evidence_diff"`
+	AddedNodes     []store.Node     `json:"added_nodes"`
+	RemovedNodes   []store.Node     `json:"removed_nodes"`
+	NewFacts       []store.Fact     `json:"new_facts"`
+	ResolvedFacts  []store.Fact     `json:"resolved_facts"`
+	NewCriticalCnt int              `json:"new_critical_count"`
+	NewHighCnt     int              `json:"new_high_count"`
+}
+
+// Compare computes a deterministic diff between two case snapshots.
+func Compare(before, after store.Snapshot) Report {
+	rep := Report{
+		BeforeCase:    before.Summary.Case.Name,
+		AfterCase:     after.Summary.Case.Name,
+		EvidenceDiff:  []EvidenceChange{},
+		AddedNodes:    []store.Node{},
+		RemovedNodes:  []store.Node{},
+		NewFacts:      []store.Fact{},
+		ResolvedFacts: []store.Fact{},
+	}
+
+	bEv := map[string]string{}
+	for _, e := range before.Evidence {
+		bEv[e.Path] = e.SHA256
+	}
+	aEv := map[string]string{}
+	for _, e := range after.Evidence {
+		aEv[e.Path] = e.SHA256
+		if oldSHA, ok := bEv[e.Path]; !ok {
+			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: e.Path, Change: "ADDED", AfterSHA: e.SHA256})
+		} else if oldSHA != e.SHA256 {
+			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: e.Path, Change: "MODIFIED", BeforeSHA: oldSHA, AfterSHA: e.SHA256})
+		}
+	}
+	for _, e := range before.Evidence {
+		if _, ok := aEv[e.Path]; !ok {
+			rep.EvidenceDiff = append(rep.EvidenceDiff, EvidenceChange{Path: e.Path, Change: "REMOVED", BeforeSHA: e.SHA256})
+		}
+	}
+	sort.Slice(rep.EvidenceDiff, func(i, j int) bool { return rep.EvidenceDiff[i].Path < rep.EvidenceDiff[j].Path })
+
+	bNodes := map[string]store.Node{}
+	for _, n := range before.Nodes {
+		bNodes[n.Kind+"\x00"+n.Key] = n
+	}
+	aNodes := map[string]store.Node{}
+	for _, n := range after.Nodes {
+		k := n.Kind + "\x00" + n.Key
+		aNodes[k] = n
+		if _, ok := bNodes[k]; !ok {
+			rep.AddedNodes = append(rep.AddedNodes, n)
+		}
+	}
+	for k, n := range bNodes {
+		if _, ok := aNodes[k]; !ok {
+			rep.RemovedNodes = append(rep.RemovedNodes, n)
+		}
+	}
+
+	factKey := func(f store.Fact) string {
+		return f.RuleID + "\x00" + f.SourcePath + "\x00" + f.AnchorRef
+	}
+	bFacts := map[string]store.Fact{}
+	for _, f := range before.Facts {
+		bFacts[factKey(f)] = f
+	}
+	aFacts := map[string]store.Fact{}
+	for _, f := range after.Facts {
+		k := factKey(f)
+		aFacts[k] = f
+		if _, ok := bFacts[k]; !ok {
+			rep.NewFacts = append(rep.NewFacts, f)
+			switch f.Severity {
+			case "CRITICAL":
+				rep.NewCriticalCnt++
+			case "HIGH":
+				rep.NewHighCnt++
+			}
+		}
+	}
+	for k, f := range bFacts {
+		if _, ok := aFacts[k]; !ok {
+			rep.ResolvedFacts = append(rep.ResolvedFacts, f)
+		}
+	}
+	return rep
+}
+
+// FormatMarkdown renders a sober diff summary.
+func FormatMarkdown(r Report) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "# Case Diff: %s -> %s\n\n", r.BeforeCase, r.AfterCase)
+	fmt.Fprintf(&b, "- Evidence changes: %d\n", len(r.EvidenceDiff))
+	fmt.Fprintf(&b, "- Entities: +%d / -%d\n", len(r.AddedNodes), len(r.RemovedNodes))
+	fmt.Fprintf(&b, "- Facts: +%d new (%d CRITICAL, %d HIGH) / -%d resolved\n",
+		len(r.NewFacts), r.NewCriticalCnt, r.NewHighCnt, len(r.ResolvedFacts))
+	if len(r.EvidenceDiff) > 0 {
+		b.WriteString("\n## Evidence Changes\n\n| Change | Path |\n|---|---|\n")
+		for _, ec := range r.EvidenceDiff {
+			fmt.Fprintf(&b, "| %s | `%s` |\n", ec.Change, ec.Path)
+		}
+	}
+	if len(r.NewFacts) > 0 {
+		b.WriteString("\n## New Facts\n\n| Severity | Rule | Title | Source | Anchor |\n|---|---|---|---|---|\n")
+		for _, f := range r.NewFacts {
+			fmt.Fprintf(&b, "| %s | `%s` | %s | `%s` | `%s` |\n", f.Severity, f.RuleID, f.Title, f.SourcePath, f.AnchorRef)
+		}
+	}
+	if len(r.ResolvedFacts) > 0 {
+		b.WriteString("\n## Resolved Facts\n\n| Severity | Rule | Source | Anchor |\n|---|---|---|---|\n")
+		for _, f := range r.ResolvedFacts {
+			fmt.Fprintf(&b, "| %s | `%s` | `%s` | `%s` |\n", f.Severity, f.RuleID, f.SourcePath, f.AnchorRef)
+		}
+	}
+	return b.String()
+}

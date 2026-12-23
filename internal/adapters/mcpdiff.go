@@ -1,0 +1,70 @@
+package adapters
+
+import (
+	"encoding/json"
+	"fmt"
+	"path/filepath"
+	"strings"
+
+	"github.com/h4-labs/casegraph/internal/store"
+)
+
+type mcpDiffReport struct {
+	GeneratedAt  string `json:"generatedAt"`
+	BeforeSource string `json:"beforeSource"`
+	AfterSource  string `json:"afterSource"`
+	Format       string `json:"format"`
+	Findings     []struct {
+		RuleID   string `json:"ruleId"`
+		CWE      string `json:"cwe"`
+		Severity string `json:"severity"`
+		Target   string `json:"target"`
+		Title    string `json:"title"`
+		Detail   string `json:"detail"`
+		Before   string `json:"before"`
+		After    string `json:"after"`
+	} `json:"findings"`
+}
+
+// ParseMCPDiff parses "mcp-diff diff --format json" output into anchored facts and entities.
+func ParseMCPDiff(raw []byte, pc ParseContext) (store.GraphDelta, error) {
+	var delta store.GraphDelta
+	if len(strings.TrimSpace(string(raw))) == 0 {
+		return delta, nil
+	}
+	var rep mcpDiffReport
+	if err := json.Unmarshal(raw, &rep); err != nil {
+		return delta, fmt.Errorf("parse mcp-diff json: %w", err)
+	}
+	src := resolveSourcePath(firstNonEmpty(rep.AfterSource, pc.TargetPath), pc)
+	sha := pc.resolveEvidenceHash(rep.AfterSource, raw)
+	delta.Nodes = append(delta.Nodes, store.Node{Kind: "agent_session", Key: "mcp:" + filepath.Base(src), Label: "mcp:" + filepath.Base(src)})
+	for i, f := range rep.Findings {
+		anchor := fmt.Sprintf("mcp-diff:%d:%s:%s", i+1, f.RuleID, f.Target)
+		detail := f.Detail
+		if f.CWE != "" {
+			detail = fmt.Sprintf("[%s] %s", f.CWE, detail)
+		}
+		if f.Before != "" || f.After != "" {
+			detail += fmt.Sprintf(" (before=%s after=%s)", f.Before, f.After)
+		}
+		links := []store.NodeRef{{Kind: "agent_session", Key: "mcp:" + filepath.Base(src), Role: "snapshot"}}
+		if strings.Contains(f.Target, ".") && !strings.Contains(f.Target, " ") {
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "domain", Key: strings.ToLower(f.Target), Label: f.Target})
+			links = append(links, store.NodeRef{Kind: "domain", Key: strings.ToLower(f.Target), Role: "target"})
+		}
+		delta.Facts = append(delta.Facts, store.FactInput{
+			HypothesisID:   pc.HypothesisID,
+			RuleID:         firstNonEmpty(f.RuleID, "MCP-DIFF-DRIFT"),
+			Severity:       firstNonEmpty(f.Severity, "MEDIUM"),
+			Title:          firstNonEmpty(f.Title, "MCP drift detected"),
+			Detail:         detail,
+			SourcePath:     src,
+			EvidenceSHA256: sha,
+			AnchorRef:      anchor,
+			ObservedAt:     rep.GeneratedAt,
+			Links:          links,
+		})
+	}
+	return delta, nil
+}

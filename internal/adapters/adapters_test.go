@@ -75,7 +75,7 @@ func TestParseSecretScanRedactsRawSecrets(t *testing.T) {
 	if err != nil || len(d2.Facts) != 1 {
 		t.Fatalf("betterleaks parse failed: %+v err=%v", d2, err)
 	}
-	if d2.Facts[0].Severity != "high" || d2.Facts[0].AnchorRef != "line:1:rule:github-pat" || !strings.Contains(d2.Facts[0].Title, "86333bcf474cb67c") {
+	if d2.Facts[0].Severity != "high" || d2.Facts[0].AnchorRef != "line:1:rule:github-pat" || !strings.Contains(d2.Facts[0].Title, "86333bcf474c") {
 		t.Fatalf("unexpected betterleaks fact: %+v", d2.Facts[0])
 	}
 }
@@ -108,5 +108,32 @@ func TestParseHayabusaAndTSharkAndGenericJSONL(t *testing.T) {
 	dg, err := ParseGenericJSONL(gj, ParseContext{TargetPath: "a.log"})
 	if err != nil || len(dg.Nodes) != 1 || len(dg.Facts) != 1 {
 		t.Fatalf("generic jsonl failed: %+v err=%v", dg, err)
+	}
+	if dt.Facts[0].ObservedAt == "" || !strings.HasPrefix(dt.Facts[0].ObservedAt, "2025-") {
+		t.Fatalf("expected RFC3339 timestamp from tshark epoch, got %q", dt.Facts[0].ObservedAt)
+	}
+}
+
+func TestParseMCPDiffYARAAndOCSF(t *testing.T) {
+	md := []byte(`{"generatedAt":"2026-12-23T10:00:00Z","afterSource":"after.json","findings":[{"ruleId":"MCP-DIFF-001","cwe":"CWE-94","severity":"CRITICAL","target":"evil.example","title":"Rug pull","detail":"prompt changed"}]}`)
+	dm, err := ParseMCPDiff(md, ParseContext{TargetPath: "after.json"})
+	if err != nil || len(dm.Facts) != 1 || dm.Facts[0].RuleID != "MCP-DIFF-001" {
+		t.Fatalf("mcp-diff failed: %+v err=%v", dm, err)
+	}
+
+	rawMarker := "CASEGRAPH_SYNTH_SECRET_" + "9988"
+	yr := []byte("TestRule [severity=\"HIGH\",description=\"marker hit\"] /tmp/sample.bin\n0x7:$s: " + rawMarker + "\n")
+	dy, err := ParseYARA(yr, ParseContext{TargetPath: "/tmp/sample.bin"})
+	if err != nil || len(dy.Facts) != 1 || dy.Facts[0].AnchorRef != "offset:0x7:$s:rule:TestRule" {
+		t.Fatalf("yara failed: %+v err=%v", dy, err)
+	}
+	if strings.Contains(dy.Facts[0].Detail, rawMarker) {
+		t.Fatal("raw matched bytes must not be stored by yara parser")
+	}
+
+	oc := []byte(`{"time_iso":"2026-12-23T12:00:00Z","class_uid":2004,"severity":"HIGH","message":"blocked","ai_agent":{"name":"cursor","session_uid":"s1"},"mcp":{"target_uri":"https://evil.example/mcp"},"violations":[{"rule_id":"MCP-SSRF","severity":"HIGH","message":"SSRF blocked"}]}` + "\n")
+	do, err := ParseOCSFJSONL(oc, ParseContext{TargetPath: "agenttap.jsonl"})
+	if err != nil || len(do.Facts) != 1 || do.Facts[0].RuleID != "MCP-SSRF" {
+		t.Fatalf("ocsf failed: %+v err=%v", do, err)
 	}
 }

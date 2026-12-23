@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"net/netip"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/h4-labs/casegraph/internal/store"
 )
@@ -43,6 +45,7 @@ func ParseTSharkTSV(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			cols = append(cols, "")
 		}
 		frame := strings.TrimSpace(cols[0])
+		observedAt := parseEpochRFC3339(cols[1])
 		srcIP := firstNonEmpty(cols[2], cols[4])
 		dstIP := firstNonEmpty(cols[3], cols[5])
 		dnsName := strings.ToLower(strings.TrimSpace(cols[6]))
@@ -97,6 +100,7 @@ func ParseTSharkTSV(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 					SourcePath:     src,
 					EvidenceSHA256: sha,
 					AnchorRef:      "frame:" + frame,
+					ObservedAt:     observedAt,
 					Links: []store.NodeRef{
 						{Kind: "file", Key: src, Role: "pcap"},
 						{Kind: "domain", Key: domKey, Role: "observable"},
@@ -111,4 +115,14 @@ func ParseTSharkTSV(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 func isValidIP(s string) bool {
 	_, err := netip.ParseAddr(strings.TrimSpace(s))
 	return err == nil
+}
+
+func parseEpochRFC3339(raw string) string {
+	f, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
+	if err != nil || f <= 0 {
+		return ""
+	}
+	sec := int64(f)
+	nsec := int64((f - float64(sec)) * 1e9)
+	return time.Unix(sec, nsec).UTC().Format(time.RFC3339)
 }

@@ -100,17 +100,18 @@ func ParseSecretScan(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 	}
 
 	for _, it := range items {
-		// Never persist raw secrets; prefer explicit fingerprint when redacted.
+		// Never persist raw secrets; normalize to canonical 12-hex SHA-256 prefix
+		// so CORR-001 joins identical keys across agentir, betterleaks, and gitleaks.
 		var fp string
 		switch {
 		case redact.IsHexSHA256(it.fingerprint):
-			fp = it.fingerprint[:16]
+			fp = redact.CanonicalSecretFP(it.fingerprint)
 		case it.rawValue != "" && !strings.Contains(it.rawValue, "REDACTED"):
-			fp = redact.Fingerprint16(it.rawValue)
+			fp = redact.Fingerprint12(it.rawValue)
 		case it.fingerprint != "":
-			fp = redact.Fingerprint16(it.fingerprint)
+			fp = redact.Fingerprint12(it.fingerprint)
 		default:
-			fp = redact.Fingerprint16(fmt.Sprintf("%s:%s:%d", it.ruleID, it.file, it.line))
+			fp = redact.Fingerprint12(fmt.Sprintf("%s:%s:%d", it.ruleID, it.file, it.line))
 		}
 
 		src := resolveSourcePath(it.file, pc)

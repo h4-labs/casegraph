@@ -41,7 +41,11 @@ func TestExports(t *testing.T) {
 		t.Fatalf("missing link in DOT: %s", dot)
 	}
 	md := ToMarkdown(snap)
-	if !strings.Contains(md, `cred \| persistence`) {
-		t.Fatalf("expected escaped pipe in Markdown: %s", md)
+	if !strings.Contains(md, `cred \| persistence`) || !strings.Contains(md, "T1195.002") {
+		t.Fatalf("expected escaped pipe and ATT&CK ID in Markdown: %s", md)
+	}
+	ocsf, err := ToOCSFJSONL(snap, "0.2.0")
+	if err != nil || !strings.Contains(string(ocsf), `"class_uid":2004`) || !strings.Contains(string(ocsf), `"T1195.002"`) {
+		t.Fatalf("invalid OCSF JSONL: %s err=%v", string(ocsf), err)
 	}
 }

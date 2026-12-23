@@ -50,6 +50,9 @@ var KnownParsers = map[string]bool{
 	"zizmor":            true,
 	"hayabusa":          true,
 	"tshark-tsv":        true,
+	"mcp-diff":          true,
+	"yara":              true,
+	"ocsf-jsonl":        true,
 	"casegraph-jsonl":   true,
 }
 

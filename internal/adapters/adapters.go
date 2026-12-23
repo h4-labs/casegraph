@@ -35,6 +35,12 @@ func Parse(parserID string, raw []byte, pc ParseContext) (store.GraphDelta, erro
 		return ParseHayabusa(raw, pc)
 	case "tshark-tsv":
 		return ParseTSharkTSV(raw, pc)
+	case "mcp-diff":
+		return ParseMCPDiff(raw, pc)
+	case "yara":
+		return ParseYARA(raw, pc)
+	case "ocsf-jsonl":
+		return ParseOCSFJSONL(raw, pc)
 	case "casegraph-jsonl":
 		return ParseGenericJSONL(raw, pc)
 	default:

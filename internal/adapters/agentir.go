@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -41,7 +42,7 @@ func ParseAgentIRLeakcheck(raw []byte, pc ParseContext) (store.GraphDelta, error
 	for _, ex := range rep.Exposures {
 		src := resolveSourcePath(ex.SourceFile, pc)
 		sha := pc.resolveEvidenceHash(ex.SourceFile, raw)
-		fp := strings.TrimSpace(ex.Fingerprint)
+		fp := redact.CanonicalSecretFP(ex.Fingerprint)
 		if fp == "" {
 			continue
 		}
