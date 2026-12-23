@@ -1,10 +1,14 @@
 package export
 
 import (
+	"bytes"
+	"io"
+	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/h4-labs/casegraph/internal/store"
+	"gopkg.in/yaml.v3"
 )
 
 func TestToSigmaYAML(t *testing.T) {
@@ -38,5 +42,46 @@ func TestToSigmaYAML(t *testing.T) {
 		if strings.Contains(s, ban) {
 			t.Fatalf("unexpected noisy observable %q in Sigma YAML:\n%s", ban, s)
 		}
+	}
+
+	// Strict multi-document Sigma v2 structural validation.
+	reUUID := regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
+	validLevels := map[string]bool{"informational": true, "low": true, "medium": true, "high": true, "critical": true}
+	dec := yaml.NewDecoder(bytes.NewReader(out))
+	docs := 0
+	for {
+		var r sigmaRule
+		err := dec.Decode(&r)
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatalf("invalid YAML doc %d: %v", docs, err)
+		}
+		docs++
+		if !reUUID.MatchString(r.ID) {
+			t.Fatalf("doc %d invalid UUIDv5 id: %q", docs, r.ID)
+		}
+		if r.Title == "" || r.Description == "" || len(r.Logsource) == 0 || len(r.FalsePositives) == 0 {
+			t.Fatalf("doc %d missing required Sigma metadata: %+v", docs, r)
+		}
+		if !validLevels[r.Level] {
+			t.Fatalf("doc %d invalid Sigma level: %q", docs, r.Level)
+		}
+		cond, _ := r.Detection["condition"].(string)
+		if cond == "" {
+			t.Fatalf("doc %d missing detection.condition", docs)
+		}
+		if _, ok := r.Detection[cond]; !ok {
+			t.Fatalf("doc %d detection.condition %q does not match a selection key: %+v", docs, cond, r.Detection)
+		}
+		for _, tag := range r.Tags {
+			if strings.Contains(tag, "_") {
+				t.Fatalf("doc %d Sigma tag must use hyphens, not underscores: %q", docs, tag)
+			}
+		}
+	}
+	if docs != 4 {
+		t.Fatalf("expected 4 Sigma rule docs, got %d", docs)
 	}
 }

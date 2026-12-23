@@ -126,6 +126,18 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
   .wrap { overflow-wrap:anywhere; }
   footer { margin-top:26px; padding-top:12px; border-top:1px solid var(--border); color:var(--muted); font:11.5px ui-monospace,monospace; }
   @media (max-width:900px) { .hero { grid-template-columns:1fr 1fr; } }
+  @media print {
+    :root { color-scheme:light; --bg:#ffffff; --card:#ffffff; --alt:#f4f6f9; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --accent:#0369a1; }
+    body { padding:12px; max-width:none; }
+    .kpi.collapse { background:#f0f9ff; border-color:#0369a1; }
+    .chain-card, .tbl-scroll, .blind-box { break-inside:avoid; }
+    .blind-box { background:#fff7ed; border-color:#c2410c; color:#7c2d12; }
+    .svg-scroll { overflow:visible; background:#ffffff; }
+    .chain-card svg rect[fill="#131722"] { fill:#f8fafc; stroke:#94a3b8; }
+    .chain-card svg text[fill="#e5e9f2"] { fill:#0f172a; }
+    .chain-card svg text[fill="#93a0b8"] { fill:#475569; }
+    .badge { color:#ffffff; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
 </style>
 </head>
 <body>
@@ -218,7 +230,7 @@ var htmlTmpl = template.Must(template.New("report").Parse(`<!doctype html>
           <line x1="{{$n.ArrowX1}}" y1="34" x2="{{$n.ArrowX2}}" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
           <path d="M {{$n.ArrowX2}} 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
         {{end}}
-        <rect x="{{$n.X}}" y="12" width="146" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
+        <rect x="{{$n.X}}" y="12" width="138" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
         <rect x="{{$n.X}}" y="12" width="4" height="44" rx="2" fill="{{$n.Color}}"/>
         <text x="{{$n.X}}" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">{{$n.Kind}}</text>
         <text x="{{$n.X}}" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">{{$n.Label}}</text>
@@ -284,24 +296,24 @@ func ToHTML(snap store.Snapshot, version string) ([]byte, error) {
 					lbl = last
 				}
 			}
-			if len(lbl) > 19 {
-				lbl = lbl[:18] + "…"
+			if len(lbl) > 17 {
+				lbl = lbl[:16] + "…"
 			}
 			col := kindColors[kind]
 			if col == "" {
 				col = "#93a0b8"
 			}
-			x := 6 + i*164
+			x := 6 + i*154
 			svgNodes = append(svgNodes, htmlChainSVGNode{
 				X:       x,
-				ArrowX1: x - 18,
+				ArrowX1: x - 16,
 				ArrowX2: x - 1,
 				Kind:    kind,
 				Label:   lbl,
 				Color:   col,
 			})
 		}
-		w := 12 + len(svgNodes)*164
+		w := 12 + len(svgNodes)*154
 		if w < 200 {
 			w = 200
 		}
