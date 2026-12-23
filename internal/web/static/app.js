@@ -30,11 +30,12 @@ let state = {
   skills: [],
   plan: [],
   correlations: [],
+  chains: null,
   timeline: [],
   attack: [],
   nodeById: new Map(),
   highlightNodeIds: new Set(),
-  view: "investigation",
+  view: "chains",
 };
 
 function el(tag, attrs, text) {
@@ -130,6 +131,7 @@ function renderMetrics(snap) {
     ["Edges", s.edge_count],
     ["Runs", s.run_count],
     ["Facts", s.fact_count],
+    ["Chains", state.chains ? state.chains.chain_count : 0],
     ["Correlations", state.correlations.length],
     ["ATT&CK", state.attack.length],
     ["CRITICAL", (s.facts_by_severity || {}).CRITICAL || 0],
@@ -442,9 +444,107 @@ function renderSkills() {
   wrap.appendChild(table);
 }
 
+function renderChains() {
+  const wrap = document.getElementById("chains-wrap");
+  if (!wrap) return;
+  wrap.textContent = "";
+  const rep = state.chains;
+  if (!rep || !rep.chains || !rep.chains.length) {
+    wrap.appendChild(el("p", { class: "mono" }, "No actionable attack chains computed yet."));
+    return;
+  }
+
+  const hero = el("div", { class: "collapse-hero" });
+  const left = el("div");
+  left.appendChild(el("strong", null, `${rep.raw_fact_count} facts \u2192 ${rep.chain_count} chains (${rep.compression_percent}% collapsed)`));
+  left.appendChild(el("div", { class: "chain-meta", style: "margin:2px 0 0 0" }, `${rep.correlated_chains} correlated multi-tool chain(s) \u00b7 max severity: ${rep.max_chain_severity}`));
+  hero.appendChild(left);
+  wrap.appendChild(hero);
+
+  if (rep.choke_points && rep.choke_points.length) {
+    wrap.appendChild(el("h3", null, "Choke-Point Remediation Priority"));
+    const table = el("table");
+    const hr = el("tr");
+    for (const h of ["Observable", "Kind", "High/Crit", "Chains", "Collectors", "Action"]) hr.appendChild(el("th", null, h));
+    table.appendChild(el("thead")).appendChild(hr);
+    const tb = el("tbody");
+    for (const cp of rep.choke_points) {
+      const tr = el("tr", { class: "clickable" });
+      tr.appendChild(el("td", { class: "mono" }, cp.label));
+      tr.appendChild(el("td", { class: "mono" }, cp.kind));
+      tr.appendChild(el("td", { class: "mono" }, `${cp.disconnected_high_crit} / ${cp.fact_count}`));
+      tr.appendChild(el("td", { class: "mono" }, cp.chain_count));
+      tr.appendChild(el("td", { class: "mono" }, (cp.collectors || []).join(", ")));
+      tr.appendChild(el("td", null, cp.action));
+      tr.addEventListener("click", () => {
+        inspect(`Choke Point (${cp.kind})`, [
+          ["Key", cp.key],
+          ["Disconnects", `${cp.disconnected_high_crit} high/crit fact(s)`],
+          ["Collectors", (cp.collectors || []).join(", ")],
+          ["Remediation", cp.action],
+        ]);
+        runTrace(`${cp.kind}:${cp.key}`);
+      });
+      tb.appendChild(tr);
+    }
+    table.appendChild(tb);
+    wrap.appendChild(table);
+  }
+
+  wrap.appendChild(el("h3", null, `Ranked Attack Chains (${rep.chains.length})`));
+  for (const ch of rep.chains) {
+    const card = el("div", { class: ch.correlated ? "chain-card correlated" : "chain-card" });
+    const head = el("div", { class: "chain-head" });
+    const title = el("div", { class: "chain-title" });
+    title.appendChild(el("span", { class: `sev sev-${ch.severity}` }, ch.severity));
+    title.appendChild(document.createTextNode(` ${ch.id} \u2014 ${ch.title}`));
+    if (ch.correlated) title.appendChild(el("span", { class: "pill" }, "CORRELATED"));
+    head.appendChild(title);
+    head.appendChild(el("span", { class: "mono" }, `score=${ch.score}`));
+    card.appendChild(head);
+    const techs = (ch.techniques || []).map((t) => t.id).join(", ");
+    card.appendChild(el("div", { class: "chain-meta" }, `${ch.summary} \u00b7 collectors=[${(ch.collectors || []).join(", ")}]${techs ? " \u00b7 ATT&CK=[" + techs + "]" : ""}`));
+
+    const steps = ch.path_steps || [];
+    if (steps.length) {
+      const sw = el("div", { class: "chain-svg-wrap" });
+      const width = Math.max(220, 16 + steps.length * 188);
+      const svg = svgEl("svg", { width, height: 68, viewBox: `0 0 ${width} 68` });
+      steps.forEach((st, i) => {
+        const ci = st.indexOf(":");
+        const kind = ci > 0 ? st.slice(0, ci) : "node";
+        const lbl = ci > 0 ? st.slice(ci + 1) : st;
+        const x = 8 + i * 188;
+        if (i > 0) {
+          svg.appendChild(svgEl("line", { x1: x - 20, y1: 34, x2: x - 2, y2: 34, stroke: "#5fa8d3", "stroke-width": 1.6 }));
+          svg.appendChild(svgEl("path", { d: `M ${x - 2} 34 l -5 -3.5 l 0 7 z`, fill: "#5fa8d3" }));
+        }
+        const g = svgEl("g", { class: "graph-node" });
+        g.appendChild(svgEl("rect", { x, y: 12, width: 168, height: 44 }));
+        g.appendChild(svgEl("rect", { x, y: 12, width: 4, height: 44, fill: KIND_COLORS[kind] || "#94a3b8", stroke: "none" }));
+        g.appendChild(svgEl("text", { x: x + 12, y: 29, class: "graph-sub" }, kind));
+        g.appendChild(svgEl("text", { x: x + 12, y: 45, class: "graph-label" }, clip(lbl, 20)));
+        g.addEventListener("click", () => {
+          inspect(`${ch.id} (${kind})`, [
+            ["Step", st],
+            ["Chain Score", ch.score],
+            ["Facts", (ch.facts || []).map((f) => `[${f.severity}] ${f.rule_id}`).join("\n")],
+          ]);
+          runTrace(`${kind}:${lbl}`);
+        });
+        svg.appendChild(g);
+      });
+      sw.appendChild(svg);
+      card.appendChild(sw);
+    }
+    wrap.appendChild(card);
+  }
+}
+
 function renderAll() {
   if (!state.snap) return;
   renderMetrics(state.snap);
+  renderChains();
   renderInvestigationGraph(state.snap);
   renderEntityGraph(state.snap);
   renderCorrelations();
@@ -455,11 +555,12 @@ function renderAll() {
 }
 
 async function boot() {
-  const [snapRes, skillsRes, planRes, corrRes, tlRes, attRes] = await Promise.all([
+  const [snapRes, skillsRes, planRes, corrRes, chainsRes, tlRes, attRes] = await Promise.all([
     fetch("/api/snapshot"),
     fetch("/api/skills"),
     fetch("/api/plan"),
     fetch("/api/correlations"),
+    fetch("/api/chains"),
     fetch("/api/timeline"),
     fetch("/api/attack"),
   ]);
@@ -468,6 +569,7 @@ async function boot() {
   state.skills = await skillsRes.json();
   state.plan = (await planRes.json()).recommendations || [];
   state.correlations = (await corrRes.json()).correlations || [];
+  state.chains = await chainsRes.json();
   state.timeline = (await tlRes.json()).events || [];
   state.attack = (await attRes.json()).techniques || [];
 

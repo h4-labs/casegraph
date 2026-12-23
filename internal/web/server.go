@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/h4-labs/casegraph/internal/attack"
+	"github.com/h4-labs/casegraph/internal/chains"
 	"github.com/h4-labs/casegraph/internal/export"
 	"github.com/h4-labs/casegraph/internal/planner"
 	"github.com/h4-labs/casegraph/internal/skill"
@@ -112,6 +113,15 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			corr = []store.Fact{}
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"correlations": corr})
+	})
+
+	mux.HandleFunc("GET /api/chains", func(w http.ResponseWriter, r *http.Request) {
+		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		if err != nil {
+			writeJSONError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, chains.Analyze(snap))
 	})
 
 	mux.HandleFunc("GET /api/timeline", func(w http.ResponseWriter, r *http.Request) {
@@ -279,6 +289,24 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Type", "application/stix+json; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.stix.json"`)
 			_, _ = w.Write(b)
+		case "opengraph", "bloodhound":
+			b, err := export.ToBloodHoundOpenGraph(snap)
+			if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Header().Set("Content-Disposition", `attachment; filename="bloodhound-opengraph.json"`)
+			_, _ = w.Write(b)
+		case "navigator", "attack-navigator":
+			b, err := export.ToATTACKNavigatorLayer(snap)
+			if err != nil {
+				writeJSONError(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Header().Set("Content-Disposition", `attachment; filename="attack-navigator.json"`)
+			_, _ = w.Write(b)
 		case "dot":
 			w.Header().Set("Content-Type", "text/vnd.graphviz; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph.dot"`)
@@ -297,7 +325,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			w.Header().Set("Content-Disposition", `attachment; filename="casegraph-report.html"`)
 			_, _ = w.Write(b)
 		default:
-			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, stix, dot, md, html)")
+			writeJSONError(w, http.StatusBadRequest, "unsupported export format (use json, sarif, ocsf, stix, opengraph, navigator, dot, md, html)")
 		}
 	})
 
