@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: |
+          files=$(gofmt -l .)
+          if [ -n "$files" ]; then echo "gofmt required:"; echo "$files"; exit 1; fi
+      - name: go vet
+        run: go vet ./...
+      - name: test with race detector
+        run: go test -race -cover ./...
+      - name: static build linux/amd64
+        env:
+          CGO_ENABLED: "0"
+        run: go build -trimpath -o /tmp/casegraph ./cmd/casegraph
+      - name: validate embedded YAML skills
+        run: /tmp/casegraph skills validate
+
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: build and test on Windows
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go test ./...
+          go build -trimpath -o casegraph.exe ./cmd/casegraph
+          .\casegraph.exe skills validate
