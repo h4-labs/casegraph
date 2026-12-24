@@ -54,6 +54,14 @@ In a single-host real-world IR case covering one incident window, connecting fac
 
 *(44 of the 81 clusters contain a single fact, so within-cluster collapse is `0.0%` for those.)*
 
-## Actionable Implication
+## Actionable Implication & Implemented Fix
 
-Do not report the naive `647 -> 2 (99%)` headline without time-window context. The next architectural improvement for `casegraph` is scoping `chains.Analyze` edges by a configurable temporal window (plus denylisting generic OS interpreter `process` nodes such as `powershell.exe` / `notepad.exe` from acting as cross-incident bridges).
+Do not report the naive `647 -> 2 (99%)` headline without time-window context. **`chains.AnalyzeWithOptions`** (with `--window`, default `24h`, and generic OS interpreter bridge denylisting for `powershell.exe`, `cmd.exe`, `notepad.exe`, `bash`, `python3`, etc.) was implemented and re-measured on the exact same `311`-file / `647`-fact corpus:
+
+| Configuration | Chains | Global Collapse | `cluster_chain_pairs` (`gap>6h`) | Honest Dated Collapse | Over-Merged Chains |
+|---|---:|---:|---:|---:|---:|
+| Before (`--window 0 --allow-generic-bridges`) | `2` | `99%` | `81` | `78.0%` | **`1`** (`CHAIN-01` merged `79` clusters) |
+| Default (`--window 24h`, bridges blocked) | `68` | `89%` | `84` | `77.2%` | `11` (events 6h–24h apart) |
+| Strict (`--window 6h`, bridges blocked) | **`83`** | **`87%`** | `84` | **`77.2%`** | **`0`** |
+
+Raw post-fix JSON artifacts: [`evtx_cluster_metrics_after_24h_2026-12-23.json`](evtx_cluster_metrics_after_24h_2026-12-23.json) and [`evtx_cluster_metrics_after_6h_2026-12-23.json`](evtx_cluster_metrics_after_6h_2026-12-23.json).
