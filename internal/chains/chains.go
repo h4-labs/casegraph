@@ -2,12 +2,63 @@ package chains
 
 import (
 	"fmt"
+	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/h4-labs/casegraph/internal/attack"
 	"github.com/h4-labs/casegraph/internal/store"
+	"github.com/h4-labs/casegraph/internal/timeline"
 )
+
+// Options controls chain-clustering boundaries.
+type Options struct {
+	// Window bounds the maximum timestamp gap allowed when linking dated facts
+	// through a shared observable or edge. Zero disables time-window splitting.
+	Window time.Duration
+	// AllowGenericBridges lets common OS shells/interpreters (powershell.exe,
+	// cmd.exe, notepad.exe, bash, python3, etc.) act as transitive merge bridges.
+	AllowGenericBridges bool
+}
+
+// DefaultWindow is the default session gap for Analyze (matches timeline clustering).
+const DefaultWindow = 24 * time.Hour
+
+// genericBridgeProcesses are ubiquitous OS binaries/interpreters that should
+// remain visible on chains without transitively fusing unrelated incidents.
+var genericBridgeProcesses = map[string]bool{
+	"powershell.exe": true, "pwsh.exe": true, "pwsh": true,
+	"cmd.exe": true, "notepad.exe": true, "conhost.exe": true,
+	"svchost.exe": true, "rundll32.exe": true, "regsvr32.exe": true,
+	"reg.exe": true, "sc.exe": true, "explorer.exe": true,
+	"wscript.exe": true, "cscript.exe": true, "mshta.exe": true,
+	"taskhostw.exe": true, "wmiprvse.exe": true, "services.exe": true,
+	"lsass.exe": true, "dllhost.exe": true, "msiexec.exe": true,
+	"bash": true, "sh": true, "zsh": true, "dash": true,
+	"python": true, "python3": true, "node": true, "curl": true, "wget": true,
+}
+
+func isGenericBridge(n store.Node, allow bool) bool {
+	if n.Kind == "event" {
+		return true
+	}
+	if allow || n.Kind != "process" {
+		return false
+	}
+	base := strings.ToLower(strings.TrimSpace(filepath.Base(strings.ReplaceAll(n.Key, `\`, "/"))))
+	lbl := strings.ToLower(strings.TrimSpace(filepath.Base(strings.ReplaceAll(n.Label, `\`, "/"))))
+	return genericBridgeProcesses[base] || genericBridgeProcesses[lbl]
+}
+
+func isStrongObservable(kind string) bool {
+	switch kind {
+	case "secret_fp", "hash", "cve", "package", "domain", "ip", "file", "electron_app", "workflow", "agent_session":
+		return true
+	default:
+		return false
+	}
+}
 
 // Chain represents one connected multi-fact attack/exposure chain derived strictly
 // from physical shared observables and directed edges (never gluing unrelated
@@ -95,8 +146,13 @@ func sevWeight(s string) int {
 }
 
 // Analyze collapses individual facts into semantically distinct connected attack chains
-// and computes bridge-weighted choke-point remediation priorities.
+// using DefaultWindow (24h) and blocking generic OS binaries from bridging unrelated incidents.
 func Analyze(snap store.Snapshot) Report {
+	return AnalyzeWithOptions(snap, Options{Window: DefaultWindow})
+}
+
+// AnalyzeWithOptions collapses facts with explicit temporal-window and bridge controls.
+func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 	rep := Report{
 		RawFactCount:     len(snap.Facts),
 		MaxChainSeverity: "INFO",
@@ -154,26 +210,102 @@ func Analyze(snap store.Snapshot) Report {
 		}
 	}
 
+	factTS := make([]time.Time, len(actionable))
+	hasTS := make([]bool, len(actionable))
+	for i, f := range actionable {
+		if t, ok := timeline.ParseTimestamp(f.ObservedAt); ok {
+			factTS[i] = t
+			hasTS[i] = true
+		}
+	}
+
+	canBridge := func(a, b int, strong bool) bool {
+		if opts.Window <= 0 {
+			return true
+		}
+		if hasTS[a] && hasTS[b] {
+			d := factTS[a].Sub(factTS[b])
+			if d < 0 {
+				d = -d
+			}
+			return d <= opts.Window
+		}
+		return strong
+	}
+
 	nodeToFacts := map[int64][]int{}
 	for i, f := range actionable {
 		for _, nid := range f.LinkedNodeIDs {
-			// Skip generic event IDs so unrelated records cannot accidentally bridge.
-			if n, ok := nodeByID[nid]; ok && n.Kind == "event" {
+			n, ok := nodeByID[nid]
+			if !ok || isGenericBridge(n, opts.AllowGenericBridges) {
 				continue
 			}
 			nodeToFacts[nid] = append(nodeToFacts[nid], i)
 		}
 	}
-	for _, idxs := range nodeToFacts {
-		for i := 1; i < len(idxs); i++ {
-			union(idxs[0], idxs[i])
+	for nid, idxs := range nodeToFacts {
+		n := nodeByID[nid]
+		strong := isStrongObservable(n.Kind)
+		if opts.Window <= 0 {
+			for i := 1; i < len(idxs); i++ {
+				union(idxs[0], idxs[i])
+			}
+			continue
+		}
+		var dated, undated []int
+		for _, idx := range idxs {
+			if hasTS[idx] {
+				dated = append(dated, idx)
+			} else {
+				undated = append(undated, idx)
+			}
+		}
+		sort.Slice(dated, func(i, j int) bool { return factTS[dated[i]].Before(factTS[dated[j]]) })
+		for i := 1; i < len(dated); i++ {
+			if factTS[dated[i]].Sub(factTS[dated[i-1]]) <= opts.Window {
+				union(dated[i-1], dated[i])
+			}
+		}
+		if strong {
+			for i := 1; i < len(undated); i++ {
+				union(undated[0], undated[i])
+			}
+			if len(undated) > 0 && len(dated) > 0 {
+				union(undated[0], dated[0])
+			}
 		}
 	}
 	for _, ed := range snap.Edges {
+		srcNode, okS := nodeByID[ed.SrcNodeID]
+		dstNode, okD := nodeByID[ed.DstNodeID]
+		if !okS || !okD || isGenericBridge(srcNode, opts.AllowGenericBridges) || isGenericBridge(dstNode, opts.AllowGenericBridges) {
+			continue
+		}
 		srcFacts := nodeToFacts[ed.SrcNodeID]
 		dstFacts := nodeToFacts[ed.DstNodeID]
-		if len(srcFacts) > 0 && len(dstFacts) > 0 {
+		if len(srcFacts) == 0 || len(dstFacts) == 0 {
+			continue
+		}
+		strong := isStrongObservable(srcNode.Kind) && isStrongObservable(dstNode.Kind)
+		if opts.Window <= 0 {
 			union(srcFacts[0], dstFacts[0])
+			continue
+		}
+		// Match pairs within the time window (bounded scan for very high-degree hub nodes).
+		sLimit := len(srcFacts)
+		if sLimit > 64 {
+			sLimit = 64
+		}
+		dLimit := len(dstFacts)
+		if dLimit > 64 {
+			dLimit = 64
+		}
+		for _, si := range srcFacts[:sLimit] {
+			for _, di := range dstFacts[:dLimit] {
+				if canBridge(si, di, strong) {
+					union(si, di)
+				}
+			}
 		}
 	}
 

@@ -128,6 +128,8 @@ func cmdChains(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
 	format := fs.String("format", "text", "Output format: text or json")
+	window := fs.Duration("window", chains.DefaultWindow, "Max gap between dated facts bridged via shared observables (0 disables)")
+	allowGeneric := fs.Bool("allow-generic-bridges", false, "Allow generic OS binaries (powershell.exe, cmd.exe, notepad.exe, etc.) to bridge chains")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -148,7 +150,7 @@ func cmdChains(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "chains: %v\n", err)
 		return 1
 	}
-	rep := chains.Analyze(snap)
+	rep := chains.AnalyzeWithOptions(snap, chains.Options{Window: *window, AllowGenericBridges: *allowGeneric})
 	if strings.EqualFold(*format, "json") {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
@@ -176,6 +178,8 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	skillsDir := fs.String("skills-dir", "", "Optional directory of additional YAML skills")
 	corrDir := fs.String("correlations-dir", "", "Optional directory of additional YAML correlation rules")
 	failOn := fs.String("fail-on-chain", "", "Exit 1 if any correlated chain (or new finding with --baseline) meets/exceeds CRITICAL, HIGH, MEDIUM, or LOW")
+	window := fs.Duration("window", chains.DefaultWindow, "Max gap between dated facts bridged via shared observables (0 disables)")
+	allowGeneric := fs.Bool("allow-generic-bridges", false, "Allow generic OS binaries (powershell.exe, cmd.exe, notepad.exe, etc.) to bridge chains")
 	if err := fs.Parse(reorderAutoArgs(args)); err != nil {
 		return 2
 	}
@@ -589,7 +593,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 
-	rep := chains.Analyze(snap)
+	rep := chains.AnalyzeWithOptions(snap, chains.Options{Window: *window, AllowGenericBridges: *allowGeneric})
 
 	var diffRep *diff.Report
 	if *baselinePath != "" {
@@ -832,6 +836,7 @@ func reorderAutoArgs(args []string) []string {
 		"--skills-dir": true, "-skills-dir": true,
 		"--correlations-dir": true, "-correlations-dir": true,
 		"--fail-on-chain": true, "-fail-on-chain": true,
+		"--window": true, "-window": true,
 	}
 	for i := 0; i < len(args); i++ {
 		a := args[i]

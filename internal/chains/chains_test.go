@@ -3,6 +3,7 @@ package chains
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/h4-labs/casegraph/internal/store"
 )
@@ -67,5 +68,37 @@ func TestAnalyzeChainsAndChokePoints(t *testing.T) {
 	rep2 := Analyze(snap2)
 	if rep2.ChainCount != 3 {
 		t.Fatalf("expected 3 separate chains (CORR-003 must not fuse domains), got %d: %+v", rep2.ChainCount, rep2.Chains)
+	}
+}
+
+func TestTemporalWindowAndGenericBridgeSplitting(t *testing.T) {
+	sha := strings.Repeat("b", 64)
+	snap := store.Snapshot{
+		Nodes: []store.Node{
+			{ID: 1, Kind: "host", Key: "MSEDGEWIN10", Label: "MSEDGEWIN10"},
+			{ID: 2, Kind: "process", Key: `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`, Label: "powershell.exe"},
+			{ID: 3, Kind: "secret_fp", Key: "1abd370979ca", Label: "1abd370979ca"},
+		},
+		Facts: []store.Fact{
+			// Two events on the same host 2 years apart must split under 6h/24h windows.
+			{ID: 1, SkillID: "hayabusa", RuleID: "H-1", Severity: "HIGH", Title: "2019 alert", SourcePath: "a.evtx", EvidenceSHA256: sha, AnchorRef: "1", ObservedAt: "2019-05-18T17:16:16Z", LinkedNodeIDs: []int64{1}},
+			{ID: 2, SkillID: "hayabusa", RuleID: "H-2", Severity: "HIGH", Title: "2021 alert", SourcePath: "b.evtx", EvidenceSHA256: sha, AnchorRef: "2", ObservedAt: "2021-10-21T16:27:12Z", LinkedNodeIDs: []int64{1}},
+			// Generic powershell.exe at the same timestamp must NOT bridge unrelated facts.
+			{ID: 3, SkillID: "hayabusa", RuleID: "H-3", Severity: "MEDIUM", Title: "ps A", SourcePath: "c.evtx", EvidenceSHA256: sha, AnchorRef: "3", ObservedAt: "2026-12-23T10:00:00Z", LinkedNodeIDs: []int64{2}},
+			{ID: 4, SkillID: "hayabusa", RuleID: "H-4", Severity: "MEDIUM", Title: "ps B", SourcePath: "d.evtx", EvidenceSHA256: sha, AnchorRef: "4", ObservedAt: "2026-12-23T10:01:00Z", LinkedNodeIDs: []int64{2}},
+			// Undated agentir secret_fp + dated agenttap secret_fp MUST still correlate.
+			{ID: 5, SkillID: "agentir-leakcheck", RuleID: "AGENTIR-GITHUB_PAT", Severity: "CRITICAL", Title: "deleted key", SourcePath: ".claude/history.jsonl", EvidenceSHA256: sha, AnchorRef: "5", LinkedNodeIDs: []int64{3}},
+			{ID: 6, SkillID: "agenttap", RuleID: "SCAN-SEC-001", Severity: "CRITICAL", Title: "wire leak", SourcePath: "ocsf.jsonl", EvidenceSHA256: sha, AnchorRef: "6", ObservedAt: "2026-12-23T11:00:00Z", LinkedNodeIDs: []int64{3}},
+		},
+	}
+
+	scoped := AnalyzeWithOptions(snap, Options{Window: 6 * time.Hour})
+	if scoped.ChainCount != 5 {
+		t.Fatalf("expected 5 chains (2019 split from 2021, ps A/B split, secret_fp joined), got %d: %+v", scoped.ChainCount, scoped.Chains)
+	}
+	// Disabling window and allowing generic bridges collapses back to 3 chains.
+	unbounded := AnalyzeWithOptions(snap, Options{Window: 0, AllowGenericBridges: true})
+	if unbounded.ChainCount != 3 {
+		t.Fatalf("expected 3 chains when unbounded+allowGenericBridges, got %d", unbounded.ChainCount)
 	}
 }
