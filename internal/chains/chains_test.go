@@ -102,3 +102,34 @@ func TestTemporalWindowAndGenericBridgeSplitting(t *testing.T) {
 		t.Fatalf("expected 3 chains when unbounded+allowGenericBridges, got %d", unbounded.ChainCount)
 	}
 }
+
+func TestHighDegreeHubEdgeTwoPointerJoin(t *testing.T) {
+	sha := strings.Repeat("c", 64)
+	nodes := []store.Node{
+		{ID: 1, Kind: "host", Key: "HUB-01", Label: "HUB-01"},
+		{ID: 2, Kind: "domain", Key: "c2.example", Label: "c2.example"},
+	}
+	edges := []store.Edge{{ID: 1, SrcNodeID: 1, Rel: "contacted", DstNodeID: 2}}
+	var facts []store.Fact
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	// 75 earlier events on HUB-01 separated by 2 days each (must NOT drop fact #76!).
+	for i := 0; i < 75; i++ {
+		facts = append(facts, store.Fact{
+			ID: int64(i + 1), SkillID: "hayabusa", RuleID: "H", Severity: "LOW",
+			Title: "old", SourcePath: "old.evtx", EvidenceSHA256: sha,
+			AnchorRef:     "a",
+			ObservedAt:    base.Add(time.Duration(i*48) * time.Hour).Format(time.RFC3339),
+			LinkedNodeIDs: []int64{1},
+		})
+	}
+	hitTS := base.Add(200 * 24 * time.Hour)
+	facts = append(facts,
+		store.Fact{ID: 76, SkillID: "hayabusa", RuleID: "H-HIT", Severity: "HIGH", Title: "hub hit", SourcePath: "h.evtx", EvidenceSHA256: sha, AnchorRef: "b", ObservedAt: hitTS.Format(time.RFC3339), LinkedNodeIDs: []int64{1}},
+		store.Fact{ID: 77, SkillID: "suricata-eve", RuleID: "S-HIT", Severity: "HIGH", Title: "net hit", SourcePath: "eve.json", EvidenceSHA256: sha, AnchorRef: "c", ObservedAt: hitTS.Add(5 * time.Minute).Format(time.RFC3339), LinkedNodeIDs: []int64{2}},
+	)
+	rep := AnalyzeWithOptions(store.Snapshot{Nodes: nodes, Edges: edges, Facts: facts}, Options{Window: 6 * time.Hour})
+	// 75 isolated old chains + 1 joined chain (facts 76+77) = 76 chains total.
+	if rep.ChainCount != 76 {
+		t.Fatalf("expected 76 chains (fact #76+#77 joined across >64 hub node), got %d", rep.ChainCount)
+	}
+}

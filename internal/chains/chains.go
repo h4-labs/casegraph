@@ -219,20 +219,6 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 		}
 	}
 
-	canBridge := func(a, b int, strong bool) bool {
-		if opts.Window <= 0 {
-			return true
-		}
-		if hasTS[a] && hasTS[b] {
-			d := factTS[a].Sub(factTS[b])
-			if d < 0 {
-				d = -d
-			}
-			return d <= opts.Window
-		}
-		return strong
-	}
-
 	nodeToFacts := map[int64][]int{}
 	for i, f := range actionable {
 		for _, nid := range f.LinkedNodeIDs {
@@ -243,6 +229,8 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 			nodeToFacts[nid] = append(nodeToFacts[nid], i)
 		}
 	}
+	nodeDated := make(map[int64][]int, len(nodeToFacts))
+	nodeUndated := make(map[int64][]int)
 	for nid, idxs := range nodeToFacts {
 		n := nodeByID[nid]
 		strong := isStrongObservable(n.Kind)
@@ -261,6 +249,8 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 			}
 		}
 		sort.Slice(dated, func(i, j int) bool { return factTS[dated[i]].Before(factTS[dated[j]]) })
+		nodeDated[nid] = dated
+		nodeUndated[nid] = undated
 		for i := 1; i < len(dated); i++ {
 			if factTS[dated[i]].Sub(factTS[dated[i-1]]) <= opts.Window {
 				union(dated[i-1], dated[i])
@@ -291,20 +281,35 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 			union(srcFacts[0], dstFacts[0])
 			continue
 		}
-		// Match pairs within the time window (bounded scan for very high-degree hub nodes).
-		sLimit := len(srcFacts)
-		if sLimit > 64 {
-			sLimit = 64
+		// Exact two-pointer sweep over timestamp-sorted fact slices: O(N + M),
+		// never dropping matches on high-degree hub nodes.
+		sDated, dDated := nodeDated[ed.SrcNodeID], nodeDated[ed.DstNodeID]
+		i, j := 0, 0
+		for i < len(sDated) && j < len(dDated) {
+			st, dt := factTS[sDated[i]], factTS[dDated[j]]
+			diff := st.Sub(dt)
+			if diff < 0 {
+				diff = -diff
+			}
+			if diff <= opts.Window {
+				union(sDated[i], dDated[j])
+			}
+			if st.Before(dt) {
+				i++
+			} else {
+				j++
+			}
 		}
-		dLimit := len(dstFacts)
-		if dLimit > 64 {
-			dLimit = 64
-		}
-		for _, si := range srcFacts[:sLimit] {
-			for _, di := range dstFacts[:dLimit] {
-				if canBridge(si, di, strong) {
-					union(si, di)
-				}
+		if strong {
+			sUn, dUn := nodeUndated[ed.SrcNodeID], nodeUndated[ed.DstNodeID]
+			if len(sUn) > 0 && len(dUn) > 0 {
+				union(sUn[0], dUn[0])
+			}
+			if len(sUn) > 0 && len(dDated) > 0 {
+				union(sUn[0], dDated[0])
+			}
+			if len(dUn) > 0 && len(sDated) > 0 {
+				union(dUn[0], sDated[0])
 			}
 		}
 	}
