@@ -323,6 +323,7 @@ func ListenAndServe(ctx context.Context, cfg Config) error {
 		Addr:              cfg.Addr,
 		Handler:           h,
 		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       120 * time.Second,
 	}
 	errCh := make(chan error, 1)
 	go func() {

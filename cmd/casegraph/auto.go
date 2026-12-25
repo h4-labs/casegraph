@@ -370,6 +370,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 
 	// 2. Content-sniff every file and auto-import recognized tool reports.
 	importedParsers := map[string]bool{}
+	importedSARIFTools := map[string]bool{}
 	files := discoverCandidateFiles(target, 5000)
 	for _, fp := range files {
 		if isWithinDir(fp, *outDir) {
@@ -435,6 +436,24 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 			continue
 		}
 		importedParsers[res.ParserID] = true
+		if res.ParserID == "sarif" {
+			var probe struct {
+				Runs []struct {
+					Tool struct {
+						Driver struct {
+							Name string `json:"name"`
+						} `json:"driver"`
+					} `json:"tool"`
+				} `json:"runs"`
+			}
+			if json.Unmarshal(raw, &probe) == nil {
+				for _, rn := range probe.Runs {
+					if name := strings.ToLower(strings.TrimSpace(rn.Tool.Driver.Name)); name != "" {
+						importedSARIFTools[name] = true
+					}
+				}
+			}
+		}
 		fmt.Fprintf(stdout, "[AUTO-IMPORT] %-16s (%s) nodes=%d edges=%d facts=%d\n", res.ParserID, filepath.Base(fp), n, e, f)
 	}
 
@@ -454,7 +473,14 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		specs, serr := loadSpecs(*skillsDir)
 		if serr == nil {
 			for _, sp := range specs {
-				if sp.Builtin || (allowSkills != nil && !allowSkills[sp.ID]) || importedParsers[sp.Parser] {
+				if sp.Builtin || (allowSkills != nil && !allowSkills[sp.ID]) {
+					continue
+				}
+				if sp.Parser == "sarif" {
+					if importedSARIFTools[strings.ToLower(sp.ID)] {
+						continue
+					}
+				} else if importedParsers[sp.Parser] {
 					continue
 				}
 				if sp.ResolveBinary() == "" {
@@ -614,7 +640,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 
 	var diffRep *diff.Report
 	if *baselinePath != "" {
-		bs, berr := store.Open(*baselinePath)
+		bs, berr := store.OpenReadOnly(*baselinePath)
 		if berr != nil {
 			fmt.Fprintf(stderr, "auto: baseline open: %v\n", berr)
 			return 1
