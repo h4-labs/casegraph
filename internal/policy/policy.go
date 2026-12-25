@@ -133,7 +133,10 @@ func Apply(snap store.Snapshot, p Policy, now time.Time) (store.Snapshot, AuditR
 			sp := filepath.ToSlash(strings.ToLower(f.SourcePath))
 			for _, pe := range paths {
 				pat := filepath.ToSlash(strings.ToLower(strings.TrimSpace(pe.Value)))
-				if matched, _ := filepath.Match(pat, filepath.Base(sp)); matched || strings.Contains(sp, pat) {
+				if pat == "" {
+					continue
+				}
+				if matchPolicyPath(sp, pat) {
 					drop = true
 					break
 				}
@@ -169,4 +172,22 @@ func Apply(snap store.Snapshot, p Policy, now time.Time) (store.Snapshot, AuditR
 	}
 	out.Summary.FactsBySev = sevCounts
 	return out, res
+}
+
+func matchPolicyPath(slashPath, pat string) bool {
+	if matched, _ := filepath.Match(pat, filepath.Base(slashPath)); matched {
+		return true
+	}
+	if matched, _ := filepath.Match(pat, slashPath); matched {
+		return true
+	}
+	cleanPat := strings.Trim(pat, "/")
+	if cleanPat == "" {
+		return false
+	}
+	// Exact directory/path segment boundary match (avoids "test" waiving "contest/auth.go").
+	if slashPath == cleanPat || strings.HasPrefix(slashPath, cleanPat+"/") || strings.HasSuffix(slashPath, "/"+cleanPat) || strings.Contains(slashPath, "/"+cleanPat+"/") {
+		return true
+	}
+	return false
 }

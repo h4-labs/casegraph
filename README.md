@@ -51,7 +51,7 @@ TIMELINE: 12 observed | 27 undated | 5 cluster(s) | dwell=3h 8m (max cluster)
     - CloudTrail/logging tampering detected — cloud audit history after this event cannot be assumed complete.
 ```
 
-On the full public `EVTX-ATTACK-SAMPLES` corpus (`311` files, `647` facts — see the honest [per-temporal-cluster audit](docs/evtx-cluster-audit-2026-12.md)), naive entity union-find collapses `647` → `2` (`99%`) **only because shared lab VMs (`MSEDGEWIN10`, `IEWIN7`) and generic OS binaries (`powershell.exe`, `notepad.exe`) bridge 79 disjoint 2019–2022 sessions into `CHAIN-01`**. Scoped per 6-hour temporal cluster (`81` clusters, `368` dated facts), realistic collapse is **`78.0%`** (e.g. `83→1` in `C-20`, `42→1` in `C-33`).
+On the full public `EVTX-ATTACK-SAMPLES` corpus (`311` files, `647` facts — see the honest [per-temporal-cluster audit](docs/evtx-cluster-audit-2026-12.md)), naive entity union-find collapses `647` → `2` (`99%`) **only because shared lab VMs (`MSEDGEWIN10`, `IEWIN7`) and generic OS binaries (`powershell.exe`, `notepad.exe`) bridge 79 disjoint 2019–2022 sessions into `CHAIN-01`**. At default `--window 24h`, `11` over-merged chains still remain; scoped to `--window 6h` with generic OS binary bridge denylisting, over-merged chains drop to **`0`** (`83` chains, **`77.2%`** dated collapse).
 
 ## Multi-Case Portfolio Rollup (`casegraph fleet`)
 
@@ -73,7 +73,7 @@ Generate a starter policy with `casegraph policy init --out .casegraph.yml`. Unk
     fail-on-chain-severity: HIGH
 ```
 
-Downloads the release binary, verifies `SHA256SUMS.txt`, runs `casegraph auto`, writes the Markdown report to `$GITHUB_STEP_SUMMARY`, uploads `casegraph-out` artifacts (HTML, BloodHound OpenGraph, ATT&CK Navigator, STIX 2.1, Sigma v2, OCSF 1.3, SARIF 2.1.0), and gates the PR on correlated chains or new regressions.
+Downloads the release binary, verifies `SHA256SUMS.txt`, runs `casegraph auto`, writes the Markdown report to `$GITHUB_STEP_SUMMARY`, uploads `casegraph-reports` artifacts (HTML, BloodHound OpenGraph, ATT&CK Navigator, STIX 2.1, Sigma v2, OCSF 1.3, SARIF 2.1.0), and gates the PR on correlated chains or new regressions.
 
 ## Installation
 

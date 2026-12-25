@@ -37,4 +37,12 @@ func TestPolicyApplyAndExpiryAudit(t *testing.T) {
 	if filtered.Summary.FactCount != 2 || filtered.Summary.FactsBySev["CRITICAL"] != 1 || filtered.Summary.FactsBySev["MEDIUM"] != 1 {
 		t.Fatalf("expected recomputed summary counts, got %+v", filtered.Summary)
 	}
+
+	// Segment-boundary matching: "test" must NOT waive "contest/auth.go".
+	if matchPolicyPath("contest/auth.go", "test") {
+		t.Fatal("expected segment-boundary mismatch for contest/auth.go vs test")
+	}
+	if !matchPolicyPath("pkg/test/auth.go", "test") || !matchPolicyPath("test/auth.go", "test") {
+		t.Fatal("expected directory segment match for test/auth.go")
+	}
 }

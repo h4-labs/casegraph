@@ -34,9 +34,16 @@ type SharedObservable struct {
 	Cases     []string `json:"cases"`
 }
 
+// SkippedDB records a case database that failed to open or load during fleet aggregation.
+type SkippedDB struct {
+	DBPath string `json:"db_path"`
+	Reason string `json:"reason"`
+}
+
 // Report aggregates portfolio risk and cross-case choke points.
 type Report struct {
 	Cases            []CaseRow          `json:"cases"`
+	SkippedDBs       []SkippedDB        `json:"skipped_dbs,omitempty"`
 	TotalFacts       int                `json:"total_facts"`
 	TotalChains      int                `json:"total_chains"`
 	TotalCorrelated  int                `json:"total_correlated"`
@@ -64,16 +71,19 @@ func Aggregate(ctx context.Context, dbPaths []string) (Report, error) {
 	for _, p := range dbPaths {
 		st, err := store.Open(p)
 		if err != nil {
+			rep.SkippedDBs = append(rep.SkippedDBs, SkippedDB{DBPath: p, Reason: err.Error()})
 			continue
 		}
 		c, cerr := st.GetDefaultCase(ctx)
 		if cerr != nil {
 			_ = st.Close()
+			rep.SkippedDBs = append(rep.SkippedDBs, SkippedDB{DBPath: p, Reason: cerr.Error()})
 			continue
 		}
 		snap, serr := st.GetSnapshot(ctx, c.ID)
 		_ = st.Close()
 		if serr != nil {
+			rep.SkippedDBs = append(rep.SkippedDBs, SkippedDB{DBPath: p, Reason: serr.Error()})
 			continue
 		}
 		ch := chains.Analyze(snap)
@@ -187,6 +197,12 @@ func FormatText(r Report) string {
 			fmt.Fprintf(&b, "  %-10s %-30s in %d case(s): %s\n", so.Kind, so.Label, so.CaseCount, strings.Join(so.Cases, ", "))
 		}
 	}
+	if len(r.SkippedDBs) > 0 {
+		fmt.Fprintf(&b, "\nSkipped / Unreadable DBs (%d):\n", len(r.SkippedDBs))
+		for _, sk := range r.SkippedDBs {
+			fmt.Fprintf(&b, "  - %s: %s\n", sk.DBPath, sk.Reason)
+		}
+	}
 	return b.String()
 }
 
@@ -205,6 +221,12 @@ func FormatMarkdown(r Report) string {
 		b.WriteString("\n## Cross-Case Shared Observables\n\n| Kind | Observable | Cases | Present In |\n|---|---|---:|---|\n")
 		for _, so := range r.SharedObservable {
 			fmt.Fprintf(&b, "| `%s` | `%s` | %d | %s |\n", so.Kind, so.Label, so.CaseCount, strings.Join(so.Cases, ", "))
+		}
+	}
+	if len(r.SkippedDBs) > 0 {
+		fmt.Fprintf(&b, "\nSkipped / Unreadable DBs (%d):\n", len(r.SkippedDBs))
+		for _, sk := range r.SkippedDBs {
+			fmt.Fprintf(&b, "  - %s: %s\n", sk.DBPath, sk.Reason)
 		}
 	}
 	return b.String()
