@@ -99,22 +99,24 @@ func ScrubText(s string) string {
 
 func replaceGroup1(s string, re *regexp.Regexp) string {
 	var b strings.Builder
-	last := 0
-	for _, idx := range re.FindAllStringSubmatchIndex(s, -1) {
-		gs, ge := idx[2], idx[3]
-		if gs < 0 || ge < gs {
-			continue
+	pos := 0
+	changed := false
+	for pos < len(s) {
+		idx := re.FindStringSubmatchIndex(s[pos:])
+		if idx == nil || len(idx) < 4 || idx[2] < 0 || idx[3] <= idx[2] {
+			break
 		}
-		b.WriteString(s[last:gs])
+		changed = true
+		b.WriteString(s[pos : pos+idx[2]])
 		b.WriteString("[REDACTED:sha256:")
-		b.WriteString(Fingerprint16(s[gs:ge]))
+		b.WriteString(Fingerprint16(s[pos+idx[2] : pos+idx[3]]))
 		b.WriteByte(']')
-		last = ge
+		pos += idx[3]
 	}
-	if last == 0 {
+	if !changed {
 		return s
 	}
-	b.WriteString(s[last:])
+	b.WriteString(s[pos:])
 	return b.String()
 }
 

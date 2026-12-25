@@ -40,6 +40,11 @@ func TestScrubTextRedactsKnownSecrets(t *testing.T) {
 	if !strings.Contains(eg, wantGH) {
 		t.Fatalf("expected delimiter-preserving consistent fingerprint %q, got %q", wantGH, eg)
 	}
+	aws2 := "ASIA" + "R8V4C6B2N9M1L5K3"
+	pair := ScrubText(awsTok + "," + aws2)
+	if strings.Contains(pair, awsTok) || strings.Contains(pair, aws2) {
+		t.Fatalf("back-to-back single-delimiter AWS tokens leaked: %q", pair)
+	}
 }
 
 func TestIsHexSHA256(t *testing.T) {
