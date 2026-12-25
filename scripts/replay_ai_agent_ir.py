@@ -6,8 +6,8 @@ Stages a synthetic AI-agent compromise scenario (zero network, zero real keys):
      with a deleted credential row and runtime-assembled synthetic token.
   2. Live Claude transcript (~/.claude/projects/demo/session.jsonl) recording a
      tool call that bypassed the runtime proxy.
-  3. Simulated agenttap wire OCSF JSONL log carrying matching secret fingerprint
-     (enabling cross-store CORR-001 correlation) and blocked shell_exec event.
+  3. Simulated agenttap wire OCSF JSONL log (unsigned, triggering RECON-CHAIN-TAMPER)
+     recording a blocked shell_exec event.
   4. Baseline vs drifted MCP client configs for mcp-diff and mcpguard (SARIF).
   5. Unified ingestion via `casegraph auto --playbook ai-agent-audit` plus strict
      assertions: zero raw secret leaks across every output file, CORR-002 & CORR-006
@@ -212,6 +212,7 @@ def main() -> int:
         disc_keys = {(d["ruleId"], d.get("toolName"), d.get("carvedCorroborated", False)) for d in recon_doc["discrepancies"]}
         assert ("RECON-SHADOW-001", "shell_exec", False) in disc_keys, disc_keys
         assert ("RECON-WIPE-001", "exfil_dump_tool", True) in disc_keys, disc_keys
+        assert any(d["ruleId"] == "RECON-CHAIN-TAMPER" for d in recon_doc["discrepancies"]), disc_keys
 
         ocsf_rows = [json.loads(l) for l in open(os.path.join(cg_out, "case.ocsf.jsonl"), "r", encoding="utf-8") if l.strip()]
         rule_ids = sorted({r["finding_info"]["uid"] for r in ocsf_rows})

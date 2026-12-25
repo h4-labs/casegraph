@@ -503,7 +503,7 @@ func cmdTimeline(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("timeline", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	dbPath := fs.String("db", "casegraph.db", "Path to SQLite case database")
-	format := fs.String("format", "text", "Output format: text or json")
+	format := fs.String("format", "text", "Output format: text, json, or md")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -579,8 +579,13 @@ func cmdDiff(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	beforePath := fs.String("before", "", "Baseline SQLite case database")
 	afterPath := fs.String("after", "", "Current SQLite case database")
-	format := fs.String("format", "md", "Output format: text, json, or md")
+	format := fs.String("format", "md", "Output format: json or md")
 	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	fmtLow := strings.ToLower(strings.TrimSpace(*format))
+	if fmtLow != "json" && fmtLow != "md" && fmtLow != "markdown" {
+		fmt.Fprintf(stderr, "diff: invalid --format %q (expected json or md)\n", *format)
 		return 2
 	}
 	if *beforePath == "" || *afterPath == "" {

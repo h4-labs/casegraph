@@ -20,17 +20,18 @@ Security teams already have strong single-purpose CLIs (`opengrep`, `zizmor`, `b
 ## One-Command Usage
 
 ```bash
-casegraph auto ./triage_bundle.tar.gz --out-dir out --baseline prev.db --fail-on-chain HIGH
-casegraph auto ./repo --playbook supply-chain-ci --policy .casegraph.yml --out-dir out
+casegraph auto ./triage_bundle.tar.gz --out-dir out --baseline prev.db --window 6h --fail-on-chain HIGH
+casegraph auto ./repo --playbook supply-chain-ci --policy .casegraph.yml --allow-generic-bridges=false --out-dir out
 cat eve.json | casegraph auto - --out-dir stdin-out --run-tools=false
 casegraph timeline --db out/case.db [--format text|json|md]
 casegraph fleet ./org-case-dbs --format md
 casegraph policy init --out .casegraph.yml
 casegraph trace --db out/case.db --entity ip:203.0.113.42 --depth 2
 casegraph serve --db out/case.db --addr 127.0.0.1:8477
+# Lower-level plumbing: init, run, import, correlate, diff, status, export, plan, chains, skills, version
 ```
 
-Real measured output from [docs/v070-scale-benchmark-2026-12.md](docs/v070-scale-benchmark-2026-12.md) (`demo_v070.tar.gz` — mismatched extensions, live `hayabusa v4.5.2` + `opengrep 2.1.0` + `zizmor 1.33.1` + `betterleaks 2.0.3` + `yara 4.6.0` + CloudTrail/Nuclei/OSV/Velociraptor/Suricata/Zeek/Trivy/CycloneDX fixtures):
+Historical measured output from [docs/v070-scale-benchmark-2026-12.md](docs/v070-scale-benchmark-2026-12.md) (`demo_v070.tar.gz` — mismatched extensions, live `hayabusa v4.5.2` + `opengrep 2.1.0` + `zizmor 1.33.1` + `betterleaks 2.0.3` + `yara 4.6.0` + CloudTrail/Nuclei/OSV/Velociraptor/Suricata/Zeek/Trivy/CycloneDX fixtures; the live Pages workbench uses the expanded `demo_v082.tar.gz` bundle with `22` files, `41` facts, and `3` chains):
 
 ```text
 [ARCHIVE    ] extracted 20 file(s) from demo_v070.tar.gz
