@@ -87,7 +87,12 @@ func extractMCPDomain(target, after string) string {
 	if t == "" || strings.ContainsAny(t, " /\\") || !strings.Contains(t, ".") {
 		return ""
 	}
-	for _, fileExt := range []string{".py", ".js", ".ts", ".mjs", ".cjs", ".go", ".json", ".yml", ".yaml", ".toml", ".md", ".txt", ".sh", ".exe", ".dll", ".db", ".sqlite"} {
+	for _, pfx := range []string{"io.github.", "io.gitlab.", "ai.smithery."} {
+		if strings.HasPrefix(t, pfx) {
+			return ""
+		}
+	}
+	for _, fileExt := range []string{".py", ".js", ".ts", ".mjs", ".cjs", ".go", ".json", ".yml", ".yaml", ".toml", ".md", ".txt", ".sh", ".exe", ".dll", ".db", ".sqlite", ".rs", ".java", ".rb", ".ps1"} {
 		if strings.HasSuffix(t, fileExt) {
 			return ""
 		}

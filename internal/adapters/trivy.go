@@ -176,7 +176,9 @@ func canonicalPackageKey(purl, name, version string) string {
 		if idx := strings.IndexByte(purl, '#'); idx > 0 {
 			purl = purl[:idx]
 		}
-		return strings.ToLower(purl)
+		purl = strings.ToLower(purl)
+		purl = strings.ReplaceAll(purl, "%40", "@")
+		return purl
 	}
 	name = strings.ToLower(strings.TrimSpace(name))
 	version = strings.TrimSpace(version)

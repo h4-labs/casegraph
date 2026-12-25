@@ -93,7 +93,7 @@ func Compare(before, after store.Snapshot) Report {
 	}
 
 	factKey := func(f store.Fact, root string) string {
-		return f.RuleID + "\x00" + normPath(f.SourcePath, root) + "\x00" + f.AnchorRef
+		return f.RuleID + "\x00" + strings.ToUpper(f.Severity) + "\x00" + normPath(f.SourcePath, root) + "\x00" + f.AnchorRef + "\x00" + f.EvidenceSHA256
 	}
 	bFacts := map[string]store.Fact{}
 	for _, f := range before.Facts {
@@ -118,13 +118,44 @@ func Compare(before, after store.Snapshot) Report {
 			rep.ResolvedFacts = append(rep.ResolvedFacts, f)
 		}
 	}
+	sortNodes := func(ns []store.Node) {
+		sort.Slice(ns, func(i, j int) bool {
+			if ns[i].Kind != ns[j].Kind {
+				return ns[i].Kind < ns[j].Kind
+			}
+			return ns[i].Key < ns[j].Key
+		})
+	}
+	sortFacts := func(fs []store.Fact) {
+		sort.Slice(fs, func(i, j int) bool {
+			if fs[i].RuleID != fs[j].RuleID {
+				return fs[i].RuleID < fs[j].RuleID
+			}
+			if fs[i].SourcePath != fs[j].SourcePath {
+				return fs[i].SourcePath < fs[j].SourcePath
+			}
+			return fs[i].AnchorRef < fs[j].AnchorRef
+		})
+	}
+	sortNodes(rep.AddedNodes)
+	sortNodes(rep.RemovedNodes)
+	sortFacts(rep.NewFacts)
+	sortFacts(rep.ResolvedFacts)
 	return rep
+}
+
+func escMD(s string) string {
+	s = strings.ReplaceAll(s, "\r", " ")
+	s = strings.ReplaceAll(s, "\n", " ")
+	s = strings.ReplaceAll(s, "`", "'")
+	s = strings.ReplaceAll(s, "|", `\|`)
+	return s
 }
 
 // FormatMarkdown renders a sober diff summary.
 func FormatMarkdown(r Report) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Case Diff: %s -> %s\n\n", r.BeforeCase, r.AfterCase)
+	fmt.Fprintf(&b, "# Case Diff: %s -> %s\n\n", escMD(r.BeforeCase), escMD(r.AfterCase))
 	fmt.Fprintf(&b, "- Evidence changes: %d\n", len(r.EvidenceDiff))
 	fmt.Fprintf(&b, "- Entities: +%d / -%d\n", len(r.AddedNodes), len(r.RemovedNodes))
 	fmt.Fprintf(&b, "- Facts: +%d new (%d CRITICAL, %d HIGH) / -%d resolved\n",
@@ -132,19 +163,19 @@ func FormatMarkdown(r Report) string {
 	if len(r.EvidenceDiff) > 0 {
 		b.WriteString("\n## Evidence Changes\n\n| Change | Path |\n|---|---|\n")
 		for _, ec := range r.EvidenceDiff {
-			fmt.Fprintf(&b, "| %s | `%s` |\n", ec.Change, ec.Path)
+			fmt.Fprintf(&b, "| %s | `%s` |\n", ec.Change, escMD(ec.Path))
 		}
 	}
 	if len(r.NewFacts) > 0 {
 		b.WriteString("\n## New Facts\n\n| Severity | Rule | Title | Source | Anchor |\n|---|---|---|---|---|\n")
 		for _, f := range r.NewFacts {
-			fmt.Fprintf(&b, "| %s | `%s` | %s | `%s` | `%s` |\n", f.Severity, f.RuleID, f.Title, f.SourcePath, f.AnchorRef)
+			fmt.Fprintf(&b, "| %s | `%s` | %s | `%s` | `%s` |\n", escMD(f.Severity), escMD(f.RuleID), escMD(f.Title), escMD(f.SourcePath), escMD(f.AnchorRef))
 		}
 	}
 	if len(r.ResolvedFacts) > 0 {
 		b.WriteString("\n## Resolved Facts\n\n| Severity | Rule | Source | Anchor |\n|---|---|---|---|\n")
 		for _, f := range r.ResolvedFacts {
-			fmt.Fprintf(&b, "| %s | `%s` | `%s` | `%s` |\n", f.Severity, f.RuleID, f.SourcePath, f.AnchorRef)
+			fmt.Fprintf(&b, "| %s | `%s` | `%s` | `%s` |\n", escMD(f.Severity), escMD(f.RuleID), escMD(f.SourcePath), escMD(f.AnchorRef))
 		}
 	}
 	return b.String()

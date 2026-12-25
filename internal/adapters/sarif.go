@@ -3,7 +3,9 @@ package adapters
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/h4-labs/casegraph/internal/redact"
@@ -87,8 +89,15 @@ func ParseSARIF(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			if rl.DefaultConfiguration.Level != "" {
 				ruleLevel[rl.ID] = rl.DefaultConfiguration.Level
 			}
-			if secSev, ok := rl.Properties["security-severity"].(string); ok && secSev != "" {
-				ruleSev[rl.ID] = cvssStringSeverity(secSev)
+			if rawSecSev, ok := rl.Properties["security-severity"]; ok {
+				switch v := rawSecSev.(type) {
+				case string:
+					if v != "" {
+						ruleSev[rl.ID] = cvssStringSeverity(v)
+					}
+				case float64:
+					ruleSev[rl.ID] = cvssStringSeverity(strconv.FormatFloat(v, 'f', 1, 64))
+				}
 			}
 		}
 
@@ -101,6 +110,13 @@ func ParseSARIF(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 				endLine = res.Locations[0].PhysicalLocation.Region.EndLine
 			}
 			uri = strings.TrimPrefix(uri, "file://")
+			if unesc, err := url.PathUnescape(uri); err == nil {
+				uri = unesc
+			}
+			// Strip leading slash before Windows drive letter (e.g. "/C:/repo/main.go" -> "C:/repo/main.go").
+			if len(uri) >= 3 && uri[0] == '/' && ((uri[1] >= 'A' && uri[1] <= 'Z') || (uri[1] >= 'a' && uri[1] <= 'z')) && uri[2] == ':' {
+				uri = uri[1:]
+			}
 			src := resolveSourcePath(uri, pc)
 			sha := pc.resolveEvidenceHash(uri, raw)
 			// Prefer embedded evidenceSha256 fingerprint when present (e.g. re-imported casegraph SARIF).

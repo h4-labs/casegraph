@@ -69,7 +69,9 @@ func ParseSuricataEVE(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			continue
 		}
 		var ev suricataEvent
-		if err := json.Unmarshal([]byte(line), &ev); err != nil {
+		dec := json.NewDecoder(strings.NewReader(line))
+		dec.UseNumber()
+		if err := dec.Decode(&ev); err != nil {
 			continue
 		}
 		if ev.EventType == "" && ev.SrcIP == "" && ev.DestIP == "" {
@@ -220,6 +222,8 @@ func suricataSeverity(s int) string {
 
 func formatFlowID(v any) string {
 	switch t := v.(type) {
+	case json.Number:
+		return t.String()
 	case float64:
 		return strconv.FormatFloat(t, 'f', 0, 64)
 	case string:

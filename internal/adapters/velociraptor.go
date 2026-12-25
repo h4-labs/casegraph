@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/netip"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/h4-labs/casegraph/internal/redact"
@@ -38,8 +39,8 @@ func ParseVelociraptorJSONL(raw []byte, pc ParseContext) (store.GraphDelta, erro
 		if artifact == "" {
 			continue
 		}
-		host := strField(m, "Fqdn", "Hostname", "ComputerName", "ClientId")
-		user := strField(m, "Username", "User", "Account")
+		host := strings.ToLower(strField(m, "Fqdn", "Hostname", "ComputerName", "ClientId"))
+		user := strings.ToLower(strField(m, "Username", "User", "Account"))
 		exe := strField(m, "Exe", "Image", "Binary", "Path")
 		hash := strings.ToLower(strField(m, "SHA256", "Sha256", "Hash"))
 		remIP := strField(m, "RemoteAddr", "DstIP", "DestIP", "DestinationIp")
@@ -48,16 +49,16 @@ func ParseVelociraptorJSONL(raw []byte, pc ParseContext) (store.GraphDelta, erro
 
 		var links []store.NodeRef
 		if host != "" {
-			delta.Nodes = append(delta.Nodes, store.Node{Kind: "host", Key: host, Label: host})
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "host", Key: host, Label: strField(m, "Fqdn", "Hostname", "ComputerName", "ClientId")})
 			links = append(links, store.NodeRef{Kind: "host", Key: host, Role: "host"})
 		}
 		if user != "" {
-			delta.Nodes = append(delta.Nodes, store.Node{Kind: "user", Key: user, Label: user})
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "user", Key: user, Label: strField(m, "Username", "User", "Account")})
 			links = append(links, store.NodeRef{Kind: "user", Key: user, Role: "user"})
 		}
-		procKey := exe
+		procKey := strings.ToLower(exe)
 		if procKey != "" {
-			delta.Nodes = append(delta.Nodes, store.Node{Kind: "process", Key: procKey, Label: filepath.Base(strings.ReplaceAll(procKey, `\`, "/"))})
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "process", Key: procKey, Label: filepath.Base(strings.ReplaceAll(exe, `\`, "/"))})
 			links = append(links, store.NodeRef{Kind: "process", Key: procKey, Role: "process"})
 			if host != "" {
 				delta.Edges = append(delta.Edges, store.EdgeInput{
@@ -125,13 +126,15 @@ func strField(m map[string]any, keys ...string) string {
 	return ""
 }
 
+var rePSEncoded = regexp.MustCompile(`(?i)(?:^|\s)[-/](?:e|en|enc|encodedcommand)(?:\s|$)`)
+
 func classifyVeloRow(artifact, exe, cmd string) string {
 	hay := strings.ToLower(artifact + " " + exe + " " + cmd)
 	switch {
 	case strings.Contains(hay, "mimikatz") || strings.Contains(hay, "lsass") || strings.Contains(hay, "sekurlsa") || strings.Contains(hay, "procdump"):
 		return "CRITICAL"
-	case strings.Contains(hay, "-enc") || strings.Contains(hay, "frombase64string") || strings.Contains(hay, "certutil -urlcache") ||
-		strings.Contains(hay, "vssadmin delete") || strings.Contains(hay, "wevtutil cl") || strings.Contains(hay, "sqlite") && strings.Contains(hay, "secret"):
+	case rePSEncoded.MatchString(cmd) || strings.Contains(hay, "frombase64string") || strings.Contains(hay, "certutil -urlcache") ||
+		strings.Contains(hay, "vssadmin delete") || strings.Contains(hay, "wevtutil cl") || (strings.Contains(hay, "sqlite") && strings.Contains(hay, "secret")):
 		return "HIGH"
 	case strings.Contains(hay, "alert") || strings.Contains(hay, "suspicious") || strings.Contains(hay, "detect"):
 		return "MEDIUM"

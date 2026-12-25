@@ -30,14 +30,14 @@ func ToOCSFJSONL(snap store.Snapshot, version string) ([]byte, error) {
 		}
 		sevID, sevName := ocsfSeverity(f.Severity)
 		techs := attack.MapFact(f.RuleID, f.Title, f.Detail)
-		var attacks []map[string]any
+		attacks := make([]map[string]any, 0, len(techs))
 		for _, t := range techs {
 			attacks = append(attacks, map[string]any{
 				"technique": map[string]string{"uid": t.ID, "name": t.Name},
 				"tactics":   []map[string]string{{"name": t.Tactic}},
 			})
 		}
-		var obs []map[string]any
+		obs := make([]map[string]any, 0, len(f.LinkedNodeIDs))
 		for _, nid := range f.LinkedNodeIDs {
 			if n, ok := nodeByID[nid]; ok {
 				obs = append(obs, map[string]any{
@@ -52,6 +52,7 @@ func ToOCSFJSONL(snap store.Snapshot, version string) ([]byte, error) {
 			"class_name":   "Detection Finding",
 			"category_uid": 2,
 			"activity_id":  1,
+			"type_uid":     200401,
 			"time":         ts,
 			"time_iso":     time.UnixMilli(ts).UTC().Format(time.RFC3339),
 			"severity_id":  sevID,

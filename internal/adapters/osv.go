@@ -117,7 +117,7 @@ func osvToPURL(eco, name, ver string) string {
 			e = "generic"
 		}
 	}
-	n := strings.ToLower(strings.TrimSpace(name))
+	n := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(name)), "%40", "@")
 	if ver != "" {
 		return "pkg:" + e + "/" + n + "@" + strings.TrimSpace(ver)
 	}

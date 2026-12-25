@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/netip"
 	"net/url"
 	"strings"
@@ -115,8 +116,8 @@ func extractNucleiHost(raw string) string {
 	if idx := strings.IndexByte(s, '/'); idx > 0 {
 		s = s[:idx]
 	}
-	if idx := strings.LastIndexByte(s, ':'); idx > 0 && !strings.Contains(s, "]") {
-		s = s[:idx]
+	if h, _, err := net.SplitHostPort(s); err == nil && h != "" {
+		return strings.Trim(h, "[]")
 	}
 	return strings.Trim(s, "[]")
 }

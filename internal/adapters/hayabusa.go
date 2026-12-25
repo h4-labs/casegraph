@@ -45,7 +45,9 @@ func ParseHayabusa(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 
 	var rows []hayabusaRow
 	if trimmed[0] == '[' {
-		if err := json.Unmarshal(trimmed, &rows); err != nil {
+		dec := json.NewDecoder(bytes.NewReader(trimmed))
+		dec.UseNumber()
+		if err := dec.Decode(&rows); err != nil {
 			return delta, fmt.Errorf("parse hayabusa json array: %w", err)
 		}
 	} else {
@@ -57,10 +59,15 @@ func ParseHayabusa(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 				continue
 			}
 			var r hayabusaRow
-			if err := json.Unmarshal(line, &r); err != nil {
+			dec := json.NewDecoder(bytes.NewReader(line))
+			dec.UseNumber()
+			if err := dec.Decode(&r); err != nil {
 				continue
 			}
 			rows = append(rows, r)
+		}
+		if err := sc.Err(); err != nil {
+			return delta, fmt.Errorf("scan hayabusa jsonl: %w", err)
 		}
 	}
 
