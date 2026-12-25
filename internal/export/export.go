@@ -3,6 +3,7 @@ package export
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"sort"
 	"strings"
 
@@ -60,11 +61,11 @@ func ToSARIF(snap store.Snapshot, version string) ([]byte, error) {
 			rulesMap[f.RuleID] = rule{ID: f.RuleID, ShortDescription: msg{Text: f.Title}, Properties: props}
 		}
 		var l loc
-		l.PhysicalLocation.ArtifactLocation.URI = f.SourcePath
+		l.PhysicalLocation.ArtifactLocation.URI = encodeSARIFURI(f.SourcePath)
 		results = append(results, result{
 			RuleID:    f.RuleID,
 			Level:     sarifLevel(f.Severity),
-			Message:   msg{Text: fmt.Sprintf("%s (anchor=%s, sha256=%s) %s", f.Title, f.AnchorRef, f.EvidenceSHA256[:12], f.Detail)},
+			Message:   msg{Text: fmt.Sprintf("%s (anchor=%s, sha256=%s) %s", f.Title, f.AnchorRef, sha12Prefix(f.EvidenceSHA256), f.Detail)},
 			Locations: []loc{l},
 			PartialFingerprints: map[string]any{
 				"evidenceSha256": f.EvidenceSHA256,
@@ -162,7 +163,7 @@ func ToMarkdown(snap store.Snapshot) string {
 			attackCol = strings.Join(tids, ", ")
 		}
 		fmt.Fprintf(&b, "| %s | `%s` | `%s` | %s | `%s` | `%s` | `%s` |\n",
-			f.Severity, f.RuleID, attackCol, mdPipeEscape(f.Title), mdPipeEscape(f.SourcePath), mdPipeEscape(f.AnchorRef), f.EvidenceSHA256[:12])
+			f.Severity, f.RuleID, attackCol, mdPipeEscape(f.Title), mdPipeEscape(f.SourcePath), mdPipeEscape(f.AnchorRef), sha12Prefix(f.EvidenceSHA256))
 	}
 	return b.String()
 }
@@ -185,4 +186,28 @@ func dotEscape(s string) string {
 
 func mdPipeEscape(s string) string {
 	return strings.ReplaceAll(strings.ReplaceAll(s, "|", `\|`), "\n", " ")
+}
+
+func sha12Prefix(h string) string {
+	if len(h) > 12 {
+		return h[:12]
+	}
+	return h
+}
+
+func encodeSARIFURI(p string) string {
+	s := strings.ReplaceAll(p, `\`, "/")
+	prefix := ""
+	if len(s) >= 2 && s[1] == ':' && ((s[0] >= 'a' && s[0] <= 'z') || (s[0] >= 'A' && s[0] <= 'Z')) {
+		prefix = s[:2]
+		s = s[2:]
+	}
+	parts := strings.Split(s, "/")
+	for i, seg := range parts {
+		if seg == "" {
+			continue
+		}
+		parts[i] = url.PathEscape(seg)
+	}
+	return prefix + strings.Join(parts, "/")
 }

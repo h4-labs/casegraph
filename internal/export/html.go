@@ -296,8 +296,8 @@ func ToHTML(snap store.Snapshot, version string) ([]byte, error) {
 					lbl = last
 				}
 			}
-			if len(lbl) > 17 {
-				lbl = lbl[:16] + "…"
+			if runes := []rune(lbl); len(runes) > 17 {
+				lbl = string(runes[:16]) + "…"
 			}
 			col := kindColors[kind]
 			if col == "" {
