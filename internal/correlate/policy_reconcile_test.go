@@ -8,12 +8,12 @@ import (
 
 func TestRecomputeSnapshotFacts_DropsOrphanedCorrAfterWaiver(t *testing.T) {
 	rules := []Rule{{
-		ID:                  "CORR-TEST-1",
-		Title:               "Matched pair",
-		Severity:            "CRITICAL",
-		Kind:                "co_occurrence",
-		Description:         "synthetic co-occurrence",
-		PrimaryRulePrefixes: []string{"ALPHA-"},
+		ID:                    "CORR-TEST-1",
+		Title:                 "Matched pair",
+		Severity:              "CRITICAL",
+		Kind:                  "co_occurrence",
+		Description:           "synthetic co-occurrence",
+		PrimaryRulePrefixes:   []string{"ALPHA-"},
 		SecondaryRulePrefixes: []string{"BETA-"},
 	}}
 	snap := store.Snapshot{
