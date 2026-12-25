@@ -407,6 +407,15 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 			continue
 		}
 		if raw == nil {
+			const maxAutoReportBytes = 64 << 20
+			fi, serr := os.Stat(fp)
+			if serr != nil || !fi.Mode().IsRegular() {
+				continue
+			}
+			if fi.Size() > maxAutoReportBytes {
+				fmt.Fprintf(stderr, "[WARN       ] skip oversized report %s (%d bytes > 64 MiB cap)\n", filepath.Base(fp), fi.Size())
+				continue
+			}
 			var rerr error
 			raw, rerr = os.ReadFile(fp)
 			if rerr != nil {

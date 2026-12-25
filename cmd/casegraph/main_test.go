@@ -120,4 +120,22 @@ func TestCLIEndToEndLifecycleAndVerify(t *testing.T) {
 	if code, dOut, _ := execCLI("diff", "--before", baseDB, "--after", dbPath, "--format", "md"); code != 1 || !strings.Contains(dOut, "CORR-001") {
 		t.Fatalf("expected diff exit 1 with CORR-001, got %d:\n%s", code, dOut)
 	}
+
+	// Playbooks, policy init, sniff, chains, trace, and fleet CLI smoke checks.
+	if code, pbOut, _ := execCLI("playbooks"); code != 0 || !strings.Contains(pbOut, "supply-chain-ci") {
+		t.Fatalf("playbooks failed (%d): %q", code, pbOut)
+	}
+	polPath := filepath.Join(td, ".casegraph.yml")
+	if code, _, errOut := execCLI("policy", "init", "--out", polPath, "--playbook", "ai-agent-audit"); code != 0 {
+		t.Fatalf("policy init failed (%d): %s", code, errOut)
+	}
+	if code, snOut, _ := execCLI("sniff", mdFile); code != 0 || !strings.Contains(snOut, "mcp-diff") {
+		t.Fatalf("sniff failed (%d): %q", code, snOut)
+	}
+	if code, chOut, _ := execCLI("chains", "--db", dbPath, "--format", "json"); code != 0 || !strings.Contains(chOut, `"chains"`) {
+		t.Fatalf("chains json failed (%d): %q", code, chOut)
+	}
+	if code, flOut, _ := execCLI("fleet", td, "--format", "md"); code != 0 || !strings.Contains(flOut, "Fleet Security Summary") {
+		t.Fatalf("fleet md failed (%d): %q", code, flOut)
+	}
 }
