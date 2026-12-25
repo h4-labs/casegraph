@@ -84,6 +84,10 @@ func ToATTACKNavigatorLayer(snap store.Snapshot) ([]byte, error) {
 		techs = append(techs, entry)
 	}
 
+	gradMax := maxScore
+	if gradMax < 2 {
+		gradMax = 2
+	}
 	layer := map[string]any{
 		"versions": map[string]string{
 			"attack":    "16",
@@ -98,7 +102,7 @@ func ToATTACKNavigatorLayer(snap store.Snapshot) ([]byte, error) {
 		"gradient": map[string]any{
 			"colors":   []string{"#ffe766", "#f59e0b", "#ef5350"},
 			"minValue": 1,
-			"maxValue": maxScore,
+			"maxValue": gradMax,
 		},
 		"techniques": techs,
 		"legendItems": []map[string]string{

@@ -24,9 +24,10 @@ func TestToSigmaYAML(t *testing.T) {
 			{ID: 6, Kind: "ip", Key: "127.0.0.1", Label: "127.0.0.1"},
 			{ID: 7, Kind: "process", Key: `C:\Windows\System32\powershell.exe`, Label: "powershell.exe"},
 			{ID: 8, Kind: "ip", Key: "203.0.113.42", Label: "203.0.113.42"},
+			{ID: 9, Kind: "process", Key: `"C:\Temp\loader.exe" https://cdn.example/drop.bin`, Label: "loader.exe"},
 		},
 		Facts: []store.Fact{
-			{ID: 1, Severity: "HIGH", LinkedNodeIDs: []int64{1, 2, 3, 4, 5, 6, 7, 8}},
+			{ID: 1, Severity: "HIGH", LinkedNodeIDs: []int64{1, 2, 3, 4, 5, 6, 7, 8, 9}},
 		},
 	}
 	out, err := ToSigmaYAML(snap)
@@ -34,12 +35,12 @@ func TestToSigmaYAML(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(out)
-	for _, want := range []string{"Hashes|contains", "QueryName|endswith", ".beacon.example", "DestinationIp", "93.184.216.34", "ppldump.exe", "attack.command-and-control", "Skipped 3 non-routable/private IP"} {
+	for _, want := range []string{"Hashes|contains", "QueryName:", "QueryName|endswith", ".beacon.example", "selection_exact or selection_sub", "DestinationIp", "93.184.216.34", "ppldump.exe", "loader.exe", "attack.command-and-control", "Skipped 3 non-routable/private IP"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in Sigma YAML:\n%s", want, s)
 		}
 	}
-	for _, ban := range []string{"10.0.0.5", "127.0.0.1", "203.0.113.42", "powershell.exe"} {
+	for _, ban := range []string{"10.0.0.5", "127.0.0.1", "203.0.113.42", "powershell.exe", "drop.bin"} {
 		if strings.Contains(s, ban) {
 			t.Fatalf("unexpected noisy observable %q in Sigma YAML:\n%s", ban, s)
 		}
@@ -73,8 +74,13 @@ func TestToSigmaYAML(t *testing.T) {
 		if cond == "" {
 			t.Fatalf("doc %d missing detection.condition", docs)
 		}
-		if _, ok := r.Detection[cond]; !ok {
-			t.Fatalf("doc %d detection.condition %q does not match a selection key: %+v", docs, cond, r.Detection)
+		for _, tok := range strings.Fields(cond) {
+			if tok == "or" || tok == "and" || tok == "not" {
+				continue
+			}
+			if _, ok := r.Detection[tok]; !ok {
+				t.Fatalf("doc %d detection.condition term %q missing in detection map: %+v", docs, tok, r.Detection)
+			}
 		}
 		for _, tag := range r.Tags {
 			if strings.Contains(tag, "_") {

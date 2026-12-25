@@ -47,6 +47,15 @@ func ToOCSFJSONL(snap store.Snapshot, version string) ([]byte, error) {
 			}
 		}
 
+		fileObj := map[string]any{
+			"path": f.SourcePath,
+		}
+		if h := strings.ToLower(strings.TrimSpace(f.EvidenceSHA256)); len(h) == 64 && isHex(h) {
+			fileObj["hashes"] = []map[string]string{
+				{"algorithm": "SHA-256", "value": h},
+			}
+		}
+
 		ev := map[string]any{
 			"class_uid":    2004,
 			"class_name":   "Detection Finding",
@@ -73,12 +82,7 @@ func ToOCSFJSONL(snap store.Snapshot, version string) ([]byte, error) {
 			},
 			"evidences": []map[string]any{
 				{
-					"file": map[string]any{
-						"path": f.SourcePath,
-						"hashes": []map[string]string{
-							{"algorithm": "SHA-256", "value": f.EvidenceSHA256},
-						},
-					},
+					"file": fileObj,
 					"data": map[string]string{
 						"anchor_ref": f.AnchorRef,
 						"collector":  f.SkillID,

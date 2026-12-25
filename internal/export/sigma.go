@@ -125,7 +125,7 @@ func ToSigmaYAML(snap store.Snapshot) ([]byte, error) {
 				skippedPrivateIPs++
 			}
 		case "process":
-			base := filepath.Base(strings.ReplaceAll(n.Key, `\`, "/"))
+			base := extractProcessBasename(n.Key)
 			if len(base) >= 3 && !noisyProcessImages[strings.ToLower(base)] {
 				add(&procs, base)
 			}
@@ -173,15 +173,19 @@ func ToSigmaYAML(snap store.Snapshot) ([]byte, error) {
 			domainPatterns[i] = "." + strings.TrimPrefix(d, ".")
 		}
 		docs = append(docs, sigmaRule{
-			Title:          "Casegraph Observed Domains - " + caseName,
-			ID:             sigmaUUID(caseName + ":domains:" + strings.Join(domains, ",")),
-			Status:         "experimental",
-			Description:    "Detects DNS queries matching domain observables linked to non-informational casegraph findings.",
-			Author:         "casegraph",
-			Date:           date,
-			Tags:           []string{"attack.command-and-control", "attack.t1071.004"},
-			Logsource:      map[string]any{"category": "dns_query", "product": "windows"},
-			Detection:      map[string]any{"selection": map[string]any{"QueryName|endswith": domainPatterns}, "condition": "selection"},
+			Title:       "Casegraph Observed Domains - " + caseName,
+			ID:          sigmaUUID(caseName + ":domains:" + strings.Join(domains, ",")),
+			Status:      "experimental",
+			Description: "Detects DNS queries matching exact or subdomain observables linked to non-informational casegraph findings.",
+			Author:      "casegraph",
+			Date:        date,
+			Tags:        []string{"attack.command-and-control", "attack.t1071.004"},
+			Logsource:   map[string]any{"category": "dns_query", "product": "windows"},
+			Detection: map[string]any{
+				"selection_exact": map[string]any{"QueryName": domains},
+				"selection_sub":   map[string]any{"QueryName|endswith": domainPatterns},
+				"condition":       "selection_exact or selection_sub",
+			},
 			FalsePositives: []string{"Shared CDN or test domains observed during authorized assessments"},
 			Level:          "high",
 		})
@@ -197,7 +201,7 @@ func ToSigmaYAML(snap store.Snapshot) ([]byte, error) {
 			Tags:           []string{"attack.command-and-control", "attack.t1071"},
 			Logsource:      map[string]any{"category": "network_connection", "product": "windows"},
 			Detection:      map[string]any{"selection": map[string]any{"DestinationIp": ips}, "condition": "selection"},
-			FalsePositives: []string{"Internal RFC1918 hosts or cloud load balancers included in evidence"},
+			FalsePositives: []string{"Cloud load balancers, shared hosting, or authorized test targets"},
 			Level:          "medium",
 		})
 	}
@@ -240,6 +244,27 @@ func ToSigmaYAML(snap store.Snapshot) ([]byte, error) {
 		b.Write(out)
 	}
 	return []byte(b.String()), nil
+}
+
+func extractProcessBasename(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	var exe string
+	if s[0] == '"' || s[0] == '\'' {
+		q := s[0]
+		if end := strings.IndexByte(s[1:], q); end >= 0 {
+			exe = s[1 : 1+end]
+		} else {
+			exe = s[1:]
+		}
+	} else if idx := strings.IndexAny(s, " \t\r\n"); idx >= 0 {
+		exe = s[:idx]
+	} else {
+		exe = s
+	}
+	return filepath.Base(strings.ReplaceAll(exe, `\`, "/"))
 }
 
 func isHex(s string) bool {
