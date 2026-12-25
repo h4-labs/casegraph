@@ -28,4 +28,56 @@ func TestMapFact(t *testing.T) {
 	if len(t5) != 1 || t5[0].ID != "T1070.001" {
 		t.Fatalf("expected upstream tag T1070.001 preserved, got %+v", t5)
 	}
+
+	cases := []struct {
+		rule, title, detail string
+		wantID              string
+	}{
+		{"CORR-001", "", "", "T1552.001"},
+		{"CORR-002", "", "", "T1070"},
+		{"CORR-003", "", "", "T1195.002"},
+		{"CORR-004", "", "", "T1574.006"},
+		{"CORR-005", "", "", "T1071.001"},
+		{"CORR-006", "", "", "T1195.002"},
+		{"CORR-008", "", "", "T1071.001"},
+		{"CORR-009", "", "", "T1190"},
+		{"CORR-010", "", "", "T1071.004"},
+		{"CORR-012", "", "", "T1070"},
+		{"CORR-013", "", "", "T1190"},
+		{"CORR-014", "", "", "T1195.002"},
+		{"CLOUDTRAIL-STOPLOGGING", "", "", "T1070"},
+		{"CLOUDTRAIL-CREATEACCESSKEY", "", "", "T1098"},
+		{"CLOUDTRAIL-GETSECRETVALUE", "", "", "T1552.001"},
+		{"CLOUDTRAIL-CONSOLELOGIN", "", "", "T1078.004"},
+		{"NUCLEI-CVE-2026-1", "", "", "T1190"},
+		{"OSV-GHSA-1", "", "", "T1195.002"},
+		{"VELO-HUNT", "LSASS", "sekurlsa::logonpasswords -enc wevtutil cl", "T1003.001"},
+		{"TRIVY-SECRET-GH", "", "", "T1552.001"},
+		{"TRIVY-CVE-1", "", "", "T1195.002"},
+		{"SURICATA-ALERT-1", "", "", "T1071.001"},
+		{"ZEEK-NOTICE", "", "", "T1071.001"},
+		{"ZIZMOR-ARTIPACKED", "", "", "T1552.001"},
+		{"FUSE-CVE-2026-70597", "", "", "T1190"},
+		{"FUSE-001", "", "", "T1574.006"},
+		{"MCP-DIFF-006", "shell exec", "", "T1059"},
+		{"NET-TLS_SNI", "", "", "T1071.001"},
+		{"YARA-MATCH", "token beacon electron_run_as_node", "", "T1552.001"},
+		{"SIGMA-PS", "PowerShell suspicious", "", "T1059"},
+		{"CUSTOM", "", "attack:T1041", "T1041"},
+	}
+	for _, tc := range cases {
+		got := MapFact(tc.rule, tc.title, tc.detail)
+		found := false
+		for _, tech := range got {
+			if tech.ID == tc.wantID {
+				found = true
+			}
+			if tech.ID == "" || tech.Tactic == "" {
+				t.Fatalf("%s returned incomplete technique: %+v", tc.rule, tech)
+			}
+		}
+		if !found {
+			t.Errorf("MapFact(%q) missing %s, got %+v", tc.rule, tc.wantID, got)
+		}
+	}
 }
