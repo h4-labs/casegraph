@@ -13,13 +13,14 @@ import (
 
 // Policy defines declarative repo-level suppressions with mandatory expiry auditing.
 type Policy struct {
-	Version      int      `yaml:"version" json:"version"`
-	IgnoreRules  []Entry  `yaml:"ignore_rules,omitempty" json:"ignore_rules,omitempty"`
-	IgnorePaths  []Entry  `yaml:"ignore_paths,omitempty" json:"ignore_paths,omitempty"`
-	IgnoreSecret []Entry  `yaml:"ignore_secret_fps,omitempty" json:"ignore_secret_fps,omitempty"`
-	FailOnChain  string   `yaml:"fail_on_chain,omitempty" json:"fail_on_chain,omitempty"`
-	Playbook     string   `yaml:"playbook,omitempty" json:"playbook,omitempty"`
-	Notes        []string `yaml:"notes,omitempty" json:"notes,omitempty"`
+	Version       int      `yaml:"version" json:"version"`
+	RequireExpiry bool     `yaml:"require_expiry,omitempty" json:"require_expiry,omitempty"`
+	IgnoreRules   []Entry  `yaml:"ignore_rules,omitempty" json:"ignore_rules,omitempty"`
+	IgnorePaths   []Entry  `yaml:"ignore_paths,omitempty" json:"ignore_paths,omitempty"`
+	IgnoreSecret  []Entry  `yaml:"ignore_secret_fps,omitempty" json:"ignore_secret_fps,omitempty"`
+	FailOnChain   string   `yaml:"fail_on_chain,omitempty" json:"fail_on_chain,omitempty"`
+	Playbook      string   `yaml:"playbook,omitempty" json:"playbook,omitempty"`
+	Notes         []string `yaml:"notes,omitempty" json:"notes,omitempty"`
 }
 
 // Entry suppresses a rule, path glob/substring, or 12-hex secret_fp until optional expiry.
@@ -78,6 +79,10 @@ func Apply(snap store.Snapshot, p Policy, now time.Time) (store.Snapshot, AuditR
 		exp = strings.TrimSpace(exp)
 		if exp == "" {
 			res.MissingExpiryCount++
+			if p.RequireExpiry {
+				res.ExpiredWaivers = append(res.ExpiredWaivers, fmt.Sprintf("%s (missing required expiry)", label))
+				return true
+			}
 			return false
 		}
 		t, err := time.Parse("2006-01-02", exp)

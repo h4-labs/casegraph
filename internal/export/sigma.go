@@ -48,13 +48,38 @@ var noisyProcessImages = map[string]bool{
 	"bash": true, "sh": true, "curl": true, "wget": true,
 }
 
+var nonRoutableExtra = func() []netip.Prefix {
+	cidrs := []string{
+		"100.64.0.0/10",
+		"192.0.2.0/24",
+		"198.18.0.0/15",
+		"198.51.100.0/24",
+		"203.0.113.0/24",
+		"2001:db8::/32",
+		"fec0::/10",
+	}
+	out := make([]netip.Prefix, 0, len(cidrs))
+	for _, c := range cidrs {
+		out = append(out, netip.MustParsePrefix(c))
+	}
+	return out
+}()
+
 func isPublicRoutableIP(s string) bool {
 	addr, err := netip.ParseAddr(strings.TrimSpace(s))
 	if err != nil {
 		return false
 	}
 	addr = addr.Unmap()
-	return addr.IsGlobalUnicast() && !addr.IsPrivate() && !addr.IsLoopback() && !addr.IsLinkLocalUnicast() && !addr.IsLinkLocalMulticast()
+	if !addr.IsGlobalUnicast() || addr.IsPrivate() || addr.IsLoopback() || addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() {
+		return false
+	}
+	for _, p := range nonRoutableExtra {
+		if p.Contains(addr) {
+			return false
+		}
+	}
+	return true
 }
 
 // ToSigmaYAML synthesizes multi-document Sigma v2 YAML detection rules strictly
@@ -143,6 +168,10 @@ func ToSigmaYAML(snap store.Snapshot) ([]byte, error) {
 		})
 	}
 	if len(domains) > 0 {
+		domainPatterns := make([]string, len(domains))
+		for i, d := range domains {
+			domainPatterns[i] = "." + strings.TrimPrefix(d, ".")
+		}
 		docs = append(docs, sigmaRule{
 			Title:          "Casegraph Observed Domains - " + caseName,
 			ID:             sigmaUUID(caseName + ":domains:" + strings.Join(domains, ",")),
@@ -152,7 +181,7 @@ func ToSigmaYAML(snap store.Snapshot) ([]byte, error) {
 			Date:           date,
 			Tags:           []string{"attack.command-and-control", "attack.t1071.004"},
 			Logsource:      map[string]any{"category": "dns_query", "product": "windows"},
-			Detection:      map[string]any{"selection": map[string]any{"QueryName|endswith": domains}, "condition": "selection"},
+			Detection:      map[string]any{"selection": map[string]any{"QueryName|endswith": domainPatterns}, "condition": "selection"},
 			FalsePositives: []string{"Shared CDN or test domains observed during authorized assessments"},
 			Level:          "high",
 		})

@@ -496,8 +496,8 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 	}
 	rep.Chains = built
 	rep.ChainCount = len(built)
-	if rep.RawFactCount > 0 && rep.ChainCount < rep.RawFactCount {
-		rep.CompressionPercent = ((rep.RawFactCount - rep.ChainCount) * 100) / rep.RawFactCount
+	if len(actionable) > 0 && rep.ChainCount < len(actionable) {
+		rep.CompressionPercent = ((len(actionable) - rep.ChainCount) * 100) / len(actionable)
 	}
 
 	// Compute bridge centrality (how many distinct neighbors/pairs each node bridges) across chains.

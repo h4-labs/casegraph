@@ -205,9 +205,37 @@ func Open(path string) (*Store, error) {
 	}
 	// Single-writer discipline avoids SQLITE_BUSY under concurrent HTTP reads + CLI runs.
 	db.SetMaxOpenConns(1)
+	_, _ = db.Exec(`PRAGMA busy_timeout = 5000;`)
 	if _, err := db.Exec(Schema); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("apply schema: %w", err)
+	}
+	return &Store{db: db, path: path}, nil
+}
+
+// OpenReadOnly opens an existing casegraph SQLite database without executing DDL
+// or mutating journal/WAL state, rejecting unrelated SQLite files safely.
+func OpenReadOnly(path string) (*Store, error) {
+	if strings.TrimSpace(path) == "" {
+		return nil, errors.New("database path is empty")
+	}
+	if _, err := os.Stat(path); err != nil {
+		return nil, err
+	}
+	dsn := "file:" + filepath.ToSlash(path) + "?mode=ro&_pragma=busy_timeout(5000)"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return nil, fmt.Errorf("open sqlite read-only %s: %w", path, err)
+	}
+	db.SetMaxOpenConns(1)
+	var cnt int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('cases','facts','nodes','skill_runs')`).Scan(&cnt); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("inspect sqlite %s: %w", path, err)
+	}
+	if cnt < 4 {
+		_ = db.Close()
+		return nil, fmt.Errorf("not a casegraph database (found %d/4 schema tables)", cnt)
 	}
 	return &Store{db: db, path: path}, nil
 }
@@ -615,105 +643,153 @@ func (s *Store) GetSnapshot(ctx context.Context, caseID int64) (Snapshot, error)
 	snap.Edges = []Edge{}
 	snap.Facts = []Fact{}
 
-	if rows, err := s.db.QueryContext(ctx,
+	rows, err := s.db.QueryContext(ctx,
 		`SELECT id, case_id, title, rationale, status, source, created_at, updated_at
 		 FROM hypotheses WHERE case_id = ? ORDER BY id ASC`, caseID,
-	); err == nil {
-		for rows.Next() {
-			var h Hypothesis
-			if rows.Scan(&h.ID, &h.CaseID, &h.Title, &h.Rationale, &h.Status, &h.Source, &h.CreatedAt, &h.UpdatedAt) == nil {
-				snap.Hypotheses = append(snap.Hypotheses, h)
-			}
-		}
-		rows.Close()
+	)
+	if err != nil {
+		return snap, fmt.Errorf("snapshot hypotheses: %w", err)
 	}
+	for rows.Next() {
+		var h Hypothesis
+		if err := rows.Scan(&h.ID, &h.CaseID, &h.Title, &h.Rationale, &h.Status, &h.Source, &h.CreatedAt, &h.UpdatedAt); err != nil {
+			rows.Close()
+			return snap, fmt.Errorf("scan hypothesis: %w", err)
+		}
+		snap.Hypotheses = append(snap.Hypotheses, h)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return snap, fmt.Errorf("iterate hypotheses: %w", err)
+	}
+	rows.Close()
 
-	if rows, err := s.db.QueryContext(ctx,
+	rows, err = s.db.QueryContext(ctx,
 		`SELECT id, case_id, hypothesis_id, skill_id, skill_version, binary_path, binary_sha256,
 		        args_json, target_path, status, exit_code, stdout_sha256, stderr_sha256,
 		        error_text, started_at, finished_at
 		 FROM skill_runs WHERE case_id = ? ORDER BY id ASC`, caseID,
-	); err == nil {
-		for rows.Next() {
-			var r SkillRun
-			var argsRaw string
-			var hyp sql.NullInt64
-			if rows.Scan(&r.ID, &r.CaseID, &hyp, &r.SkillID, &r.SkillVersion, &r.BinaryPath, &r.BinarySHA256,
-				&argsRaw, &r.TargetPath, &r.Status, &r.ExitCode, &r.StdoutSHA256, &r.StderrSHA256,
-				&r.ErrorText, &r.StartedAt, &r.FinishedAt) == nil {
-				if hyp.Valid {
-					v := hyp.Int64
-					r.HypothesisID = &v
-				}
-				_ = json.Unmarshal([]byte(argsRaw), &r.Args)
-				snap.SkillRuns = append(snap.SkillRuns, r)
-			}
-		}
-		rows.Close()
+	)
+	if err != nil {
+		return snap, fmt.Errorf("snapshot skill_runs: %w", err)
 	}
+	for rows.Next() {
+		var r SkillRun
+		var argsRaw string
+		var hyp sql.NullInt64
+		if err := rows.Scan(&r.ID, &r.CaseID, &hyp, &r.SkillID, &r.SkillVersion, &r.BinaryPath, &r.BinarySHA256,
+			&argsRaw, &r.TargetPath, &r.Status, &r.ExitCode, &r.StdoutSHA256, &r.StderrSHA256,
+			&r.ErrorText, &r.StartedAt, &r.FinishedAt); err != nil {
+			rows.Close()
+			return snap, fmt.Errorf("scan skill_run: %w", err)
+		}
+		if hyp.Valid {
+			v := hyp.Int64
+			r.HypothesisID = &v
+		}
+		_ = json.Unmarshal([]byte(argsRaw), &r.Args)
+		snap.SkillRuns = append(snap.SkillRuns, r)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return snap, fmt.Errorf("iterate skill_runs: %w", err)
+	}
+	rows.Close()
 
-	if rows, err := s.db.QueryContext(ctx,
+	rows, err = s.db.QueryContext(ctx,
 		`SELECT path, sha256, size_bytes, file_kind, recorded_at
 		 FROM evidence_files WHERE case_id = ? ORDER BY path ASC`, caseID,
-	); err == nil {
-		for rows.Next() {
-			var e EvidenceFile
-			if rows.Scan(&e.Path, &e.SHA256, &e.SizeBytes, &e.FileKind, &e.RecordedAt) == nil {
-				snap.Evidence = append(snap.Evidence, e)
-			}
-		}
-		rows.Close()
+	)
+	if err != nil {
+		return snap, fmt.Errorf("snapshot evidence_files: %w", err)
 	}
+	for rows.Next() {
+		var e EvidenceFile
+		if err := rows.Scan(&e.Path, &e.SHA256, &e.SizeBytes, &e.FileKind, &e.RecordedAt); err != nil {
+			rows.Close()
+			return snap, fmt.Errorf("scan evidence_file: %w", err)
+		}
+		snap.Evidence = append(snap.Evidence, e)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return snap, fmt.Errorf("iterate evidence_files: %w", err)
+	}
+	rows.Close()
 
-	if rows, err := s.db.QueryContext(ctx,
+	rows, err = s.db.QueryContext(ctx,
 		`SELECT id, case_id, kind, node_key, label, meta_json, first_seen, last_seen
 		 FROM nodes WHERE case_id = ? ORDER BY kind ASC, node_key ASC`, caseID,
-	); err == nil {
-		for rows.Next() {
-			var n Node
-			var metaRaw string
-			if rows.Scan(&n.ID, &n.CaseID, &n.Kind, &n.Key, &n.Label, &metaRaw, &n.FirstSeen, &n.LastSeen) == nil {
-				if metaRaw != "" && metaRaw != "{}" {
-					_ = json.Unmarshal([]byte(metaRaw), &n.Meta)
-				}
-				snap.Nodes = append(snap.Nodes, n)
-			}
-		}
-		rows.Close()
+	)
+	if err != nil {
+		return snap, fmt.Errorf("snapshot nodes: %w", err)
 	}
+	for rows.Next() {
+		var n Node
+		var metaRaw string
+		if err := rows.Scan(&n.ID, &n.CaseID, &n.Kind, &n.Key, &n.Label, &metaRaw, &n.FirstSeen, &n.LastSeen); err != nil {
+			rows.Close()
+			return snap, fmt.Errorf("scan node: %w", err)
+		}
+		if metaRaw != "" && metaRaw != "{}" {
+			_ = json.Unmarshal([]byte(metaRaw), &n.Meta)
+		}
+		snap.Nodes = append(snap.Nodes, n)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return snap, fmt.Errorf("iterate nodes: %w", err)
+	}
+	rows.Close()
 
-	if rows, err := s.db.QueryContext(ctx,
+	rows, err = s.db.QueryContext(ctx,
 		`SELECT e.id, e.src_node_id, ns.kind, ns.node_key, e.rel, e.dst_node_id, nd.kind, nd.node_key, e.skill_run_id, e.evidence_ref
 		 FROM edges e
 		 JOIN nodes ns ON ns.id = e.src_node_id
 		 JOIN nodes nd ON nd.id = e.dst_node_id
 		 WHERE e.case_id = ? ORDER BY e.id ASC`, caseID,
-	); err == nil {
-		for rows.Next() {
-			var ed Edge
-			if rows.Scan(&ed.ID, &ed.SrcNodeID, &ed.SrcKind, &ed.SrcKey, &ed.Rel,
-				&ed.DstNodeID, &ed.DstKind, &ed.DstKey, &ed.SkillRunID, &ed.EvidenceRef) == nil {
-				snap.Edges = append(snap.Edges, ed)
-			}
-		}
-		rows.Close()
+	)
+	if err != nil {
+		return snap, fmt.Errorf("snapshot edges: %w", err)
 	}
+	for rows.Next() {
+		var ed Edge
+		if err := rows.Scan(&ed.ID, &ed.SrcNodeID, &ed.SrcKind, &ed.SrcKey, &ed.Rel,
+			&ed.DstNodeID, &ed.DstKind, &ed.DstKey, &ed.SkillRunID, &ed.EvidenceRef); err != nil {
+			rows.Close()
+			return snap, fmt.Errorf("scan edge: %w", err)
+		}
+		snap.Edges = append(snap.Edges, ed)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return snap, fmt.Errorf("iterate edges: %w", err)
+	}
+	rows.Close()
 
 	linksByFact := map[int64][]int64{}
-	if rows, err := s.db.QueryContext(ctx,
+	rows, err = s.db.QueryContext(ctx,
 		`SELECT fl.fact_id, fl.node_id FROM fact_links fl
 		 JOIN facts f ON f.id = fl.fact_id WHERE f.case_id = ? ORDER BY fl.fact_id, fl.node_id`, caseID,
-	); err == nil {
-		for rows.Next() {
-			var fid, nid int64
-			if rows.Scan(&fid, &nid) == nil {
-				linksByFact[fid] = append(linksByFact[fid], nid)
-			}
-		}
-		rows.Close()
+	)
+	if err != nil {
+		return snap, fmt.Errorf("snapshot fact_links: %w", err)
 	}
+	for rows.Next() {
+		var fid, nid int64
+		if err := rows.Scan(&fid, &nid); err != nil {
+			rows.Close()
+			return snap, fmt.Errorf("scan fact_link: %w", err)
+		}
+		linksByFact[fid] = append(linksByFact[fid], nid)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return snap, fmt.Errorf("iterate fact_links: %w", err)
+	}
+	rows.Close()
 
-	if rows, err := s.db.QueryContext(ctx,
+	rows, err = s.db.QueryContext(ctx,
 		`SELECT f.id, f.case_id, f.skill_run_id, sr.skill_id, f.hypothesis_id,
 		        f.rule_id, f.severity, f.title, f.detail, f.source_path, f.evidence_sha256,
 		        f.anchor_ref, f.observed_at, f.created_at
@@ -721,23 +797,31 @@ func (s *Store) GetSnapshot(ctx context.Context, caseID int64) (Snapshot, error)
 		 JOIN skill_runs sr ON sr.id = f.skill_run_id
 		 WHERE f.case_id = ?
 		 ORDER BY CASE f.severity WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 WHEN 'LOW' THEN 3 ELSE 4 END, f.id ASC`, caseID,
-	); err == nil {
-		for rows.Next() {
-			var f Fact
-			var hyp sql.NullInt64
-			if rows.Scan(&f.ID, &f.CaseID, &f.SkillRunID, &f.SkillID, &hyp,
-				&f.RuleID, &f.Severity, &f.Title, &f.Detail, &f.SourcePath,
-				&f.EvidenceSHA256, &f.AnchorRef, &f.ObservedAt, &f.CreatedAt) == nil {
-				if hyp.Valid {
-					v := hyp.Int64
-					f.HypothesisID = &v
-				}
-				f.LinkedNodeIDs = linksByFact[f.ID]
-				snap.Facts = append(snap.Facts, f)
-			}
-		}
-		rows.Close()
+	)
+	if err != nil {
+		return snap, fmt.Errorf("snapshot facts: %w", err)
 	}
+	for rows.Next() {
+		var f Fact
+		var hyp sql.NullInt64
+		if err := rows.Scan(&f.ID, &f.CaseID, &f.SkillRunID, &f.SkillID, &hyp,
+			&f.RuleID, &f.Severity, &f.Title, &f.Detail, &f.SourcePath,
+			&f.EvidenceSHA256, &f.AnchorRef, &f.ObservedAt, &f.CreatedAt); err != nil {
+			rows.Close()
+			return snap, fmt.Errorf("scan fact: %w", err)
+		}
+		if hyp.Valid {
+			v := hyp.Int64
+			f.HypothesisID = &v
+		}
+		f.LinkedNodeIDs = linksByFact[f.ID]
+		snap.Facts = append(snap.Facts, f)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return snap, fmt.Errorf("iterate facts: %w", err)
+	}
+	rows.Close()
 	return snap, nil
 }
 

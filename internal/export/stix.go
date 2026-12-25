@@ -87,7 +87,7 @@ func ToSTIXBundle(snap store.Snapshot, version string) ([]byte, error) {
 			obj = map[string]any{"type": "domain-name", "spec_version": "2.1", "id": id, "value": strings.ToLower(n.Key)}
 		case "hash":
 			h := strings.ToLower(n.Key)
-			if len(h) != 64 {
+			if len(h) != 64 || !isHex(h) {
 				continue
 			}
 			id := stixID("file", "sha256:"+h)
@@ -133,7 +133,7 @@ func ToSTIXBundle(snap store.Snapshot, version string) ([]byte, error) {
 			continue
 		}
 		relName := "related-to"
-		if ed.Rel == "affected_by" {
+		if ed.Rel == "affected_by" && ed.SrcKind != "package" {
 			relName = "has"
 		}
 		rid := stixID("relationship", src+"|"+relName+"|"+dst+"|"+ed.Rel)
@@ -278,7 +278,8 @@ func buildSTIXPattern(f store.Fact, nodes []store.Node, mapped map[int64]string)
 		if !ok || mapped[nid] == "" {
 			continue
 		}
-		esc := strings.ReplaceAll(n.Key, "'", "\\'")
+		esc := strings.ReplaceAll(n.Key, `\`, `\\`)
+		esc = strings.ReplaceAll(esc, "'", "\\'")
 		switch n.Kind {
 		case "hash":
 			return fmt.Sprintf("[file:hashes.'SHA-256' = '%s']", strings.ToLower(esc))

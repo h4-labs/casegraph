@@ -18,14 +18,15 @@ func TestToSigmaYAML(t *testing.T) {
 		Nodes: []store.Node{
 			{ID: 1, Kind: "hash", Key: h, Label: h[:12]},
 			{ID: 2, Kind: "domain", Key: "beacon.example", Label: "beacon.example"},
-			{ID: 3, Kind: "ip", Key: "203.0.113.42", Label: "203.0.113.42"},
+			{ID: 3, Kind: "ip", Key: "93.184.216.34", Label: "93.184.216.34"},
 			{ID: 4, Kind: "process", Key: `C:\Temp\ppldump.exe`, Label: "ppldump.exe"},
 			{ID: 5, Kind: "ip", Key: "10.0.0.5", Label: "10.0.0.5"},
 			{ID: 6, Kind: "ip", Key: "127.0.0.1", Label: "127.0.0.1"},
 			{ID: 7, Kind: "process", Key: `C:\Windows\System32\powershell.exe`, Label: "powershell.exe"},
+			{ID: 8, Kind: "ip", Key: "203.0.113.42", Label: "203.0.113.42"},
 		},
 		Facts: []store.Fact{
-			{ID: 1, Severity: "HIGH", LinkedNodeIDs: []int64{1, 2, 3, 4, 5, 6, 7}},
+			{ID: 1, Severity: "HIGH", LinkedNodeIDs: []int64{1, 2, 3, 4, 5, 6, 7, 8}},
 		},
 	}
 	out, err := ToSigmaYAML(snap)
@@ -33,12 +34,12 @@ func TestToSigmaYAML(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(out)
-	for _, want := range []string{"Hashes|contains", "QueryName|endswith", "DestinationIp", "203.0.113.42", "ppldump.exe", "attack.command-and-control", "Skipped 2 non-routable/private IP"} {
+	for _, want := range []string{"Hashes|contains", "QueryName|endswith", ".beacon.example", "DestinationIp", "93.184.216.34", "ppldump.exe", "attack.command-and-control", "Skipped 3 non-routable/private IP"} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("missing %q in Sigma YAML:\n%s", want, s)
 		}
 	}
-	for _, ban := range []string{"10.0.0.5", "127.0.0.1", "powershell.exe"} {
+	for _, ban := range []string{"10.0.0.5", "127.0.0.1", "203.0.113.42", "powershell.exe"} {
 		if strings.Contains(s, ban) {
 			t.Fatalf("unexpected noisy observable %q in Sigma YAML:\n%s", ban, s)
 		}

@@ -380,15 +380,28 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 			continue
 		}
 		res := sniff.Detect(fp, head)
+		var raw []byte
+		if (res.Kind != "report" || !skill.KnownParsers[res.ParserID]) && len(head) == 65536 {
+			ext := strings.ToLower(filepath.Ext(fp))
+			if ext == ".json" || ext == ".sarif" || ext == ".cdx" {
+				if full, rerr := readHead(fp, 16<<20); rerr == nil && len(full) > 65536 {
+					res = sniff.Detect(fp, full)
+					raw = full
+				}
+			}
+		}
 		if res.Kind != "report" || !skill.KnownParsers[res.ParserID] {
 			continue
 		}
 		if allowParsers != nil && !allowParsers[res.ParserID] {
 			continue
 		}
-		raw, rerr := os.ReadFile(fp)
-		if rerr != nil {
-			continue
+		if raw == nil {
+			var rerr error
+			raw, rerr = os.ReadFile(fp)
+			if rerr != nil {
+				continue
+			}
 		}
 		fsha, _ := store.HashFileSHA256(fp)
 		normFP := fp
@@ -508,8 +521,12 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 						var d store.GraphDelta
 						var pe error
 						if r.Status == "OK" {
+							localKnown := make(map[string]string, len(knownCopy))
+							for k, v := range knownCopy {
+								localKnown[k] = v
+							}
 							d, pe = adapters.Parse(j.sp.Parser, r.Output, adapters.ParseContext{
-								TargetPath: j.rt, OutputSHA256: r.StdoutSHA256, KnownHashes: knownCopy,
+								TargetPath: j.rt, OutputSHA256: r.StdoutSHA256, KnownHashes: localKnown,
 							})
 						}
 						mu.Lock()
@@ -586,8 +603,8 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	var polAudit policy.AuditResult
 	if hasPolicy {
 		snap, polAudit = policy.Apply(snap, pol, time.Now())
-		fmt.Fprintf(stdout, "[POLICY     ] active=%d suppressed=%d expired=%d\n",
-			polAudit.ActiveWaivers, polAudit.SuppressedCount, len(polAudit.ExpiredWaivers))
+		fmt.Fprintf(stdout, "[POLICY     ] active=%d suppressed=%d expired=%d missing_expiry=%d\n",
+			polAudit.ActiveWaivers, polAudit.SuppressedCount, len(polAudit.ExpiredWaivers), polAudit.MissingExpiryCount)
 		for _, exp := range polAudit.ExpiredWaivers {
 			fmt.Fprintf(stdout, "  EXPIRED WAIVER: %s\n", exp)
 		}
@@ -603,19 +620,25 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 			return 1
 		}
 		bc, berr := bs.GetDefaultCase(ctx)
-		if berr == nil {
-			if bSnap, serr := bs.GetSnapshot(ctx, bc.ID); serr == nil {
-				dr := diff.Compare(bSnap, snap)
-				diffRep = &dr
-				unchanged := len(snap.Facts) - len(dr.NewFacts)
-				if unchanged < 0 {
-					unchanged = 0
-				}
-				fmt.Fprintf(stdout, "[BASELINE   ] new=%d resolved=%d unchanged=%d (new_crit=%d new_high=%d)\n",
-					len(dr.NewFacts), len(dr.ResolvedFacts), unchanged, dr.NewCriticalCnt, dr.NewHighCnt)
-			}
+		if berr != nil {
+			_ = bs.Close()
+			fmt.Fprintf(stderr, "auto: baseline case: %v\n", berr)
+			return 1
 		}
+		bSnap, serr := bs.GetSnapshot(ctx, bc.ID)
 		_ = bs.Close()
+		if serr != nil {
+			fmt.Fprintf(stderr, "auto: baseline snapshot: %v\n", serr)
+			return 1
+		}
+		dr := diff.Compare(bSnap, snap)
+		diffRep = &dr
+		unchanged := len(snap.Facts) - len(dr.NewFacts)
+		if unchanged < 0 {
+			unchanged = 0
+		}
+		fmt.Fprintf(stdout, "[BASELINE   ] new=%d resolved=%d unchanged=%d (new_crit=%d new_high=%d)\n",
+			len(dr.NewFacts), len(dr.ResolvedFacts), unchanged, dr.NewCriticalCnt, dr.NewHighCnt)
 	}
 
 	// 5. Write full interop export bundle into out-dir (11 files incl. Sigma v2 YAML).
@@ -676,6 +699,10 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 
 	if *failOn != "" {
 		thresh := sevThresholdRank(*failOn)
+		if thresh == 0 && !strings.EqualFold(*failOn, "none") {
+			fmt.Fprintf(stderr, "auto: invalid --fail-on-chain value %q (expected CRITICAL, HIGH, MEDIUM, LOW, or none)\n", *failOn)
+			return 2
+		}
 		if thresh > 0 {
 			if diffRep != nil {
 				for _, nf := range diffRep.NewFacts {

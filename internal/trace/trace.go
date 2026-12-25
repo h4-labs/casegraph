@@ -187,21 +187,25 @@ func buildHuntQueries(nodes []HopNode) HuntQueries {
 		quoted := quoteSlice(hashes, `"`)
 		hq.SPL = append(hq.SPL, fmt.Sprintf(`index=* (%s)`, joinPrefixed("sha256=", quoted, " OR ")))
 		hq.KQL = append(hq.KQL, fmt.Sprintf(`DeviceProcessEvents | where SHA256 in~ (%s)`, strings.Join(quoted, ", ")))
-		hq.Zeek = append(hq.Zeek, fmt.Sprintf(`jq 'select(.sha256 == %s)' files.log`, strings.Join(quoted, " or .sha256 == ")))
+		hq.Zeek = append(hq.Zeek, fmt.Sprintf(`jq '%s' files.log`, escapeSingleQuotedShell(fmt.Sprintf(`select(.sha256 == %s)`, strings.Join(quoted, " or .sha256 == ")))))
 	}
 	if len(domains) > 0 {
 		quoted := quoteSlice(domains, `"`)
 		hq.SPL = append(hq.SPL, fmt.Sprintf(`index=* (%s)`, joinPrefixed("query=", quoted, " OR ")))
 		hq.KQL = append(hq.KQL, fmt.Sprintf(`DnsEvents | where Name in~ (%s)`, strings.Join(quoted, ", ")))
-		hq.Zeek = append(hq.Zeek, fmt.Sprintf(`jq 'select(.query == %s)' dns.log`, strings.Join(quoted, " or .query == ")))
+		hq.Zeek = append(hq.Zeek, fmt.Sprintf(`jq '%s' dns.log`, escapeSingleQuotedShell(fmt.Sprintf(`select(.query == %s)`, strings.Join(quoted, " or .query == ")))))
 	}
 	if len(ips) > 0 {
 		quoted := quoteSlice(ips, `"`)
 		hq.SPL = append(hq.SPL, fmt.Sprintf(`index=* (%s)`, joinPrefixed("dest_ip=", quoted, " OR ")))
 		hq.KQL = append(hq.KQL, fmt.Sprintf(`DeviceNetworkEvents | where RemoteIP in (%s)`, strings.Join(quoted, ", ")))
-		hq.Zeek = append(hq.Zeek, fmt.Sprintf(`jq 'select(."id.resp_h" == %s)' conn.log`, strings.Join(quoted, ` or ."id.resp_h" == `)))
+		hq.Zeek = append(hq.Zeek, fmt.Sprintf(`jq '%s' conn.log`, escapeSingleQuotedShell(fmt.Sprintf(`select(."id.resp_h" == %s)`, strings.Join(quoted, ` or ."id.resp_h" == `)))))
 	}
 	return hq
+}
+
+func escapeSingleQuotedShell(s string) string {
+	return strings.ReplaceAll(s, `'`, `'\''`)
 }
 
 func quoteSlice(items []string, q string) []string {

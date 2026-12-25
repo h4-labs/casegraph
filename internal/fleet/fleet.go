@@ -69,7 +69,7 @@ func Aggregate(ctx context.Context, dbPaths []string) (Report, error) {
 
 	sort.Strings(dbPaths)
 	for _, p := range dbPaths {
-		st, err := store.Open(p)
+		st, err := store.OpenReadOnly(p)
 		if err != nil {
 			rep.SkippedDBs = append(rep.SkippedDBs, SkippedDB{DBPath: p, Reason: err.Error()})
 			continue
@@ -111,6 +111,7 @@ func Aggregate(ctx context.Context, dbPaths []string) (Report, error) {
 				active[nid] = true
 			}
 		}
+		caseIDKey := fmt.Sprintf("%s\x00%s", c.Name, p)
 		for _, n := range snap.Nodes {
 			if !active[n.ID] || !shareableKinds[n.Kind] {
 				continue
@@ -120,7 +121,7 @@ func Aggregate(ctx context.Context, dbPaths []string) (Report, error) {
 				obsCases[ok] = map[string]bool{}
 				obsLabel[ok] = n.Label
 			}
-			obsCases[ok][c.Name] = true
+			obsCases[ok][caseIDKey] = true
 		}
 	}
 
@@ -140,7 +141,8 @@ func Aggregate(ctx context.Context, dbPaths []string) (Report, error) {
 		}
 		names := make([]string, 0, len(cs))
 		for n := range cs {
-			names = append(names, n)
+			cname, _, _ := strings.Cut(n, "\x00")
+			names = append(names, cname)
 		}
 		sort.Strings(names)
 		rep.SharedObservable = append(rep.SharedObservable, SharedObservable{

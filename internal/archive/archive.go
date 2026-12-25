@@ -106,7 +106,8 @@ func extractTarGz(path, dstDir string) (int, error) {
 		return 0, err
 	}
 	defer gz.Close()
-	tr := tar.NewReader(gz)
+	// Bound total decompressed bytes including skipped non-regular entries and headers.
+	tr := tar.NewReader(io.LimitReader(gz, MaxTotalBytes*2+1))
 
 	absDst, err := filepath.Abs(dstDir)
 	if err != nil {
@@ -122,7 +123,7 @@ func extractTarGz(path, dstDir string) (int, error) {
 		if herr != nil {
 			return count, herr
 		}
-		if hdr.Typeflag != tar.TypeReg {
+		if hdr.Typeflag != tar.TypeReg && hdr.Typeflag != tar.TypeRegA {
 			continue // skip dirs, symlinks, hardlinks, FIFOs, device nodes
 		}
 		if count >= MaxFiles {

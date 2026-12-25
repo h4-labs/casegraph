@@ -45,4 +45,14 @@ func TestPolicyApplyAndExpiryAudit(t *testing.T) {
 	if !matchPolicyPath("pkg/test/auth.go", "test") || !matchPolicyPath("test/auth.go", "test") {
 		t.Fatal("expected directory segment match for test/auth.go")
 	}
+
+	strictPol := Policy{
+		Version:       1,
+		RequireExpiry: true,
+		IgnoreRules:   []Entry{{Value: "TRIVY-CVE-2026-1", Reason: "no expiry"}},
+	}
+	sf, sa := Apply(snap, strictPol, now)
+	if len(sf.Facts) != 3 || sa.MissingExpiryCount != 1 || len(sa.ExpiredWaivers) != 1 || !strings.Contains(sa.ExpiredWaivers[0], "missing required expiry") {
+		t.Fatalf("expected require_expiry to block waiver without expiry, got facts=%d audit=%+v", len(sf.Facts), sa)
+	}
 }

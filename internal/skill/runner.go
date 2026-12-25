@@ -29,6 +29,7 @@ type ExecResult struct {
 	Output       []byte
 	StdoutSHA256 string
 	StderrSHA256 string
+	Truncated    bool
 	ErrorText    string
 	StartedAt    string
 	FinishedAt   string
@@ -108,6 +109,7 @@ func Run(parent context.Context, sp Spec, targetPath, caseDir string) ExecResult
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.WaitDelay = 3 * time.Second
 	stdout := &limitedBuffer{max: MaxCaptureBytes}
 	stderr := &limitedBuffer{max: MaxCaptureBytes}
 	cmd.Stdout = stdout
@@ -115,6 +117,10 @@ func Run(parent context.Context, sp Spec, targetPath, caseDir string) ExecResult
 
 	err := cmd.Run()
 	res.FinishedAt = time.Now().UTC().Format(time.RFC3339)
+	res.Truncated = stdout.truncated || stderr.truncated
+	if res.Truncated && res.ErrorText == "" {
+		res.ErrorText = fmt.Sprintf("output truncated at %d byte cap", MaxCaptureBytes)
+	}
 
 	outSum := sha256.Sum256(stdout.buf.Bytes())
 	errSum := sha256.Sum256(stderr.buf.Bytes())
