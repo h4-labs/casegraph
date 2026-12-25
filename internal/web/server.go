@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/h4-labs/casegraph/internal/attack"
@@ -50,9 +51,35 @@ func NewHandler(cfg Config) (http.Handler, error) {
 	}
 	fileSrv := http.FileServer(http.FS(sub))
 
+	var (
+		snapMu     sync.Mutex
+		cachedSnap store.Snapshot
+		snapValid  bool
+		snapAt     time.Time
+	)
+	getSnap := func(ctx context.Context) (store.Snapshot, error) {
+		snapMu.Lock()
+		if snapValid && time.Since(snapAt) < 2*time.Second {
+			s := cachedSnap
+			snapMu.Unlock()
+			return s, nil
+		}
+		snapMu.Unlock()
+		s, err := cfg.Store.GetSnapshot(ctx, cfg.CaseID)
+		if err != nil {
+			return store.Snapshot{}, err
+		}
+		snapMu.Lock()
+		cachedSnap = s
+		snapValid = true
+		snapAt = time.Now()
+		snapMu.Unlock()
+		return s, nil
+	}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/snapshot", func(w http.ResponseWriter, r *http.Request) {
-		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		snap, err := getSnap(r.Context())
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -61,7 +88,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 	})
 
 	mux.HandleFunc("GET /api/correlations", func(w http.ResponseWriter, r *http.Request) {
-		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		snap, err := getSnap(r.Context())
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -79,7 +106,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 	})
 
 	mux.HandleFunc("GET /api/chains", func(w http.ResponseWriter, r *http.Request) {
-		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		snap, err := getSnap(r.Context())
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -88,7 +115,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 	})
 
 	mux.HandleFunc("GET /api/timeline", func(w http.ResponseWriter, r *http.Request) {
-		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		snap, err := getSnap(r.Context())
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -97,7 +124,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 	})
 
 	mux.HandleFunc("GET /api/trace", func(w http.ResponseWriter, r *http.Request) {
-		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		snap, err := getSnap(r.Context())
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -113,7 +140,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 	})
 
 	mux.HandleFunc("GET /api/attack", func(w http.ResponseWriter, r *http.Request) {
-		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		snap, err := getSnap(r.Context())
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -170,7 +197,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 	})
 
 	mux.HandleFunc("GET /api/plan", func(w http.ResponseWriter, r *http.Request) {
-		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		snap, err := getSnap(r.Context())
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
@@ -205,7 +232,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 	})
 
 	mux.HandleFunc("GET /api/export/{format}", func(w http.ResponseWriter, r *http.Request) {
-		snap, err := cfg.Store.GetSnapshot(r.Context(), cfg.CaseID)
+		snap, err := getSnap(r.Context())
 		if err != nil {
 			writeJSONError(w, http.StatusInternalServerError, err.Error())
 			return
