@@ -66,8 +66,22 @@ func TestExtractZipAndRejectTraversal(t *testing.T) {
 	if _, err := safeJoin(out, `\\server\share\evil.txt`); err == nil {
 		t.Fatal("expected UNC path rejection")
 	}
+	if _, err := safeJoin(out, `sub/file.txt:zone`); err == nil {
+		t.Fatal("expected NTFS alternate data stream rejection")
+	}
 	if _, err := safeJoin(out, "..meta/ok.txt"); err != nil {
 		t.Fatalf("expected legitimate ..meta directory to be allowed, got: %v", err)
+	}
+
+	// Reject extracting through a pre-existing symlinked parent directory.
+	outsideDir := filepath.Join(td, "outside_dir")
+	_ = os.MkdirAll(outsideDir, 0o700)
+	symParentRoot := filepath.Join(td, "symparent")
+	_ = os.MkdirAll(symParentRoot, 0o700)
+	if err := os.Symlink(outsideDir, filepath.Join(symParentRoot, "esc")); err == nil {
+		if _, err := writeBoundedFile(symParentRoot, filepath.Join(symParentRoot, "esc", "pwn.txt"), bytes.NewReader([]byte("x")), 100, 100); err == nil {
+			t.Fatal("expected error refusing extraction through symlinked parent directory")
+		}
 	}
 
 	// Reject extracting over a pre-existing symlink and remove oversized partial output.
