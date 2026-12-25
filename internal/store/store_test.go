@@ -134,3 +134,31 @@ func TestStoreEnforcesAnchoredFactsAndNoRawSecrets(t *testing.T) {
 		t.Fatalf("expected MISSING, got %+v", vr)
 	}
 }
+
+func TestOpenReadOnlySpecialURIPaths(t *testing.T) {
+	ctx := context.Background()
+	td := filepath.Join(t.TempDir(), "case#1%demo")
+	if err := os.MkdirAll(td, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dbPath := filepath.Join(td, "audit#50%.db")
+	st, err := Open(dbPath)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	if _, err := st.CreateOrGetCase(ctx, "uri-test", td, ""); err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	_ = st.Close()
+
+	ro, err := OpenReadOnly(dbPath)
+	if err != nil {
+		t.Fatalf("OpenReadOnly failed on special URI filename %q: %v", dbPath, err)
+	}
+	defer ro.Close()
+	c, err := ro.GetDefaultCase(ctx)
+	if err != nil || c.Name != "uri-test" {
+		t.Fatalf("unexpected case from read-only DB: %+v err=%v", c, err)
+	}
+}

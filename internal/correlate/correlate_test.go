@@ -127,3 +127,26 @@ func TestCorrelationAnchorDeterminism(t *testing.T) {
 		}
 	}
 }
+
+func TestContainsNetworkNeedleBoundaries(t *testing.T) {
+	cases := []struct {
+		hay, needle, kind string
+		want              bool
+	}{
+		{"outbound to https://beacon.example/c2", "beacon.example", "domain", true},
+		{"sub.beacon.example queried", "beacon.example", "domain", true},
+		{"connected to evilbeacon.example", "beacon.example", "domain", false},
+		{"redirect beacon.example.attacker.test", "beacon.example", "domain", false},
+		{"beacon.example2 host", "beacon.example", "domain", false},
+		{"egress 1.2.3.4:443 tcp", "1.2.3.4", "ip", true},
+		{"version 11.2.3.40 build", "1.2.3.4", "ip", false},
+		{"addr 1.2.3.45 seen", "1.2.3.4", "ip", false},
+		{"peer [2001:db8::1]:8443 ok", "2001:db8::1", "ip", true},
+		{"peer 2001:db8::10 ok", "2001:db8::1", "ip", false},
+	}
+	for _, tc := range cases {
+		if got := containsNetworkNeedle(tc.hay, tc.needle, tc.kind); got != tc.want {
+			t.Fatalf("containsNetworkNeedle(%q, %q, %q) = %v, want %v", tc.hay, tc.needle, tc.kind, got, tc.want)
+		}
+	}
+}

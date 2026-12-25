@@ -2,6 +2,7 @@ package fleet
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -55,5 +56,23 @@ func TestFleetAggregateSharedObservables(t *testing.T) {
 	txt := FormatText(rep)
 	if !strings.Contains(txt, "deadbeef0102") || !strings.Contains(txt, "repo-a, repo-b") {
 		t.Fatalf("fleet text missing shared observable:\n%s", txt)
+	}
+
+	// DiscoverDBs finds both DBs plus gracefully skips a corrupt/non-SQLite .db file.
+	badDB := filepath.Join(td, "corrupt.db")
+	if err := os.WriteFile(badDB, []byte("not sqlite"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	found, err := DiscoverDBs(td)
+	if err != nil || len(found) != 3 {
+		t.Fatalf("expected 3 discovered .db files, got %v err=%v", found, err)
+	}
+	rep2, err := Aggregate(ctx, found)
+	if err != nil || len(rep2.Cases) != 2 || len(rep2.SkippedDBs) != 1 {
+		t.Fatalf("expected 2 cases and 1 skipped DB, got %+v err=%v", rep2, err)
+	}
+	md := FormatMarkdown(rep2)
+	if !strings.Contains(md, "# Fleet Security Summary") || !strings.Contains(md, "deadbeef0102") || !strings.Contains(md, "corrupt.db") {
+		t.Fatalf("fleet markdown missing expected sections:\n%s", md)
 	}
 }

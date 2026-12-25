@@ -75,12 +75,12 @@ func ParseVelociraptorJSONL(raw []byte, pc ParseContext) (store.GraphDelta, erro
 				})
 			}
 		}
-		if _, perr := netip.ParseAddr(remIP); perr == nil {
-			delta.Nodes = append(delta.Nodes, store.Node{Kind: "ip", Key: remIP, Label: remIP})
-			links = append(links, store.NodeRef{Kind: "ip", Key: remIP, Role: "remote_ip"})
+		if parsedIP, ok := parseIPOrAddrPort(remIP); ok {
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "ip", Key: parsedIP, Label: parsedIP})
+			links = append(links, store.NodeRef{Kind: "ip", Key: parsedIP, Role: "remote_ip"})
 			if procKey != "" {
 				delta.Edges = append(delta.Edges, store.EdgeInput{
-					SrcKind: "process", SrcKey: procKey, Rel: "connected_to", DstKind: "ip", DstKey: remIP, EvidenceRef: artifact,
+					SrcKind: "process", SrcKey: procKey, Rel: "connected_to", DstKind: "ip", DstKey: parsedIP, EvidenceRef: artifact,
 				})
 			}
 		}
@@ -112,6 +112,20 @@ func ParseVelociraptorJSONL(raw []byte, pc ParseContext) (store.GraphDelta, erro
 		return delta, err
 	}
 	return delta, nil
+}
+
+func parseIPOrAddrPort(raw string) (string, bool) {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return "", false
+	}
+	if addr, err := netip.ParseAddr(s); err == nil {
+		return addr.Unmap().String(), true
+	}
+	if ap, err := netip.ParseAddrPort(s); err == nil {
+		return ap.Addr().Unmap().String(), true
+	}
+	return "", false
 }
 
 func strField(m map[string]any, keys ...string) string {

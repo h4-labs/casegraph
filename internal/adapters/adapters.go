@@ -71,13 +71,7 @@ func (pc ParseContext) resolveEvidenceHash(path string, rawOutput []byte) string
 	if h, ok := pc.KnownHashes[clean]; ok && redact.IsHexSHA256(h) {
 		return h
 	}
-	if path != "" {
-		cand := path
-		if !filepath.IsAbs(cand) && pc.TargetPath != "" {
-			if fi, err := os.Stat(pc.TargetPath); err == nil && fi.IsDir() {
-				cand = filepath.Join(pc.TargetPath, path)
-			}
-		}
+	if cand, ok := safeLocalEvidencePath(path, pc.TargetPath); ok {
 		if h, err := store.HashFileSHA256(cand); err == nil {
 			if pc.KnownHashes != nil {
 				pc.KnownHashes[clean] = h
@@ -90,6 +84,51 @@ func (pc ParseContext) resolveEvidenceHash(path string, rawOutput []byte) string
 	}
 	sum := sha256.Sum256(rawOutput)
 	return hex.EncodeToString(sum[:])
+}
+
+// safeLocalEvidencePath permits hashing a path reported inside untrusted tool output
+// only when it resolves to a regular file equal to or strictly within targetPath
+// without traversing outside targetPath or following symlinks/devices.
+func safeLocalEvidencePath(rawPath, targetPath string) (string, bool) {
+	if strings.TrimSpace(rawPath) == "" || strings.TrimSpace(targetPath) == "" {
+		return "", false
+	}
+	absTarget, err := filepath.Abs(targetPath)
+	if err != nil {
+		return "", false
+	}
+	tInfo, err := os.Stat(absTarget)
+	if err != nil {
+		return "", false
+	}
+	cand := rawPath
+	if !filepath.IsAbs(cand) && tInfo.IsDir() {
+		cand = filepath.Join(absTarget, rawPath)
+	}
+	absCand, err := filepath.Abs(cand)
+	if err != nil {
+		return "", false
+	}
+	cInfo, err := os.Lstat(absCand)
+	if err != nil || !cInfo.Mode().IsRegular() {
+		return "", false
+	}
+	realTarget, err := filepath.EvalSymlinks(absTarget)
+	if err != nil {
+		return "", false
+	}
+	realCand, err := filepath.EvalSymlinks(absCand)
+	if err != nil {
+		return "", false
+	}
+	if !tInfo.IsDir() {
+		return realCand, strings.EqualFold(filepath.Clean(realCand), filepath.Clean(realTarget))
+	}
+	rel, err := filepath.Rel(realTarget, realCand)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
+		return "", false
+	}
+	return realCand, true
 }
 
 func resolveSourcePath(rawPath string, pc ParseContext) string {

@@ -3,6 +3,7 @@ package policy
 import (
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -182,10 +183,10 @@ func Apply(snap store.Snapshot, p Policy, now time.Time) (store.Snapshot, AuditR
 }
 
 func matchPolicyPath(slashPath, pat string) bool {
-	if matched, _ := filepath.Match(pat, filepath.Base(slashPath)); matched {
+	if matched, _ := path.Match(pat, path.Base(slashPath)); matched {
 		return true
 	}
-	if matched, _ := filepath.Match(pat, slashPath); matched {
+	if matched, _ := path.Match(pat, slashPath); matched {
 		return true
 	}
 	cleanPat := strings.Trim(pat, "/")

@@ -401,7 +401,7 @@ func evalTextHitsNetwork(r Rule, facts []store.Fact, nodes []store.Node, nodeByI
 		hay := strings.ToLower(f.Title + " " + f.Detail)
 		for _, nn := range netNodes {
 			needle := strings.ToLower(nn.Key)
-			if !strings.Contains(hay, needle) {
+			if !containsNetworkNeedle(hay, needle, strings.ToLower(nn.Kind)) {
 				continue
 			}
 			key := fmt.Sprintf("%d:%d", f.ID, nn.ID)
@@ -436,6 +436,53 @@ func containsAnyFold(hay string, needles []string) bool {
 		}
 	}
 	return false
+}
+
+// containsNetworkNeedle matches domain/IP observables on token boundaries so
+// "1.2.3.4" never matches "11.2.3.40" and "beacon.example" never matches "evilbeacon.example".
+func containsNetworkNeedle(hay, needle, kind string) bool {
+	if needle == "" {
+		return false
+	}
+	isDomainWord := func(b byte) bool {
+		return (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '-'
+	}
+	isIPWord := func(b byte) bool {
+		if strings.ContainsRune(needle, ':') {
+			return (b >= '0' && b <= '9') || (b >= 'a' && b <= 'f') || b == ':'
+		}
+		return (b >= '0' && b <= '9') || b == '.'
+	}
+	start := 0
+	for {
+		idx := strings.Index(hay[start:], needle)
+		if idx < 0 {
+			return false
+		}
+		pos := start + idx
+		end := pos + len(needle)
+		leftOK := true
+		rightOK := true
+		if kind == "ip" {
+			if pos > 0 && isIPWord(hay[pos-1]) {
+				leftOK = false
+			}
+			if end < len(hay) && isIPWord(hay[end]) {
+				rightOK = false
+			}
+		} else {
+			if pos > 0 && isDomainWord(hay[pos-1]) {
+				leftOK = false
+			}
+			if end < len(hay) && (isDomainWord(hay[end]) || (hay[end] == '.' && end+1 < len(hay) && isDomainWord(hay[end+1]))) {
+				rightOK = false
+			}
+		}
+		if leftOK && rightOK {
+			return true
+		}
+		start = pos + 1
+	}
 }
 
 func hasAnyPrefixFold(s string, prefixes []string) bool {

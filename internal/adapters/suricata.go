@@ -138,11 +138,12 @@ func ParseSuricataEVE(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 					DstKind: "hash", DstKey: h, EvidenceRef: anchor,
 				})
 			}
+			baseFile := filepath.Base(strings.ReplaceAll(firstNonEmpty(ev.Fileinfo.Filename, h[:12]), `\`, "/"))
 			delta.Facts = append(delta.Facts, store.FactInput{
 				HypothesisID:   pc.HypothesisID,
 				RuleID:         "SURICATA-FILEINFO",
 				Severity:       "INFO",
-				Title:          fmt.Sprintf("Suricata observed file %s", filepath.Base(firstNonEmpty(ev.Fileinfo.Filename, h[:12]))),
+				Title:          redact.ScrubText(fmt.Sprintf("Suricata observed file %s", baseFile)),
 				Detail:         fmt.Sprintf("event_type=fileinfo | sha256=%s | src=%s dst=%s | size=%d", h, ev.SrcIP, ev.DestIP, ev.Fileinfo.Size),
 				SourcePath:     src,
 				EvidenceSHA256: sha,

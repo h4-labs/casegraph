@@ -10,22 +10,24 @@ import (
 )
 
 // secretPatterns matches high-confidence credential tokens before text enters SQLite or exports.
+// Patterns deliberately avoid \b on the left because "_" is a word char in RE2, which would
+// miss tokens embedded in identifiers or filenames (e.g. "drop_ghp_...", "KEY_AKIA...").
 var secretPatterns = []*regexp.Regexp{
-	regexp.MustCompile(`\bsk-ant-(?:api03|admin01)-[A-Za-z0-9\-_]{20,}\b`),
-	regexp.MustCompile(`\bsk-ant-[A-Za-z0-9\-_]{20,}\b`),
-	regexp.MustCompile(`\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9\-_]{20,}\b`),
-	regexp.MustCompile(`\bsk-or-v1-[A-Za-z0-9]{24,}\b`),
-	regexp.MustCompile(`\bgsk_[A-Za-z0-9]{24,}\b`),
-	regexp.MustCompile(`\bsk-[A-Za-z0-9]{32,}\b`),
-	regexp.MustCompile(`\b(?:AKIA|ASIA)[0-9A-Z]{16}\b`),
-	regexp.MustCompile(`\bgithub_pat_[A-Za-z0-9_]{24,}\b`),
-	regexp.MustCompile(`\bgh[pousr]_[A-Za-z0-9]{24,}\b`),
-	regexp.MustCompile(`\bglpat-[A-Za-z0-9\-_]{20,}\b`),
-	regexp.MustCompile(`\bxox[baprs]-[0-9A-Za-z\-]{16,}\b`),
-	regexp.MustCompile(`\bAIza[0-9A-Za-z_\-]{35}\b`),
-	regexp.MustCompile(`\bhf_[A-Za-z0-9]{30,}\b`),
-	regexp.MustCompile(`\bnpm_[A-Za-z0-9]{36}\b`),
-	regexp.MustCompile(`\bpypi-[A-Za-z0-9_\-]{32,}\b`),
+	regexp.MustCompile(`(?i)sk-ant-(?:api03|admin01)-[A-Za-z0-9\-_]{20,}`),
+	regexp.MustCompile(`(?i)sk-ant-[A-Za-z0-9\-_]{20,}`),
+	regexp.MustCompile(`sk-(?:proj|svcacct|admin)-[A-Za-z0-9\-_]{20,}`),
+	regexp.MustCompile(`sk-or-v1-[A-Za-z0-9]{24,}`),
+	regexp.MustCompile(`gsk_[A-Za-z0-9]{24,}`),
+	regexp.MustCompile(`(?:^|[^A-Za-z0-9])(sk-[A-Za-z0-9]{32,})`),
+	regexp.MustCompile(`(?:^|[^A-Za-z0-9])((?:AKIA|ASIA)[0-9A-Z]{16})(?:[^A-Za-z0-9]|$)`),
+	regexp.MustCompile(`github_pat_[A-Za-z0-9_]{24,}`),
+	regexp.MustCompile(`(?:^|[^A-Za-z0-9])(gh[pousr]_[A-Za-z0-9]{24,})`),
+	regexp.MustCompile(`glpat-[A-Za-z0-9\-_]{20,}`),
+	regexp.MustCompile(`xox[baprs]-[0-9A-Za-z\-]{16,}`),
+	regexp.MustCompile(`AIza[0-9A-Za-z_\-]{35}`),
+	regexp.MustCompile(`(?:^|[^A-Za-z0-9])(hf_[A-Za-z0-9]{30,})`),
+	regexp.MustCompile(`(?:^|[^A-Za-z0-9])(npm_[A-Za-z0-9]{36})`),
+	regexp.MustCompile(`pypi-[A-Za-z0-9_\-]{32,}`),
 	regexp.MustCompile(`(?s)-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----.*?-----END [A-Z0-9 ]+ PRIVATE KEY-----`),
 	regexp.MustCompile(`-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----`),
 }
@@ -76,17 +78,44 @@ func IsHexSHA256(s string) bool {
 }
 
 // ScrubText replaces high-confidence credential literals with SHA-256 fingerprint placeholders.
+// When a pattern wraps the secret in boundary capture group 1, surrounding delimiters are preserved
+// and only the secret token itself is hashed so fingerprints stay consistent across contexts.
 func ScrubText(s string) string {
 	if s == "" {
 		return ""
 	}
 	out := s
 	for _, re := range secretPatterns {
+		if re.NumSubexp() >= 1 {
+			out = replaceGroup1(out, re)
+			continue
+		}
 		out = re.ReplaceAllStringFunc(out, func(m string) string {
 			return "[REDACTED:sha256:" + Fingerprint16(m) + "]"
 		})
 	}
 	return out
+}
+
+func replaceGroup1(s string, re *regexp.Regexp) string {
+	var b strings.Builder
+	last := 0
+	for _, idx := range re.FindAllStringSubmatchIndex(s, -1) {
+		gs, ge := idx[2], idx[3]
+		if gs < 0 || ge < gs {
+			continue
+		}
+		b.WriteString(s[last:gs])
+		b.WriteString("[REDACTED:sha256:")
+		b.WriteString(Fingerprint16(s[gs:ge]))
+		b.WriteByte(']')
+		last = ge
+	}
+	if last == 0 {
+		return s
+	}
+	b.WriteString(s[last:])
+	return b.String()
 }
 
 // TruncateUTF8 clips s to at most maxRunes Unicode runes while preserving valid UTF-8.

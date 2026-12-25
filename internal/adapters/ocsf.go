@@ -54,7 +54,7 @@ func ParseOCSFJSONL(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 	sha := pc.resolveEvidenceHash(pc.TargetPath, raw)
 
 	sc := bufio.NewScanner(bytes.NewReader(raw))
-	sc.Buffer(make([]byte, 0, 64*1024), 4<<20)
+	sc.Buffer(make([]byte, 0, 64*1024), 16<<20)
 	lineNo := 0
 	for sc.Scan() {
 		lineNo++

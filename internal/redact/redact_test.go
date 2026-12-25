@@ -27,6 +27,19 @@ func TestScrubTextRedactsKnownSecrets(t *testing.T) {
 	if !strings.Contains(got, "[REDACTED:sha256:") {
 		t.Fatalf("expected fingerprint placeholder in %q", got)
 	}
+
+	// Regression: "_" is a word char in RE2; tokens embedded in filenames/identifiers must still redact.
+	ghTok := "ghp_" + "9X8Y7Z6W5V4U3T2S1R0Q9P8O7N6M5L4K3J2I"
+	awsTok := "AKIA" + "IOSFODNN7EXAMPLE"
+	embedded := "drop_" + ghTok + ".txt KEY_" + awsTok + "_END"
+	eg := ScrubText(embedded)
+	if strings.Contains(eg, ghTok) || strings.Contains(eg, awsTok) {
+		t.Fatalf("underscore-adjacent token leaked in ScrubText: %q", eg)
+	}
+	wantGH := "drop_[REDACTED:sha256:" + Fingerprint16(ghTok) + "].txt"
+	if !strings.Contains(eg, wantGH) {
+		t.Fatalf("expected delimiter-preserving consistent fingerprint %q, got %q", wantGH, eg)
+	}
 }
 
 func TestIsHexSHA256(t *testing.T) {
