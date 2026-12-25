@@ -781,8 +781,11 @@ document.getElementById("btn-reset-zoom").addEventListener("click", () => {
     const svg = document.getElementById(id);
     if (svg) svg.style.transform = "";
   }
+  document.getElementById("filter-search").value = "";
+  document.getElementById("filter-sev").value = "ALL";
+  document.getElementById("filter-kind").value = "ALL";
   state.highlightNodeIds = new Set();
-  if (state.snap) renderEntityGraph(state.snap);
+  if (state.snap) renderAll();
 });
 
 boot().catch((err) => {
