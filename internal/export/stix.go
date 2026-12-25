@@ -133,7 +133,7 @@ func ToSTIXBundle(snap store.Snapshot, version string) ([]byte, error) {
 			continue
 		}
 		relName := "related-to"
-		if ed.Rel == "affected_by" && ed.SrcKind != "package" {
+		if ed.Rel == "affected_by" && ed.SrcKind == "package" {
 			relName = "has"
 		}
 		rid := stixID("relationship", src+"|"+relName+"|"+dst+"|"+ed.Rel)
@@ -165,7 +165,14 @@ func ToSTIXBundle(snap store.Snapshot, version string) ([]byte, error) {
 		}
 		pattern := buildSTIXPattern(f, snap.Nodes, nodeIDToSTIX)
 		if pattern == "" {
-			pattern = fmt.Sprintf("[file:hashes.'SHA-256' = '%s']", f.EvidenceSHA256)
+			if len(f.EvidenceSHA256) == 64 && isHex(strings.ToLower(f.EvidenceSHA256)) {
+				pattern = fmt.Sprintf("[file:hashes.'SHA-256' = '%s']", strings.ToLower(f.EvidenceSHA256))
+			} else if strings.TrimSpace(f.SourcePath) != "" {
+				esc := strings.ReplaceAll(strings.ReplaceAll(f.SourcePath, `\`, `\\`), "'", "\\'")
+				pattern = fmt.Sprintf("[file:name = '%s']", esc)
+			} else {
+				continue
+			}
 		}
 		indID := stixID("indicator", fmt.Sprintf("%s:%s:%s", f.RuleID, f.EvidenceSHA256, f.AnchorRef))
 		indObj := map[string]any{

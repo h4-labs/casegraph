@@ -36,6 +36,7 @@ type AuditResult struct {
 	ExpiredWaivers     []string `json:"expired_waivers,omitempty"`
 	ActiveWaivers      int      `json:"active_waivers"`
 	MissingExpiryCount int      `json:"missing_expiry_count,omitempty"`
+	ActiveIgnoreRules  []string `json:"-"`
 }
 
 // Load parses a .casegraph.yml file strictly with KnownFields enabled.
@@ -101,6 +102,7 @@ func Apply(snap store.Snapshot, p Policy, now time.Time) (store.Snapshot, AuditR
 	for _, e := range p.IgnoreRules {
 		if strings.TrimSpace(e.Value) != "" && !isExpired("rule:"+e.Value, e.Expires) {
 			rules = append(rules, e)
+			res.ActiveIgnoreRules = append(res.ActiveIgnoreRules, strings.ToUpper(strings.TrimSpace(e.Value)))
 			res.ActiveWaivers++
 		}
 	}

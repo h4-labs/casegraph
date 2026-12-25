@@ -15,9 +15,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/h4-labs/casegraph/correlations"
 	"github.com/h4-labs/casegraph/internal/adapters"
 	"github.com/h4-labs/casegraph/internal/archive"
 	"github.com/h4-labs/casegraph/internal/chains"
+	"github.com/h4-labs/casegraph/internal/correlate"
 	"github.com/h4-labs/casegraph/internal/diff"
 	"github.com/h4-labs/casegraph/internal/export"
 	"github.com/h4-labs/casegraph/internal/policy"
@@ -170,6 +172,7 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	outDir := fs.String("out-dir", "casegraph-out", "Output directory for case.db and all reports")
 	dbPath := fs.String("db", "", "Optional explicit SQLite DB path (defaults to <out-dir>/case.db)")
+	overwriteDB := fs.Bool("overwrite", false, "Allow overwriting an existing database passed via --db")
 	caseName := fs.String("name", "", "Optional case name (defaults to target basename)")
 	playbookID := fs.String("playbook", "", "Optional playbook filter (supply-chain-ci, ai-agent-audit, dfir-host-net, electron-hardening)")
 	policyPath := fs.String("policy", "", "Optional .casegraph.yml policy/suppression file")
@@ -279,8 +282,14 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "auto: mkdir %s: %v\n", *outDir, err)
 		return 1
 	}
-	if *dbPath == "" {
+	explicitDB := *dbPath != ""
+	if !explicitDB {
 		*dbPath = filepath.Join(*outDir, "case.db")
+	} else if !*overwriteDB {
+		if _, err := os.Stat(*dbPath); err == nil {
+			fmt.Fprintf(stderr, "auto: refusing to overwrite existing database %s (pass --overwrite to replace)\n", *dbPath)
+			return 2
+		}
 	}
 	if *caseName == "" {
 		*caseName = origLabel
@@ -629,6 +638,18 @@ func cmdAuto(args []string, stdout, stderr io.Writer) int {
 	var polAudit policy.AuditResult
 	if hasPolicy {
 		snap, polAudit = policy.Apply(snap, pol, time.Now())
+		// Recompute CORR-* facts strictly over surviving base facts so waived evidence
+		// never leaves orphaned correlation chains tripping --fail-on-chain.
+		if rules, rerr := correlate.LoadWithOverlay(correlations.FS, ".", *corrDir); rerr != nil {
+			fmt.Fprintf(stderr, "auto: reload correlations for policy reconciliation: %v\n", rerr)
+			return 1
+		} else {
+			skipRules := make(map[string]bool, len(polAudit.ActiveIgnoreRules))
+			for _, rv := range polAudit.ActiveIgnoreRules {
+				skipRules[rv] = true
+			}
+			snap = correlate.RecomputeSnapshotFacts(snap, rules, skipRules)
+		}
 		fmt.Fprintf(stdout, "[POLICY     ] active=%d suppressed=%d expired=%d missing_expiry=%d\n",
 			polAudit.ActiveWaivers, polAudit.SuppressedCount, len(polAudit.ExpiredWaivers), polAudit.MissingExpiryCount)
 		for _, exp := range polAudit.ExpiredWaivers {

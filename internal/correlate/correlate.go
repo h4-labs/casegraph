@@ -142,6 +142,66 @@ func Evaluate(snap store.Snapshot, rules []Rule, hypID *int64) store.GraphDelta 
 	return delta
 }
 
+// RecomputeSnapshotFacts drops any existing CORR-* facts from snap, evaluates rules
+// strictly over surviving base facts, skips any rule ID in skipRules, and refreshes
+// snap.Summary fact counts so policy waivers never leave orphaned correlation chains.
+func RecomputeSnapshotFacts(snap store.Snapshot, rules []Rule, skipRules map[string]bool) store.Snapshot {
+	nodeIDByKey := make(map[string]int64, len(snap.Nodes))
+	for _, n := range snap.Nodes {
+		nodeIDByKey[n.Kind+"\x00"+n.Key] = n.ID
+	}
+	baseFacts := make([]store.Fact, 0, len(snap.Facts))
+	var nextID int64 = 1
+	for _, f := range snap.Facts {
+		if f.SkillID == "correlate" || strings.HasPrefix(strings.ToUpper(f.RuleID), "CORR-") {
+			continue
+		}
+		if f.ID >= nextID {
+			nextID = f.ID + 1
+		}
+		baseFacts = append(baseFacts, f)
+	}
+	clean := snap
+	clean.Facts = baseFacts
+	delta := Evaluate(clean, rules, nil)
+	for _, fi := range delta.Facts {
+		if skipRules[strings.ToUpper(strings.TrimSpace(fi.RuleID))] {
+			continue
+		}
+		links := make([]int64, 0, len(fi.Links))
+		seen := make(map[int64]bool, len(fi.Links))
+		for _, lr := range fi.Links {
+			if nid, ok := nodeIDByKey[lr.Kind+"\x00"+lr.Key]; ok && !seen[nid] {
+				seen[nid] = true
+				links = append(links, nid)
+			}
+		}
+		clean.Facts = append(clean.Facts, store.Fact{
+			ID:             nextID,
+			CaseID:         snap.Summary.Case.ID,
+			SkillID:        "correlate",
+			HypothesisID:   fi.HypothesisID,
+			RuleID:         fi.RuleID,
+			Severity:       fi.Severity,
+			Title:          fi.Title,
+			Detail:         fi.Detail,
+			SourcePath:     fi.SourcePath,
+			EvidenceSHA256: fi.EvidenceSHA256,
+			AnchorRef:      fi.AnchorRef,
+			ObservedAt:     fi.ObservedAt,
+			LinkedNodeIDs:  links,
+		})
+		nextID++
+	}
+	clean.Summary.FactCount = len(clean.Facts)
+	sevCounts := map[string]int{}
+	for _, f := range clean.Facts {
+		sevCounts[strings.ToUpper(f.Severity)]++
+	}
+	clean.Summary.FactsBySev = sevCounts
+	return clean
+}
+
 func evalSharedEntity(r Rule, facts []store.Fact, nodeByID map[int64]store.Node, hypID *int64) []store.FactInput {
 	type bucket struct {
 		node   store.Node

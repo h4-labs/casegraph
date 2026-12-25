@@ -169,6 +169,13 @@ func Run(parent context.Context, sp Spec, targetPath, caseDir string) ExecResult
 		res.StdoutSHA256 = hex.EncodeToString(fSum[:])
 		res.Output = data
 	} else {
+		if stdout.truncated {
+			res.Status = "ERROR"
+			if res.ErrorText == "" {
+				res.ErrorText = fmt.Sprintf("stdout truncated at %d byte cap", MaxCaptureBytes)
+			}
+			return res
+		}
 		res.Output = stdout.buf.Bytes()
 	}
 	res.Status = "OK"
