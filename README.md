@@ -114,11 +114,11 @@ go test -run='^$' -fuzz=FuzzPolicyLoadAndApply -fuzztime=4s ./internal/policy
 go test -run='^$' -fuzz=FuzzParseTimestamp -fuzztime=4s ./internal/timeline
 ```
 
-Measured (`v0.7.0`): **`diff` 97.2%, `trace` 94.8%, `correlate` 92.3%, `chains` 87.7%, `export` 84.2%, `timeline` 83.9%, `adapters` 80.2%, `sniff` 80.0%, `archive` 76.3%, `planner` 74.7%, `store` 74.2%, `policy` 72.6%, `web` 63.2%, `skill` 62.8%, `fleet` 59.6%**; cumulative fuzzing across `v0.1.0`–`v0.7.0`: **`8.98M+` executions, zero crashes**.
+- Measured on `main` (`go test -race -cover ./...`): **`redact` 94.5%, `trace` 94.9%, `correlate` 93.6%, `diff` 89.2%, `chains` 89.0%, `export` 87.7%, `attack` 85.9%, `sniff` 84.5%, `timeline` 83.9%, `adapters` 82.1%, `fleet` 81.4%, `archive` 76.9%, `policy` 75.0%, `planner` 74.7%, `store` 67.7%, `web` 65.5%, `skill` 63.5%**.
 
 ## Limitations
 
-- Tested live against `opengrep 2.1.0` (`OPENGREP_RULES` auto-run), `zizmor 1.33.1`, `betterleaks 2.0.3`, `yara 4.6.0`, `tshark 4.6.10`, `agentir 0.8.1`, `agenttap 0.7.5`, `asar-census`, and `hayabusa v4.5.2` (with `hayabusa-rules` over `83` public `EVTX-ATTACK-SAMPLES` files). `trivy`, `osv-scanner`, and `syft` skill specs are validated structurally here; `suricata-eve`, `zeek-jsonl`, `trivy-json`, `osv-json`, `cyclonedx-json`, `cloudtrail-json`, `nuclei-jsonl`, `velociraptor-jsonl`, `gitleaks`, `mcp-diff`, and `ocsf-jsonl` are validated against schema-accurate fixtures and fuzzing rather than live daemons here.
+- Tested live against `opengrep 2.1.0` (`OPENGREP_RULES` auto-run), `zizmor 1.33.1`, `betterleaks 2.0.3`, `yara 4.6.0`, `tshark 4.6.10`, `agentir 0.9.0`, `agenttap 0.8.0`, `asar-census 0.3.0`, and `hayabusa v4.5.2` (with `hayabusa-rules` over `83` public `EVTX-ATTACK-SAMPLES` files). `trivy`, `osv-scanner`, and `syft` skill specs are validated structurally here; `suricata-eve`, `zeek-jsonl`, `trivy-json`, `osv-json`, `cyclonedx-json`, `cloudtrail-json`, `nuclei-jsonl`, `velociraptor-jsonl`, `gitleaks`, `mcp-diff`, and `ocsf-jsonl` are validated against schema-accurate fixtures and fuzzing rather than live daemons here.
 - `hayabusa` auto-execution requires `HAYABUSA_RULES_DIR` pointing at `hayabusa-rules/hayabusa`; `opengrep` auto-execution requires `OPENGREP_RULES` pointing at local rule YAML files.
 - The embedded web console is read-only with no authentication (binds to `127.0.0.1` and rejects foreign `Host` headers). Do not expose it directly on untrusted networks.
 
