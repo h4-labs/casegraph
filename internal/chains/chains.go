@@ -351,19 +351,23 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 				collSet[f.SkillID] = true
 			}
 			for _, nid := range f.LinkedNodeIDs {
-				nodeSet[nid] = true
+				if _, ok := nodeByID[nid]; ok {
+					nodeSet[nid] = true
+				}
 			}
 			for _, t := range attack.MapFact(f.RuleID, f.Title, f.Detail) {
 				techMap[t.ID] = t
 			}
 		}
 
-		// Attach matching non-bridging co-occurrence annotations as risk amplifiers (no merge).
+		// Attach matching non-bridging co-occurrence annotations as risk amplifiers (no merge),
+		// ignoring generic OS bridge nodes so unrelated chains do not inherit cross-chain annotations.
 		allFacts := append([]store.Fact{}, facts...)
 		for _, ann := range annotations {
 			touches := false
 			for _, nid := range ann.LinkedNodeIDs {
-				if nodeSet[nid] {
+				n, ok := nodeByID[nid]
+				if ok && nodeSet[nid] && !isGenericBridge(n, opts.AllowGenericBridges) {
 					touches = true
 					break
 				}
@@ -396,7 +400,8 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 			}
 			touches := false
 			for _, nid := range f.LinkedNodeIDs {
-				if nodeSet[nid] {
+				n, ok := nodeByID[nid]
+				if ok && nodeSet[nid] && !isGenericBridge(n, opts.AllowGenericBridges) {
 					touches = true
 					break
 				}
@@ -477,7 +482,19 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 		if built[i].Score != built[j].Score {
 			return built[i].Score > built[j].Score
 		}
-		return built[i].Title < built[j].Title
+		if built[i].Title != built[j].Title {
+			return built[i].Title < built[j].Title
+		}
+		if len(built[i].Facts) != len(built[j].Facts) {
+			return len(built[i].Facts) > len(built[j].Facts)
+		}
+		if len(built[i].Facts) > 0 && len(built[j].Facts) > 0 {
+			if built[i].Facts[0].RuleID != built[j].Facts[0].RuleID {
+				return built[i].Facts[0].RuleID < built[j].Facts[0].RuleID
+			}
+			return built[i].Facts[0].AnchorRef < built[j].Facts[0].AnchorRef
+		}
+		return false
 	})
 	for i := range built {
 		built[i].ID = fmt.Sprintf("CHAIN-%02d", i+1)
@@ -518,7 +535,11 @@ func AnalyzeWithOptions(snap store.Snapshot, opts Options) Report {
 	for _, ed := range snap.Edges {
 		addAdj(ed.SrcNodeID, ed.DstNodeID)
 	}
+	const maxCliqueNodes = 64
 	for _, f := range actionable {
+		if len(f.LinkedNodeIDs) > maxCliqueNodes {
+			continue
+		}
 		for i := 0; i < len(f.LinkedNodeIDs); i++ {
 			for j := i + 1; j < len(f.LinkedNodeIDs); j++ {
 				addAdj(f.LinkedNodeIDs[i], f.LinkedNodeIDs[j])

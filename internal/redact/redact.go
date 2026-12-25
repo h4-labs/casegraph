@@ -28,6 +28,8 @@ var secretPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?:^|[^A-Za-z0-9])(hf_[A-Za-z0-9]{30,})`),
 	regexp.MustCompile(`(?:^|[^A-Za-z0-9])(npm_[A-Za-z0-9]{36})`),
 	regexp.MustCompile(`pypi-[A-Za-z0-9_\-]{32,}`),
+	regexp.MustCompile(`(?:^|[^A-Za-z0-9])((?i:Bearer|Basic)\s+[A-Za-z0-9\-._~+/]{12,}=*)`),
+	regexp.MustCompile(`(?:^|[^A-Za-z0-9])(eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})`),
 	regexp.MustCompile(`(?s)-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----.*?-----END [A-Z0-9 ]+ PRIVATE KEY-----`),
 	regexp.MustCompile(`-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----`),
 }

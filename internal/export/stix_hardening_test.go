@@ -42,10 +42,10 @@ func TestToSTIXBundle_PackageHasRelationAndSafeFallbackPattern(t *testing.T) {
 	if err := json.Unmarshal(raw, &bundle); err != nil {
 		t.Fatal(err)
 	}
-	var sawHas, sawSafePattern bool
+	var sawRelated, sawSafePattern bool
 	for _, o := range bundle.Objects {
-		if o["type"] == "relationship" && o["relationship_type"] == "has" {
-			sawHas = true
+		if o["type"] == "relationship" && o["relationship_type"] == "related-to" && o["description"] == "affected_by" {
+			sawRelated = true
 		}
 		if o["type"] == "indicator" {
 			pat, _ := o["pattern"].(string)
@@ -57,8 +57,8 @@ func TestToSTIXBundle_PackageHasRelationAndSafeFallbackPattern(t *testing.T) {
 			}
 		}
 	}
-	if !sawHas {
-		t.Fatal("expected package -> cve affected_by edge to emit STIX 'has' relationship")
+	if !sawRelated {
+		t.Fatal("expected package -> cve affected_by edge to emit STIX 2.1 'related-to' relationship")
 	}
 	if !sawSafePattern {
 		t.Fatal("expected escaped file:name fallback pattern for non-hex evidence hash")

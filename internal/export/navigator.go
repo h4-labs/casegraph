@@ -22,8 +22,12 @@ func ToATTACKNavigatorLayer(snap store.Snapshot) ([]byte, error) {
 	byID := map[string]*agg{}
 	maxScore := 1
 	for _, f := range snap.Facts {
+		sev := strings.ToUpper(f.Severity)
+		if sev == "INFO" || sev == "" {
+			continue
+		}
 		w := 1
-		switch strings.ToUpper(f.Severity) {
+		switch sev {
 		case "CRITICAL":
 			w = 4
 		case "HIGH":
@@ -60,16 +64,9 @@ func ToATTACKNavigatorLayer(snap store.Snapshot) ([]byte, error) {
 			rules = append(rules, r)
 		}
 		sort.Strings(rules)
-		color := "#ffe766"
-		if a.score >= 6 {
-			color = "#ef5350"
-		} else if a.score >= 3 {
-			color = "#f59e0b"
-		}
 		entry := map[string]any{
 			"techniqueID": a.tech.ID,
 			"score":       a.score,
-			"color":       color,
 			"comment":     fmt.Sprintf("%d fact(s): %s", a.hits, strings.Join(rules, ", ")),
 			"enabled":     true,
 			"metadata": []map[string]string{

@@ -78,7 +78,7 @@ func TestExtractZipAndRejectTraversal(t *testing.T) {
 	targetFile := filepath.Join(td, "victim.txt")
 	_ = os.WriteFile(targetFile, []byte("keep"), 0o600)
 	if err := os.Symlink(targetFile, filepath.Join(symDir, "linked.txt")); err == nil {
-		if _, err := writeBoundedFile(filepath.Join(symDir, "linked.txt"), bytes.NewReader([]byte("overwrite")), 100, 100); err == nil {
+		if _, err := writeBoundedFile(symDir, filepath.Join(symDir, "linked.txt"), bytes.NewReader([]byte("overwrite")), 100, 100); err == nil {
 			t.Fatal("expected error refusing overwrite of existing symlink")
 		}
 		got, _ := os.ReadFile(targetFile)
@@ -87,7 +87,7 @@ func TestExtractZipAndRejectTraversal(t *testing.T) {
 		}
 	}
 	overPath := filepath.Join(symDir, "oversized.bin")
-	if _, err := writeBoundedFile(overPath, bytes.NewReader(bytes.Repeat([]byte("A"), 20)), 10, 100); err == nil {
+	if _, err := writeBoundedFile(symDir, overPath, bytes.NewReader(bytes.Repeat([]byte("A"), 20)), 10, 100); err == nil {
 		t.Fatal("expected size limit error")
 	}
 	if _, err := os.Stat(overPath); !os.IsNotExist(err) {

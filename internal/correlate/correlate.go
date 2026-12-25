@@ -55,6 +55,23 @@ func ParseRule(data []byte, origin string) (Rule, error) {
 	if !validKinds[r.Kind] {
 		return Rule{}, fmt.Errorf("invalid correlation %s: unknown kind %q", origin, r.Kind)
 	}
+	if strings.TrimSpace(r.Severity) != "" {
+		switch strings.ToUpper(strings.TrimSpace(r.Severity)) {
+		case "INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL":
+		default:
+			return Rule{}, fmt.Errorf("invalid correlation %s: invalid severity %q", origin, r.Severity)
+		}
+	}
+	if (r.Kind == "shared_entity_multi_skill" || r.Kind == "shared_entity_rule_pair") && strings.TrimSpace(r.EntityKind) == "" {
+		return Rule{}, fmt.Errorf("invalid correlation %s: entity_kind required for %s", origin, r.Kind)
+	}
+	for _, list := range [][]string{r.DetailContainsAny, r.PrimaryRulePrefixes, r.SecondaryRulePrefixes, r.SecondaryContainsAny} {
+		for _, item := range list {
+			if strings.TrimSpace(item) == "" {
+				return Rule{}, fmt.Errorf("invalid correlation %s: empty matcher entry not allowed", origin)
+			}
+		}
+	}
 	if r.Kind == "shared_entity_multi_skill" && r.MinSkills < 2 {
 		r.MinSkills = 2
 	}
@@ -119,7 +136,7 @@ func Evaluate(snap store.Snapshot, rules []Rule, hypID *int64) store.GraphDelta 
 	// Exclude prior correlation facts so re-running correlate is strictly idempotent.
 	var baseFacts []store.Fact
 	for _, f := range snap.Facts {
-		if f.SkillID == "correlate" || strings.HasPrefix(f.RuleID, "CORR-") {
+		if f.SkillID == "correlate" || strings.HasPrefix(strings.ToUpper(f.RuleID), "CORR-") {
 			continue
 		}
 		baseFacts = append(baseFacts, f)
@@ -301,6 +318,9 @@ func evalSharedEntityRulePair(r Rule, facts []store.Fact, nodeByID map[int64]sto
 		if len(b.prim) == 0 || len(b.sec) == 0 {
 			continue
 		}
+		if len(b.prim) == 1 && len(b.sec) == 1 && b.prim[0].ID == b.sec[0].ID {
+			continue
+		}
 		all := append(append([]store.Fact{}, b.prim...), b.sec...)
 		sort.Slice(all, func(i, j int) bool { return all[i].ID < all[j].ID })
 		primary := b.prim[0]
@@ -359,6 +379,9 @@ func evalCoOccurrence(r Rule, facts []store.Fact, nodeByID map[int64]store.Node,
 		}
 	}
 	if len(prim) == 0 || len(sec) == 0 {
+		return nil
+	}
+	if len(prim) == 1 && len(sec) == 1 && prim[0].ID == sec[0].ID {
 		return nil
 	}
 	all := append(append([]store.Fact{}, prim...), sec...)

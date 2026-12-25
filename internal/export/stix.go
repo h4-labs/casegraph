@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/h4-labs/casegraph/internal/attack"
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -133,9 +134,7 @@ func ToSTIXBundle(snap store.Snapshot, version string) ([]byte, error) {
 			continue
 		}
 		relName := "related-to"
-		if ed.Rel == "affected_by" && ed.SrcKind == "package" {
-			relName = "has"
-		}
+		// STIX 2.1 defines software -> vulnerability using related-to (not "has").
 		rid := stixID("relationship", src+"|"+relName+"|"+dst+"|"+ed.Rel)
 		if added := addObj(map[string]any{
 			"type":              "relationship",
@@ -168,13 +167,18 @@ func ToSTIXBundle(snap store.Snapshot, version string) ([]byte, error) {
 			if len(f.EvidenceSHA256) == 64 && isHex(strings.ToLower(f.EvidenceSHA256)) {
 				pattern = fmt.Sprintf("[file:hashes.'SHA-256' = '%s']", strings.ToLower(f.EvidenceSHA256))
 			} else if strings.TrimSpace(f.SourcePath) != "" {
-				esc := strings.ReplaceAll(strings.ReplaceAll(f.SourcePath, `\`, `\\`), "'", "\\'")
+				safeSrc := redact.ScrubText(f.SourcePath)
+				esc := strings.ReplaceAll(strings.ReplaceAll(safeSrc, `\`, `\\`), "'", "\\'")
 				pattern = fmt.Sprintf("[file:name = '%s']", esc)
 			} else {
 				continue
 			}
 		}
-		indID := stixID("indicator", fmt.Sprintf("%s:%s:%s", f.RuleID, f.EvidenceSHA256, f.AnchorRef))
+		idKey := fmt.Sprintf("%s:%s:%s:%s", f.RuleID, f.SkillID, f.EvidenceSHA256, f.AnchorRef)
+		if f.EvidenceSHA256 == "" && f.AnchorRef == "" {
+			idKey = fmt.Sprintf("%s:%s:fact-%d:%s", f.RuleID, f.SkillID, f.ID, f.Title)
+		}
+		indID := stixID("indicator", idKey)
 		indObj := map[string]any{
 			"type":            "indicator",
 			"spec_version":    "2.1",
@@ -293,8 +297,11 @@ func buildSTIXPattern(f store.Fact, nodes []store.Node, mapped map[int64]string)
 		case "domain":
 			return fmt.Sprintf("[domain-name:value = '%s']", strings.ToLower(esc))
 		case "ip":
-			if ip := net.ParseIP(n.Key); ip != nil && ip.To4() == nil {
-				return fmt.Sprintf("[ipv6-addr:value = '%s']", ip.String())
+			if ip := net.ParseIP(strings.TrimSpace(n.Key)); ip != nil {
+				if ip.To4() == nil {
+					return fmt.Sprintf("[ipv6-addr:value = '%s']", ip.String())
+				}
+				return fmt.Sprintf("[ipv4-addr:value = '%s']", ip.String())
 			}
 			return fmt.Sprintf("[ipv4-addr:value = '%s']", esc)
 		}

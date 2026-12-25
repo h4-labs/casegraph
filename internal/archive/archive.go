@@ -14,6 +14,7 @@ import (
 
 const (
 	MaxFiles       = 2000
+	MaxEntries     = 10000
 	MaxSingleBytes = 32 * 1024 * 1024
 	MaxTotalBytes  = 256 * 1024 * 1024
 )
@@ -45,8 +46,8 @@ func safeJoin(base, name string) (string, error) {
 	if clean == "." || clean == "" || strings.HasPrefix(clean, "/") || strings.HasPrefix(clean, `\`) || filepath.IsAbs(clean) || strings.HasPrefix(clean, "../") || clean == ".." {
 		return "", errors.New("unsafe archive member path")
 	}
-	if len(clean) >= 2 && clean[1] == ':' {
-		return "", errors.New("absolute drive path in archive")
+	if strings.ContainsRune(clean, ':') {
+		return "", errors.New("drive path or NTFS alternate data stream in archive")
 	}
 	full := filepath.Join(base, clean)
 	rel, err := filepath.Rel(base, full)
@@ -69,7 +70,12 @@ func extractZip(path, dstDir string) (int, error) {
 	}
 	var total int64
 	count := 0
+	entries := 0
 	for _, f := range r.File {
+		entries++
+		if entries > MaxEntries {
+			return count, fmt.Errorf("archive exceeds max entry count (%d)", MaxEntries)
+		}
 		if f.FileInfo().IsDir() || f.Mode()&os.ModeType != 0 {
 			continue
 		}
@@ -84,7 +90,7 @@ func extractZip(path, dstDir string) (int, error) {
 		if oerr != nil {
 			return count, oerr
 		}
-		written, werr := writeBoundedFile(outPath, rc, MaxSingleBytes, MaxTotalBytes-total)
+		written, werr := writeBoundedFile(absDst, outPath, rc, MaxSingleBytes, MaxTotalBytes-total)
 		_ = rc.Close()
 		if werr != nil {
 			return count, werr
@@ -115,6 +121,7 @@ func extractTarGz(path, dstDir string) (int, error) {
 	}
 	var total int64
 	count := 0
+	entries := 0
 	for {
 		hdr, herr := tr.Next()
 		if herr == io.EOF {
@@ -122,6 +129,10 @@ func extractTarGz(path, dstDir string) (int, error) {
 		}
 		if herr != nil {
 			return count, herr
+		}
+		entries++
+		if entries > MaxEntries {
+			return count, fmt.Errorf("archive exceeds max entry count (%d)", MaxEntries)
 		}
 		if hdr.Typeflag != tar.TypeReg && hdr.Typeflag != tar.TypeRegA {
 			continue // skip dirs, symlinks, hardlinks, FIFOs, device nodes
@@ -133,7 +144,7 @@ func extractTarGz(path, dstDir string) (int, error) {
 		if serr != nil {
 			return count, serr
 		}
-		written, werr := writeBoundedFile(outPath, tr, MaxSingleBytes, MaxTotalBytes-total)
+		written, werr := writeBoundedFile(absDst, outPath, tr, MaxSingleBytes, MaxTotalBytes-total)
 		if werr != nil {
 			return count, werr
 		}
@@ -143,7 +154,28 @@ func extractTarGz(path, dstDir string) (int, error) {
 	return count, nil
 }
 
-func writeBoundedFile(outPath string, src io.Reader, singleMax, remaining int64) (int64, error) {
+func ensureNoSymlinkParents(absDst, outPath string) error {
+	rel, err := filepath.Rel(absDst, filepath.Dir(outPath))
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(os.PathSeparator)) {
+		return errors.New("archive parent escapes destination")
+	}
+	cur := absDst
+	if rel != "." {
+		for _, part := range strings.Split(rel, string(os.PathSeparator)) {
+			if part == "" || part == "." {
+				continue
+			}
+			cur = filepath.Join(cur, part)
+			info, lerr := os.Lstat(cur)
+			if lerr == nil && info.Mode()&os.ModeSymlink != 0 {
+				return errors.New("refusing to traverse existing symlink directory")
+			}
+		}
+	}
+	return nil
+}
+
+func writeBoundedFile(absDst, outPath string, src io.Reader, singleMax, remaining int64) (int64, error) {
 	limit := singleMax
 	if remaining < limit {
 		limit = remaining
@@ -151,7 +183,13 @@ func writeBoundedFile(outPath string, src io.Reader, singleMax, remaining int64)
 	if limit < 0 {
 		return 0, errors.New("archive exceeds total unpacked size limit")
 	}
+	if err := ensureNoSymlinkParents(absDst, outPath); err != nil {
+		return 0, err
+	}
 	if err := os.MkdirAll(filepath.Dir(outPath), 0o750); err != nil {
+		return 0, err
+	}
+	if err := ensureNoSymlinkParents(absDst, outPath); err != nil {
 		return 0, err
 	}
 	if info, lerr := os.Lstat(outPath); lerr == nil && info.Mode()&os.ModeSymlink != 0 {

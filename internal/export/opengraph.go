@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/h4-labs/casegraph/internal/redact"
 	"github.com/h4-labs/casegraph/internal/store"
 )
 
@@ -77,9 +78,13 @@ func ToBloodHoundOpenGraph(snap store.Snapshot) ([]byte, error) {
 		if strings.EqualFold(f.Severity, "INFO") {
 			continue
 		}
-		fid := idFor("fact", f.RuleID+"|"+f.EvidenceSHA256+"|"+f.AnchorRef)
+		idKey := f.RuleID + "|" + f.SkillID + "|" + f.EvidenceSHA256 + "|" + f.AnchorRef
+		if f.EvidenceSHA256 == "" && f.AnchorRef == "" {
+			idKey = f.RuleID + "|" + f.SkillID + "|" + f.Title + "|" + f.Detail
+		}
+		fid := idFor("fact", idKey)
 		fk := "CGFinding"
-		if strings.HasPrefix(f.RuleID, "CORR-") || f.SkillID == "correlate" {
+		if strings.HasPrefix(strings.ToUpper(f.RuleID), "CORR-") || f.SkillID == "correlate" {
 			fk = "CGCorrelation"
 		}
 		addNode(fid, []string{fk}, map[string]any{
@@ -87,7 +92,7 @@ func ToBloodHoundOpenGraph(snap store.Snapshot) ([]byte, error) {
 			"rule_id":         f.RuleID,
 			"severity":        f.Severity,
 			"collector":       f.SkillID,
-			"source_path":     f.SourcePath,
+			"source_path":     redact.ScrubText(f.SourcePath),
 			"anchor_ref":      f.AnchorRef,
 			"evidence_sha256": f.EvidenceSHA256,
 		})
