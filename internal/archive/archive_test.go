@@ -56,11 +56,41 @@ func TestExtractZipAndRejectTraversal(t *testing.T) {
 		t.Fatalf("expected 1 regular file extracted from tar.gz (symlink skipped), got n=%d err=%v", n, err)
 	}
 
-	// Reject null byte and drive-letter member paths.
+	// Reject null byte, drive-letter, and Windows UNC paths; permit legitimate "..meta/ok.txt".
 	if _, err := safeJoin(out, "sub/evil\x00.txt"); err == nil {
 		t.Fatal("expected null-byte rejection")
 	}
 	if _, err := safeJoin(out, `C:\Windows\System32\evil.dll`); err == nil {
 		t.Fatal("expected drive-letter rejection")
+	}
+	if _, err := safeJoin(out, `\\server\share\evil.txt`); err == nil {
+		t.Fatal("expected UNC path rejection")
+	}
+	if _, err := safeJoin(out, "..meta/ok.txt"); err != nil {
+		t.Fatalf("expected legitimate ..meta directory to be allowed, got: %v", err)
+	}
+
+	// Reject extracting over a pre-existing symlink and remove oversized partial output.
+	symDir := filepath.Join(td, "symout")
+	if err := os.MkdirAll(symDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	targetFile := filepath.Join(td, "victim.txt")
+	_ = os.WriteFile(targetFile, []byte("keep"), 0o600)
+	if err := os.Symlink(targetFile, filepath.Join(symDir, "linked.txt")); err == nil {
+		if _, err := writeBoundedFile(filepath.Join(symDir, "linked.txt"), bytes.NewReader([]byte("overwrite")), 100, 100); err == nil {
+			t.Fatal("expected error refusing overwrite of existing symlink")
+		}
+		got, _ := os.ReadFile(targetFile)
+		if string(got) != "keep" {
+			t.Fatalf("symlink target was modified: %q", string(got))
+		}
+	}
+	overPath := filepath.Join(symDir, "oversized.bin")
+	if _, err := writeBoundedFile(overPath, bytes.NewReader(bytes.Repeat([]byte("A"), 20)), 10, 100); err == nil {
+		t.Fatal("expected size limit error")
+	}
+	if _, err := os.Stat(overPath); !os.IsNotExist(err) {
+		t.Fatalf("expected oversized partial file to be removed, stat err=%v", err)
 	}
 }

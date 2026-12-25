@@ -42,6 +42,7 @@ timeout_seconds: 60
 		{"file mode missing tmp_out", "id: x\nname: x\nparser: zizmor\nbinaries: [zizmor]\noutput_mode: file\nargs: [\"{{target}}\"]\n"},
 		{"bad id uppercase", "id: BadID\nname: x\nparser: zizmor\nbinaries: [zizmor]\n"},
 		{"bad timeout", "id: ok\nname: x\nparser: zizmor\nbinaries: [zizmor]\ntimeout_seconds: 9999\n"},
+		{"bad output_ext traversal", "id: ok\nname: x\nparser: zizmor\nbinaries: [zizmor]\noutput_mode: file\noutput_ext: \"/../../evil\"\nargs: [\"{{tmp_out}}\"]\n"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

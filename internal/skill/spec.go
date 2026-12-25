@@ -131,6 +131,11 @@ func (sp *Spec) Validate() error {
 			return errors.New("output_mode=file requires {{tmp_out}} in args")
 		}
 	}
+	if sp.OutputExt != "" {
+		if !strings.HasPrefix(sp.OutputExt, ".") || strings.ContainsAny(sp.OutputExt, `/\`+"\x00") || strings.Contains(sp.OutputExt, "..") {
+			return fmt.Errorf("output_ext %q must be a simple dot-prefixed extension", sp.OutputExt)
+		}
+	}
 	if sp.TimeoutSeconds == 0 {
 		sp.TimeoutSeconds = 120
 	}

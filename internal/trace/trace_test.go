@@ -42,6 +42,18 @@ func TestBuildTraceAndHuntQueries(t *testing.T) {
 	if !strings.Contains(strings.Join(r2.HuntQueries.KQL, "\n"), `bad\"c2.example`) {
 		t.Fatalf("expected escaped quote in KQL query: %+v", r2.HuntQueries.KQL)
 	}
+	// Verify CR/LF/NUL control characters cannot inject newlines into generated queries.
+	snap.Nodes[1].Key = "evil\r\n| extend pwn=1\x00.example"
+	rCtrl := Build(snap, "ip:10.0.0.5", 2)
+	allQ := append(append([]string{}, rCtrl.HuntQueries.SPL...), rCtrl.HuntQueries.KQL...)
+	for _, q := range allQ {
+		if strings.ContainsAny(q, "\r\n\x00") {
+			t.Fatalf("control chars leaked into hunt query: %q", q)
+		}
+	}
+	if !strings.Contains(strings.Join(allQ, "\n"), `"evil| extend pwn=1.example"`) {
+		t.Fatalf("expected sanitized domain literal in hunt queries: %+v", allQ)
+	}
 	txt := FormatText(r2)
 	if !strings.Contains(txt, "[hop 2] hash:"+h) || !strings.Contains(txt, "SPL :") {
 		t.Fatalf("unexpected trace text: %s", txt)

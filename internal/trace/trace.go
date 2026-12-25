@@ -211,6 +211,7 @@ func escapeSingleQuotedShell(s string) string {
 func quoteSlice(items []string, q string) []string {
 	out := make([]string, len(items))
 	for i, s := range items {
+		s = strings.NewReplacer("\r", "", "\n", "", "\x00", "").Replace(s)
 		esc := strings.ReplaceAll(s, `\`, `\\`)
 		esc = strings.ReplaceAll(esc, q, `\`+q)
 		out[i] = q + esc + q

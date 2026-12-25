@@ -12,6 +12,10 @@ func TestScrubTextRedactsKnownSecrets(t *testing.T) {
 		"AKIA" + "IOSFODNN7EXAMPLE",
 		"ghp_" + "0123456789abcdefghijklmnopqrstuvwxyz",
 		"xoxb-" + "123456789012-123456789012-abcdefghijklmnopqrstuvwx",
+		"hf_" + strings.Repeat("aB3", 11),
+		"npm_" + strings.Repeat("Z9", 18),
+		"pypi-" + strings.Repeat("AgEIcHlwaS5vcmc", 3),
+		"-----BEGIN " + "OPENSSH PRIVATE KEY-----\nAAAAFAKEKEYDATA\n-----END " + "OPENSSH PRIVATE KEY-----",
 	}
 	input := "found keys: " + strings.Join(samples, " , ")
 	got := ScrubText(input)
@@ -42,5 +46,33 @@ func TestTruncateUTF8(t *testing.T) {
 	got := TruncateUTF8(s, 6)
 	if got != "héllo🌍" {
 		t.Fatalf("unexpected truncation: %q", got)
+	}
+	if TruncateUTF8(s, 0) != "" || TruncateUTF8("", 5) != "" {
+		t.Fatal("expected empty string for zero limit or empty input")
+	}
+}
+
+func TestCanonicalSecretFPAndPaths(t *testing.T) {
+	hex64 := "ABCDEF0123456789" + strings.Repeat("0", 48)
+	if got := CanonicalSecretFP("sha256:" + hex64); got != "abcdef012345" {
+		t.Fatalf("expected stripped sha256 prefix 12-hex, got %q", got)
+	}
+	if got := CanonicalSecretFP("raw-non-hex-token-value"); got != Fingerprint12("raw-non-hex-token-value") {
+		t.Fatalf("expected hashed non-hex fallback, got %q", got)
+	}
+	if got := CanonicalSecretFP("abc"); got != "abc" {
+		t.Fatalf("expected short fingerprint unchanged, got %q", got)
+	}
+	if got := CleanTargetPath(`//wsl.localhost/kali-linux/var/log/auth.log`); got != "/var/log/auth.log" {
+		t.Fatalf("unexpected CleanTargetPath result: %q", got)
+	}
+	if got := StripBasePrefix(`/tmp/case/sub/file.json`, `/tmp/case`); got != "sub/file.json" {
+		t.Fatalf("unexpected StripBasePrefix result: %q", got)
+	}
+	if got := StripBasePrefix(`/tmp/case`, `/tmp/case`); got != "case" {
+		t.Fatalf("unexpected exact-match StripBasePrefix result: %q", got)
+	}
+	if got := StripBasePrefix(`/other/file.json`, `/tmp/case`); got != "/other/file.json" {
+		t.Fatalf("unexpected outside-base StripBasePrefix result: %q", got)
 	}
 }

@@ -42,7 +42,7 @@ func safeJoin(base, name string) (string, error) {
 		return "", errors.New("null byte in archive member path")
 	}
 	clean := filepath.Clean(strings.ReplaceAll(name, `\`, "/"))
-	if clean == "." || clean == "" || strings.HasPrefix(clean, "/") || strings.HasPrefix(clean, "../") || clean == ".." {
+	if clean == "." || clean == "" || strings.HasPrefix(clean, "/") || strings.HasPrefix(clean, `\`) || filepath.IsAbs(clean) || strings.HasPrefix(clean, "../") || clean == ".." {
 		return "", errors.New("unsafe archive member path")
 	}
 	if len(clean) >= 2 && clean[1] == ':' {
@@ -50,7 +50,7 @@ func safeJoin(base, name string) (string, error) {
 	}
 	full := filepath.Join(base, clean)
 	rel, err := filepath.Rel(base, full)
-	if err != nil || strings.HasPrefix(rel, "..") {
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(os.PathSeparator)) {
 		return "", errors.New("archive path escapes destination")
 	}
 	return full, nil
@@ -70,7 +70,7 @@ func extractZip(path, dstDir string) (int, error) {
 	var total int64
 	count := 0
 	for _, f := range r.File {
-		if f.FileInfo().IsDir() || f.Mode()&os.ModeSymlink != 0 {
+		if f.FileInfo().IsDir() || f.Mode()&os.ModeType != 0 {
 			continue
 		}
 		if count >= MaxFiles {
@@ -154,16 +154,25 @@ func writeBoundedFile(outPath string, src io.Reader, singleMax, remaining int64)
 	if err := os.MkdirAll(filepath.Dir(outPath), 0o750); err != nil {
 		return 0, err
 	}
+	if info, lerr := os.Lstat(outPath); lerr == nil && info.Mode()&os.ModeSymlink != 0 {
+		return 0, errors.New("refusing to extract over existing symlink")
+	}
 	out, err := os.OpenFile(outPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return 0, err
 	}
-	defer out.Close()
 	n, err := io.Copy(out, io.LimitReader(src, limit+1))
+	cerr := out.Close()
 	if err != nil {
+		_ = os.Remove(outPath)
 		return n, err
 	}
+	if cerr != nil {
+		_ = os.Remove(outPath)
+		return n, cerr
+	}
 	if n > limit {
+		_ = os.Remove(outPath)
 		return n, fmt.Errorf("archive member %s exceeds size limit", filepath.Base(outPath))
 	}
 	return n, nil

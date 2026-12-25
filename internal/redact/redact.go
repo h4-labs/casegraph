@@ -23,6 +23,11 @@ var secretPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`\bglpat-[A-Za-z0-9\-_]{20,}\b`),
 	regexp.MustCompile(`\bxox[baprs]-[0-9A-Za-z\-]{16,}\b`),
 	regexp.MustCompile(`\bAIza[0-9A-Za-z_\-]{35}\b`),
+	regexp.MustCompile(`\bhf_[A-Za-z0-9]{30,}\b`),
+	regexp.MustCompile(`\bnpm_[A-Za-z0-9]{36}\b`),
+	regexp.MustCompile(`\bpypi-[A-Za-z0-9_\-]{32,}\b`),
+	regexp.MustCompile(`(?s)-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----.*?-----END [A-Z0-9 ]+ PRIVATE KEY-----`),
+	regexp.MustCompile(`-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----`),
 }
 
 // CanonicalSecretFP normalizes a credential SHA-256 fingerprint across all collectors
@@ -30,6 +35,7 @@ var secretPatterns = []*regexp.Regexp{
 // cross-tool correlation joins identical secrets deterministically.
 func CanonicalSecretFP(fp string) string {
 	s := strings.ToLower(strings.TrimSpace(fp))
+	s = strings.TrimPrefix(s, "sha256:")
 	if len(s) < 12 {
 		return s
 	}
