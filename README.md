@@ -6,7 +6,7 @@
 
 `casegraph` merges outputs from DFIR, AppSec, cloud, secret, CI, SBOM, and IDS tools into ranked chains, temporal session clusters, and choke-point observables inside a local SQLite WAL database (`modernc.org/sqlite`) — no server, no Docker, no CDN, and no raw secrets stored.
 
-**[Interactive 8-Tab Workbench Demo](https://h4-labs.github.io/casegraph/workbench/)** · **[Static SVG Report](https://h4-labs.github.io/casegraph/)** · [Architecture](docs/ARCHITECTURE.md) · [v0.7.0 Scale & Fleet Benchmark](docs/v070-scale-benchmark-2026-12.md) · [v0.6.0 Benchmark](docs/v060-benchmark-2026-12.md) · [Real-Repo Dogfood](docs/real-repo-dogfood-2026-12.md) · [EVTX Benchmark](docs/evtx-benchmark-2026-12.md)
+**[Interactive 8-Tab Workbench Demo](https://h4-labs.github.io/casegraph/workbench/)** · **[Static SVG Report](https://h4-labs.github.io/casegraph/)** · [Architecture](docs/ARCHITECTURE.md) · [AI-Agent IR Replay](docs/ai-agent-ir-replay-2026-12.md) · [v0.7.0 Scale & Fleet Benchmark](docs/v070-scale-benchmark-2026-12.md) · [v0.6.0 Benchmark](docs/v060-benchmark-2026-12.md) · [Real-Repo Dogfood](docs/real-repo-dogfood-2026-12.md) · [EVTX Benchmark](docs/evtx-benchmark-2026-12.md)
 
 ## Why It Exists
 
