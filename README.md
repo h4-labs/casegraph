@@ -59,7 +59,7 @@ Point `casegraph fleet` at any directory holding per-repo or per-host `case.db` 
 
 ## Policy & Baseline Regression Gating (`.casegraph.yml`)
 
-Generate a starter policy with `casegraph policy init --out .casegraph.yml`. Unknown YAML fields are rejected strictly, expired waivers remain active loudly (`EXPIRED WAIVER:`), and `--baseline prev.db --fail-on-chain HIGH` fails CI only on **new** facts using content-derived `CORR-*` anchors and root-normalized paths.
+Generate a starter policy with `casegraph policy init --out .casegraph.yml`. Unknown YAML fields are rejected strictly, expired waivers remain active loudly (`EXPIRED WAIVER:`), base waivers trigger `CORR-*` recomputation in memory so orphaned correlations never trip `--fail-on-chain` (while `case.db` preserves raw evidence), explicit `--db <existing>` refuses silent overwrite without `--overwrite`, and `--baseline prev.db --fail-on-chain HIGH` fails CI only on **new** facts using content-derived `CORR-*` anchors and root-normalized paths.
 
 ## GitHub Action (`action.yml`)
 
