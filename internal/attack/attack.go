@@ -142,6 +142,10 @@ func MapFact(ruleID, title, detail string) []Technique {
 		add(techRuntimeHijack)
 	case strings.HasPrefix(r, "FUSE-"):
 		add(techRuntimeHijack)
+	case strings.HasPrefix(r, "SIGN-MAC-003"):
+		add(techRuntimeHijack)
+	case strings.HasPrefix(r, "SIGN-"):
+		add(Technique{ID: "T1553.002", Name: "Subvert Trust Controls: Code Signing", Tactic: "Defense Evasion"})
 	case strings.HasPrefix(r, "MCP-DIFF-"):
 		add(techSupplyChain)
 		if strings.Contains(hay, "injection") || strings.Contains(hay, "shell") || strings.Contains(hay, "exec") {
