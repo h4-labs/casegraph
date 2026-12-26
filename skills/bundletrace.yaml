@@ -1,7 +1,7 @@
 id: bundletrace
 name: bundletrace
-version: "0.4.0"
-description: Offline deterministic Rust (oxc) analyzer for JS bundles, Electron app.asar, VSIX/CRX extensions, native binaries, and HAR captures.
+version: "0.10.0"
+description: Offline deterministic Rust (oxc) analyzer unifying Layer-1 Electron binary fuse/signing checks with Layer-2 JS bundles, app.asar, VSIX/CRX extensions, native binaries, and HAR captures.
 hypothesis: Packaged client bundle isolation, taint, crypto, AI/MCP, or CVE exposure
 category: desktop-hardening
 binaries: [bundletrace]

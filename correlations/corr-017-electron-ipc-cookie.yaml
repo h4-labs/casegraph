@@ -4,7 +4,8 @@ severity: HIGH
 kind: co_occurrence
 primary_rule_prefixes:
   - FUSE-005
+  - BT-FUSE-006
 secondary_rule_prefixes:
   - BT-ELECTRON-
   - BT-CVE-
-description: A packaged Electron desktop build disables EnableCookieEncryption (FUSE-005) while shipping BrowserWindow isolation gaps or exact offline CVE matches inside app.asar (bundletrace). Separated from CORR-015 so execution/origin fuse gaps stay prioritized as CRITICAL.
+description: A packaged Electron desktop build disables EnableCookieEncryption (FUSE-005 / BT-FUSE-006) while shipping BrowserWindow isolation gaps or exact offline CVE matches inside app.asar (bundletrace). Separated from CORR-015 so execution/origin fuse gaps stay prioritized as CRITICAL.

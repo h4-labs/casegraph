@@ -65,7 +65,7 @@ Generate a starter policy with `casegraph policy init --out .casegraph.yml`. Unk
 ## GitHub Action (`action.yml`)
 
 ```yaml
-- uses: h4-labs/casegraph@v0.11.0
+- uses: h4-labs/casegraph@v0.12.0
   with:
     target: .
     playbook: supply-chain-ci
@@ -81,7 +81,7 @@ Downloads the release binary, verifies `SHA256SUMS.txt`, runs `casegraph auto`, 
 ```bash
 brew tap h4-labs/tap && brew install casegraph
 scoop bucket add h4-labs https://github.com/h4-labs/scoop-bucket && scoop install h4-labs/casegraph
-go install github.com/h4-labs/casegraph/cmd/casegraph@v0.11.0
+go install github.com/h4-labs/casegraph/cmd/casegraph@v0.12.0
 ```
 
 Prebuilt static binaries (`linux`, `darwin`, `windows`; `amd64`/`arm64`) with `SHA256SUMS.txt` are published on [GitHub Releases](https://github.com/h4-labs/casegraph/releases).
@@ -98,7 +98,7 @@ Prebuilt static binaries (`linux`, `darwin`, `windows`; `amd64`/`arm64`) with `S
 - **Auto-sniffed inputs (`casegraph sniff` / `casegraph auto`):** `sarif`, `zizmor`, `secretscan` (Betterleaks v2, Gitleaks v8), `trivy-json`, `osv-json` (Google `osv-scanner`), `cyclonedx-json` (1.4–1.7), `cloudtrail-json` (AWS CloudTrail `Records[]` & JSONL), `nuclei-jsonl` (ProjectDiscovery Nuclei), `velociraptor-jsonl` (artifact/hunt rows), `agentir-leakcheck`, `asar-census`, `bundletrace-json`, `mcp-diff`, `hayabusa` (`4.5.x`), `suricata-eve`, `zeek-jsonl`, `tshark-tsv`, `yara` (`-r -m -s`), `ocsf-jsonl` (`class_uid: 2004`), and `casegraph-jsonl`.
 - **Curated playbooks (`casegraph playbooks`):** `supply-chain-ci`, `ai-agent-audit`, `dfir-host-net`, `electron-hardening`.
 - **Auto-runnable offline skills (`14`, `casegraph skills list`):** `builtin-inventory`, `opengrep` (requires `OPENGREP_RULES`), `zizmor`, `trivy`, `osv-scanner`, `syft`, `betterleaks`, `gitleaks`, `agentir-leakcheck`, `agenttap`, `asar-census`, `bundletrace`, `hayabusa` (requires `HAYABUSA_RULES_DIR`), and `tshark`. Active network scanners are excluded from `casegraph auto`.
-- **Multi-tool correlation rules (`CORR-001..017`):** shared 12-hex `secret_fp`, deleted/WAL agent residue, CI flaw + secret (non-bridging), Electron fuse + runtime abuse, host + PCAP observable, MCP drift + agent secret, SAST + secret on the same file, host/YARA + Suricata/Zeek SHA-256, Trivy vuln + CycloneDX SBOM, Suricata alert + Zeek/TShark domain or IP, CloudTrail tamper/IAM + network/exposure IP (`CORR-012`), Nuclei exposure + IDS/Zeek domain (`CORR-013`), OSV vuln + CycloneDX/Trivy (`CORR-014`), two-layer Electron execution/origin fuse or signing gap + `app.asar` isolation/taint/`BT-IPC-003`/CVE (`CORR-015`), `bundletrace` CVE + OSV/Trivy/CycloneDX component (`CORR-016`), and cookie-encryption fuse (`FUSE-005`) + `app.asar` isolation/CVE (`CORR-017`).
+- **Multi-tool correlation rules (`CORR-001..017`):** shared 12-hex `secret_fp`, deleted/WAL agent residue, CI flaw + secret (non-bridging), Electron fuse + runtime abuse, host + PCAP observable, MCP drift + agent secret, SAST + secret on the same file, host/YARA + Suricata/Zeek SHA-256, Trivy vuln + CycloneDX SBOM, Suricata alert + Zeek/TShark domain or IP, CloudTrail tamper/IAM + network/exposure IP (`CORR-012`), Nuclei exposure + IDS/Zeek domain (`CORR-013`), OSV vuln + CycloneDX/Trivy (`CORR-014`), two-layer Electron execution/origin fuse or signing gap + `app.asar` isolation/taint/`BT-IPC-003`/CVE (`CORR-015`), `bundletrace` CVE + OSV/Trivy/CycloneDX component (`CORR-016`), and cookie-encryption fuse (`FUSE-005` / `BT-FUSE-006`) + `app.asar` isolation/CVE (`CORR-017`).
 - **Interop exports:** BloodHound OpenGraph v8 (`opengraph`), ATT&CK Navigator Layer v4.5 (`navigator`), deterministic UUIDv5 STIX 2.1 (`stix`), deterministic UUIDv5 Sigma v2 (`sigma`, skipping RFC1918/loopback IPs and generic OS/interpreter binaries), OCSF 1.3 (`ocsf`), SARIF 2.1.0 (`sarif`), zero-JS inline-SVG HTML report with kill-chain phase bar, blind spots, 138px SVG nodes, and `@media print` light-theme executive PDF CSS (`html`), `md`, `dot`, and `json`.
 - **Loopback web console (`127.0.0.1:8477`):** defaults to **Attack Chains** with collapse KPIs, score breakdowns, choke-point ranking, temporal session clusters & blind-spot warnings, topological `Entities` DAG with hover neighbor highlighting, and client-side blast-radius `trace` with SPL/KQL/Zeek hunt queries.
 

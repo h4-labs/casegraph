@@ -45,6 +45,26 @@ type bundletraceReport struct {
 		Remediation string `json:"remediation"`
 		Fingerprint string `json:"fingerprint"`
 	} `json:"findings"`
+	ElectronBinary *struct {
+		Fuses struct {
+			BinaryPath             string `json:"binary_path"`
+			Found                  bool   `json:"found"`
+			Offset                 *int64 `json:"offset"`
+			ElectronVersion        string `json:"electron_version"`
+			VulnerableCVE202670597 bool   `json:"vulnerable_cve_2026_70597"`
+			Grade                  string `json:"grade"`
+		} `json:"fuses"`
+		Signing struct {
+			BinaryPath            string   `json:"binary_path"`
+			Format                string   `json:"format"`
+			Signed                bool     `json:"signed"`
+			Adhoc                 bool     `json:"adhoc"`
+			HardenedRuntime       bool     `json:"hardened_runtime"`
+			TeamID                string   `json:"team_id"`
+			SigningID             string   `json:"signing_id"`
+			InjectionEntitlements []string `json:"injection_entitlements"`
+		} `json:"signing"`
+	} `json:"electron_binary"`
 }
 
 // ParseBundletraceJSON parses "bundletrace scan --format json" output into anchored nodes, edges, and facts.
@@ -64,7 +84,7 @@ func ParseBundletraceJSON(raw []byte, pc ParseContext) (store.GraphDelta, error)
 	}
 
 	rootKind := "file"
-	if rep.ArtifactKind == "electron-asar" {
+	if rep.ArtifactKind == "electron-asar" || rep.ElectronBinary != nil {
 		rootKind = "electron_app"
 	}
 	rootMeta := map[string]any{
@@ -73,12 +93,52 @@ func ParseBundletraceJSON(raw []byte, pc ParseContext) (store.GraphDelta, error)
 		"bundlers":        rep.Bundlers,
 		"native_binaries": len(rep.NativeBinaries),
 	}
+	if rep.ElectronBinary != nil {
+		eb := rep.ElectronBinary
+		rootMeta["fuse_wire_found"] = eb.Fuses.Found
+		if strings.TrimSpace(eb.Fuses.Grade) != "" {
+			rootMeta["fuse_grade"] = eb.Fuses.Grade
+		}
+		if strings.TrimSpace(eb.Fuses.ElectronVersion) != "" {
+			rootMeta["electron_version"] = eb.Fuses.ElectronVersion
+		}
+		if eb.Fuses.Offset != nil && *eb.Fuses.Offset > 0 {
+			rootMeta["fuse_offset"] = *eb.Fuses.Offset
+		}
+		if strings.TrimSpace(eb.Signing.Format) != "" {
+			rootMeta["binary_format"] = eb.Signing.Format
+		}
+		rootMeta["binary_signed"] = eb.Signing.Signed
+		rootMeta["hardened_runtime"] = eb.Signing.HardenedRuntime
+	}
 	delta.Nodes = append(delta.Nodes, store.Node{
 		Kind:  rootKind,
 		Key:   target,
 		Label: filepath.Base(target),
 		Meta:  rootMeta,
 	})
+	if rep.ElectronBinary != nil {
+		eb := rep.ElectronBinary
+		var bp string
+		if strings.TrimSpace(eb.Fuses.BinaryPath) != "" {
+			bp = resolveSourcePath(eb.Fuses.BinaryPath, pc)
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "file", Key: bp, Label: filepath.Base(bp)})
+			delta.Edges = append(delta.Edges, store.EdgeInput{
+				SrcKind: rootKind, SrcKey: target, Rel: "executes_binary",
+				DstKind: "file", DstKey: bp, EvidenceRef: "bundletrace:electron_binary",
+			})
+		}
+		if strings.TrimSpace(eb.Signing.BinaryPath) != "" {
+			sp := resolveSourcePath(eb.Signing.BinaryPath, pc)
+			if sp != bp {
+				delta.Nodes = append(delta.Nodes, store.Node{Kind: "file", Key: sp, Label: filepath.Base(sp)})
+				delta.Edges = append(delta.Edges, store.EdgeInput{
+					SrcKind: rootKind, SrcKey: target, Rel: "signed_binary",
+					DstKind: "file", DstKey: sp, EvidenceRef: "bundletrace:signing",
+				})
+			}
+		}
+	}
 
 	for _, s := range rep.ExternalServices {
 		host := strings.ToLower(strings.TrimSpace(s.Host))
@@ -121,7 +181,11 @@ func ParseBundletraceJSON(raw []byte, pc ParseContext) (store.GraphDelta, error)
 		src := resolveSourcePath(firstNonEmpty(fn.File, rep.Target), pc)
 		anchor := fmt.Sprintf("%s:%d:%s", src, fn.Line, fn.RuleID)
 		if fn.Line <= 0 {
-			anchor = fmt.Sprintf("finding:%d:%s", i+1, fn.RuleID)
+			if rep.ElectronBinary != nil && rep.ElectronBinary.Fuses.Offset != nil && *rep.ElectronBinary.Fuses.Offset > 0 && strings.HasPrefix(strings.ToUpper(fn.RuleID), "BT-FUSE-") {
+				anchor = fmt.Sprintf("offset:0x%x:%s", *rep.ElectronBinary.Fuses.Offset, fn.RuleID)
+			} else {
+				anchor = fmt.Sprintf("finding:%d:%s", i+1, fn.RuleID)
+			}
 		}
 		detail := fn.Message
 		if fn.CWE != "" {

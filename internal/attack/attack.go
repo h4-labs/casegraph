@@ -83,6 +83,31 @@ func MapFact(ruleID, title, detail string) []Technique {
 	case r == "CORR-014":
 		add(techSupplyChain)
 		add(techExploitPublic)
+	case r == "CORR-015":
+		add(techRuntimeHijack)
+		add(techScripting)
+	case r == "CORR-016":
+		add(techSupplyChain)
+		add(techExploitPublic)
+	case r == "CORR-017":
+		add(techCredentialsInFiles)
+	case strings.HasPrefix(r, "BT-FUSE-CVE-"):
+		add(techExploitPublic)
+		add(techRuntimeHijack)
+	case strings.HasPrefix(r, "BT-FUSE-"):
+		add(techRuntimeHijack)
+	case strings.HasPrefix(r, "BT-SIGN-002"):
+		add(techRuntimeHijack)
+	case strings.HasPrefix(r, "BT-SIGN-"):
+		add(Technique{ID: "T1553.002", Name: "Subvert Trust Controls: Code Signing", Tactic: "Defense Evasion"})
+	case strings.HasPrefix(r, "BT-2LAYER-"):
+		add(techRuntimeHijack)
+		add(techScripting)
+	case strings.HasPrefix(r, "BT-CVE-"):
+		add(techSupplyChain)
+		add(techExploitPublic)
+	case strings.HasPrefix(r, "BT-ELECTRON-"), strings.HasPrefix(r, "BT-IPC-"), strings.HasPrefix(r, "BT-TAINT-"):
+		add(techScripting)
 	case strings.HasPrefix(r, "CLOUDTRAIL-"):
 		switch {
 		case strings.Contains(r, "STOPLOGGING"), strings.Contains(r, "DELETETRAIL"), strings.Contains(r, "DELETEFLOWLOGS"), strings.Contains(r, "DELETEDETECTOR"):

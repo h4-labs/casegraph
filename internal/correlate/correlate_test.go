@@ -185,4 +185,64 @@ func TestElectronCORR015AndCORR017Granularity(t *testing.T) {
 	if !gotCookie["CORR-017"] || gotCookie["CORR-015"] {
 		t.Fatalf("expected CORR-017 only for FUSE-005 + BT-ELECTRON-001, got %v", gotCookie)
 	}
+
+	// Unified bundletrace BT-FUSE-001 + BT-IPC-003 => CORR-015 CRITICAL (and NOT CORR-017)
+	btIPCSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 10, RuleID: "BT-FUSE-001", Severity: "HIGH", SourcePath: "MyApp.exe", EvidenceSHA256: sha, AnchorRef: "offset:0x1000:BT-FUSE-001"},
+			{ID: 11, RuleID: "BT-IPC-003", Severity: "HIGH", SourcePath: "plugins.js", EvidenceSHA256: sha, AnchorRef: "b1"},
+		},
+	}
+	gotBTIPC := map[string]bool{}
+	for _, f := range Evaluate(btIPCSnap, rules, nil).Facts {
+		gotBTIPC[f.RuleID] = true
+	}
+	if !gotBTIPC["CORR-015"] || gotBTIPC["CORR-017"] {
+		t.Fatalf("expected CORR-015 only for BT-FUSE-001 + BT-IPC-003, got %v", gotBTIPC)
+	}
+
+	// Unified bundletrace BT-FUSE-005 (OnlyLoadAppFromAsar) + BT-ELECTRON-001 => CORR-015 CRITICAL (and NOT CORR-017)
+	btOnlyAsarSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 12, RuleID: "BT-FUSE-005", Severity: "HIGH", SourcePath: "MyApp.exe", EvidenceSHA256: sha, AnchorRef: "offset:0x1000:BT-FUSE-005"},
+			{ID: 13, RuleID: "BT-ELECTRON-001", Severity: "CRITICAL", SourcePath: "main.js", EvidenceSHA256: sha, AnchorRef: "e2"},
+		},
+	}
+	gotBTOnlyAsar := map[string]bool{}
+	for _, f := range Evaluate(btOnlyAsarSnap, rules, nil).Facts {
+		gotBTOnlyAsar[f.RuleID] = true
+	}
+	if !gotBTOnlyAsar["CORR-015"] || gotBTOnlyAsar["CORR-017"] {
+		t.Fatalf("expected CORR-015 only for BT-FUSE-005 + BT-ELECTRON-001, got %v", gotBTOnlyAsar)
+	}
+
+	// Unified bundletrace BT-FUSE-006 (EnableCookieEncryption) + BT-ELECTRON-001 => CORR-017 HIGH (and NOT CORR-015)
+	btCookieSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 14, RuleID: "BT-FUSE-006", Severity: "MEDIUM", SourcePath: "MyApp.exe", EvidenceSHA256: sha, AnchorRef: "offset:0x1000:BT-FUSE-006"},
+			{ID: 15, RuleID: "BT-ELECTRON-001", Severity: "CRITICAL", SourcePath: "main.js", EvidenceSHA256: sha, AnchorRef: "e3"},
+		},
+	}
+	gotBTCookie := map[string]bool{}
+	for _, f := range Evaluate(btCookieSnap, rules, nil).Facts {
+		gotBTCookie[f.RuleID] = true
+	}
+	if !gotBTCookie["CORR-017"] || gotBTCookie["CORR-015"] {
+		t.Fatalf("expected CORR-017 only for BT-FUSE-006 + BT-ELECTRON-001, got %v", gotBTCookie)
+	}
+
+	// Unified bundletrace BT-FUSE-001 + HAYABUSA-1 (ELECTRON_RUN_AS_NODE) => CORR-004 CRITICAL
+	btRuntimeSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 16, RuleID: "BT-FUSE-001", Severity: "HIGH", SourcePath: "MyApp.exe", EvidenceSHA256: sha, AnchorRef: "offset:0x1000:BT-FUSE-001"},
+			{ID: 17, RuleID: "HAYABUSA-1", Severity: "HIGH", Title: "ELECTRON_RUN_AS_NODE abuse", SourcePath: "sec.evtx", EvidenceSHA256: sha, AnchorRef: "record:1"},
+		},
+	}
+	gotBTRuntime := map[string]bool{}
+	for _, f := range Evaluate(btRuntimeSnap, rules, nil).Facts {
+		gotBTRuntime[f.RuleID] = true
+	}
+	if !gotBTRuntime["CORR-004"] {
+		t.Fatalf("expected CORR-004 for BT-FUSE-001 + HAYABUSA-1, got %v", gotBTRuntime)
+	}
 }

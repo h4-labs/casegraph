@@ -9,13 +9,22 @@ primary_rule_prefixes:
   - FUSE-004
   - FUSE-006
   - SIGN-
+  - BT-FUSE-001
+  - BT-FUSE-002
+  - BT-FUSE-003
+  - BT-FUSE-004
+  - BT-FUSE-005
+  - BT-FUSE-007
+  - BT-FUSE-CVE-
+  - BT-SIGN-
 secondary_rule_prefixes:
   - BT-ELECTRON-
   - BT-TAINT-
   - BT-CVE-
   - BT-IPC-003
 description: >-
-  A packaged Electron desktop build combines high-impact binary fuse or signing gaps
-  (asar-census: RunAsNode, NodeOptions, Inspect, ASAR-integrity bypass, file:// extra
-  privileges, or signing gap) with BrowserWindow isolation, taint-flow, privileged
-  IPC bridge (BT-IPC-003), or exact offline CVE findings inside app.asar (bundletrace).
+  A packaged Electron desktop build combines high-impact Layer-1 binary fuse or signing gaps
+  from either unified bundletrace (BT-FUSE-001..005, BT-FUSE-007, BT-FUSE-CVE-, BT-SIGN-)
+  or standalone asar-census (FUSE-001..004, FUSE-006, SIGN-) with BrowserWindow isolation,
+  taint-flow, privileged IPC bridge (BT-IPC-003), or exact offline CVE findings inside
+  app.asar (bundletrace).

@@ -5,6 +5,8 @@ kind: co_occurrence
 primary_rule_prefixes:
   - FUSE-001
   - FUSE-002
+  - BT-FUSE-001
+  - BT-FUSE-002
 secondary_rule_prefixes:
   - HAYABUSA-
   - YARA-
