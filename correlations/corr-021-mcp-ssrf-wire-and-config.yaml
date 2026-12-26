@@ -1,0 +1,14 @@
+id: CORR-021
+title: MCP SSRF or cloud IMDS endpoint paired with runtime wire or cloud telemetry
+severity: CRITICAL
+kind: co_occurrence
+primary_rule_prefixes:
+  - MCP-AUDIT-009
+  - MCP-DIFF-011
+secondary_rule_prefixes:
+  - MCP-ARG-SSRF-
+  - RECON-WIRE-SSRF-
+  - CLOUDTRAIL-
+  - SURICATA-ALERT
+  - K8S-AUDIT-
+description: MCP config or registry endpoint targeting cloud IMDS, internal SSRF hosts, or dangerous schemes co-occurs with runtime wire SSRF blocks or cloud/network/Kubernetes audit alerts.

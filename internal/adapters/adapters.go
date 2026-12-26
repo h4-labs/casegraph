@@ -25,6 +25,8 @@ func Parse(parserID string, raw []byte, pc ParseContext) (store.GraphDelta, erro
 	switch parserID {
 	case "agentir-leakcheck":
 		return ParseAgentIRLeakcheck(raw, pc)
+	case "agentir-case":
+		return ParseAgentIRCase(raw, pc)
 	case "asar-census":
 		return ParseAsarCensus(raw, pc)
 	case "bundletrace-json":

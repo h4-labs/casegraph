@@ -176,6 +176,18 @@ func sniffJSON(raw []byte) Result {
 				return Result{Kind: "report", ParserID: "agentir-leakcheck", Format: "agentir-leakcheck", Reason: "agentir exposures + rulesLoaded/rootPath"}
 			}
 		}
+		// agentir reconcile JSON
+		if _, hasDisc := obj["discrepancies"]; hasDisc {
+			if _, hasWT := obj["wireEventsTotal"]; hasWT {
+				return Result{Kind: "report", ParserID: "agentir-case", Format: "agentir-reconcile", Reason: "agentir reconcile discrepancies + wireEventsTotal"}
+			}
+		}
+		// agentir collect JSON (CaseReport) — check before generic mcp-diff envelopes.
+		if _, hasFinds := obj["findings"]; hasFinds {
+			if hasAnyKey(obj, "recordsTotal", "carvedDeletedCount", "sealedArtifacts", "fileManifest") {
+				return Result{Kind: "report", ParserID: "agentir-case", Format: "agentir-case", Reason: "agentir collect findings + recordsTotal/sealedArtifacts"}
+			}
+		}
 		// asar-census / mcp-diff JSON
 		if _, hasFinds := obj["findings"]; hasFinds {
 			if _, hasT := obj["target"]; hasT {
@@ -185,13 +197,15 @@ func sniffJSON(raw []byte) Result {
 				return Result{Kind: "report", ParserID: "mcp-diff", Format: "mcp-diff", Reason: "mcp-diff envelope + findings"}
 			}
 		}
-		// Fallback for single-object mcp-diff
+		// Fallback for single-object mcp-diff (diff or audit)
 		if arr, ok := obj["findings"].([]any); ok && len(arr) > 0 {
 			if m, ok := arr[0].(map[string]any); ok {
 				id, _ := m["id"].(string)
 				rid, _ := m["ruleId"].(string)
-				if strings.HasPrefix(strings.ToUpper(id), "MCP-DIFF-") || strings.HasPrefix(strings.ToUpper(rid), "MCP-DIFF-") {
-					return Result{Kind: "report", ParserID: "mcp-diff", Format: "mcp-diff", Reason: "MCP-DIFF finding ID"}
+				idU, ridU := strings.ToUpper(id), strings.ToUpper(rid)
+				if strings.HasPrefix(idU, "MCP-DIFF-") || strings.HasPrefix(ridU, "MCP-DIFF-") ||
+					strings.HasPrefix(idU, "MCP-AUDIT-") || strings.HasPrefix(ridU, "MCP-AUDIT-") {
+					return Result{Kind: "report", ParserID: "mcp-diff", Format: "mcp-diff", Reason: "MCP-DIFF/MCP-AUDIT finding ID"}
 				}
 			}
 		}

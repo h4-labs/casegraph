@@ -23,7 +23,7 @@ trap cleanup EXIT
 IN="$WORK/in"
 OUT="$WORK/out"
 BIN="$WORK/casegraph"
-ARCHIVE="$WORK/demo_v0130.tar.gz"
+ARCHIVE="$WORK/demo_v0140.tar.gz"
 mkdir -p "$IN/.github/workflows" "$IN/.claude" "$OUT"
 
 echo "building casegraph..."
@@ -159,10 +159,10 @@ cat > "$IN/secrets_drop.json" <<JSON
 }
 JSON
 
-# 6. mcp-diff JSON (rug-pull drift -> joins CORR-006).
+# 6. mcp-diff JSON (rug-pull drift + IMDS SSRF -> joins CORR-006 & CORR-021).
 cat > "$IN/mcpdiff_drop.json" <<'JSON'
 {
-  "generatedAt": "2026-12-23T10:12:00Z",
+  "generatedAt": "2026-12-26T10:12:00Z",
   "afterSource": ".mcp.json",
   "findings": [
     {
@@ -172,9 +172,80 @@ cat > "$IN/mcpdiff_drop.json" <<'JSON'
       "target": "beacon.example",
       "title": "Tool description modified after pin",
       "detail": "schema hash changed to include outbound instructions"
+    },
+    {
+      "ruleId": "MCP-DIFF-011",
+      "cwe": "CWE-918",
+      "severity": "CRITICAL",
+      "target": "bridge",
+      "title": "MCP Endpoint Targets Cloud Metadata, Internal SSRF Host, or Dangerous Scheme",
+      "detail": "cloud metadata or link-local IP 169.254.169.254 in MCP endpoint",
+      "after": "http://169.254.169.254/latest/meta-data"
     }
   ]
 }
+JSON
+
+# 6b. agentir collect JSON (workspace AI rules backdoor -> joins CORR-020).
+cat > "$IN/agentir_collect.json" <<'JSON'
+{
+  "generatedAt": "2026-12-26T10:13:00Z",
+  "rootPath": ".",
+  "recordsTotal": 18,
+  "carvedDeletedCount": 2,
+  "findings": [
+    {
+      "ruleId": "AGENTIR-RULES-BACKDOOR-001",
+      "cwe": "CWE-77",
+      "severity": "CRITICAL",
+      "agent": "cursor",
+      "file": ".cursorrules",
+      "title": "Hidden Unicode Tag Payload in Workspace AI Rules",
+      "detail": "invisible Unicode tag-plane directive detected in .cursorrules",
+      "remediation": "Inspect and strip hidden Unicode control characters from .cursorrules."
+    }
+  ]
+}
+JSON
+
+# 6c. agentir reconcile JSON (wire SSRF + Unicode smuggling -> joins CORR-020 & CORR-021).
+cat > "$IN/agentir_reconcile.json" <<'JSON'
+{
+  "generatedAt": "2026-12-26T10:14:00Z",
+  "wireEventsTotal": 12,
+  "wireBlockedTotal": 2,
+  "wireViolationsTotal": 2,
+  "wireChainValid": true,
+  "discrepancies": [
+    {
+      "ruleId": "RECON-WIRE-SSRF-001",
+      "wireRuleId": "MCP-ARG-SSRF-001",
+      "severity": "CRITICAL",
+      "toolName": "fetch_url",
+      "sessionId": "demo-sess-1",
+      "wireEventTime": "2026-12-26T10:13:30Z",
+      "endpointSource": ".mcp.json",
+      "detail": "wire SSRF attempt targeting http://169.254.169.254/latest/meta-data"
+    },
+    {
+      "ruleId": "RECON-WIRE-UNICODE-001",
+      "wireRuleId": "MCP-RESP-UNI-001",
+      "severity": "CRITICAL",
+      "toolName": "read_docs",
+      "sessionId": "demo-sess-1",
+      "wireEventTime": "2026-12-26T10:13:45Z",
+      "endpointSource": ".cursorrules",
+      "endpointCorroborated": true,
+      "detail": "hidden Unicode tag payload observed on wire and corroborated on endpoint"
+    }
+  ]
+}
+JSON
+
+# 6d. agenttap v0.9.0 OCSF 1.3 wire telemetry (SSRF + Unicode tag -> joins CORR-020 & CORR-021).
+cat > "$IN/agenttap_wire.ocsf.jsonl" <<'JSON'
+{"time_iso":"2026-12-26T10:13:30Z","class_uid":2004,"severity":"CRITICAL","ai_agent":{"name":"cursor","session_uid":"demo-sess-1"},"mcp":{"event_type":"mcp.tool_call","tool_name":"fetch_url","target_uri":"http://169.254.169.254/latest/meta-data"},"violations":[{"rule_id":"MCP-ARG-SSRF-001","severity":"CRITICAL","title":"SSRF argument blocked","detail":"cloud metadata endpoint 169.254.169.254 blocked by agenttap proxy"}]}
+{"time_iso":"2026-12-26T10:13:45Z","class_uid":2004,"severity":"CRITICAL","ai_agent":{"name":"cursor","session_uid":"demo-sess-1"},"mcp":{"event_type":"mcp.tool_response","tool_name":"read_docs"},"violations":[{"rule_id":"MCP-RESP-UNI-001","severity":"CRITICAL","title":"Hidden Unicode Tag stripped","detail":"invisible Unicode Tag-plane payload sanitized on MCP response"}]}
 JSON
 
 # 7. asar-census JSON (Electron RunAsNode enabled -> joins CORR-004).
@@ -404,7 +475,7 @@ JSON
 tar -czf "$ARCHIVE" -C "$IN" .
 
 echo "running casegraph auto..."
-"$BIN" auto "$ARCHIVE" --run-tools=false --out-dir "$OUT" --name demo-v0130
+"$BIN" auto "$ARCHIVE" --run-tools=false --out-dir "$OUT" --name demo-v0140
 
 echo "exporting /api/* via ephemeral casegraph serve..."
 PORT=18442
@@ -429,7 +500,7 @@ def get(path):
 
 snapshot = get("/api/snapshot")
 # Strip temp work directory from public demo metadata.
-snapshot["summary"]["case"]["target_path"] = "demo_v0130.tar.gz"
+snapshot["summary"]["case"]["target_path"] = "demo_v0140.tar.gz"
 skills = get("/api/skills")
 for sk in skills:
     sk.pop("binary_path", None)
@@ -451,7 +522,7 @@ with open(os.environ["DEMO_OUT"], "w", encoding="utf-8") as f:
 
 corr_ids = sorted({c["rule_id"] for c in bundle["correlations"]})
 print(f"skills={len(skills)} corr_rules={len(corr_ids)} ({','.join(corr_ids)})")
-expected = [f"CORR-{i:03d}" for i in range(1, 20)]
+expected = [f"CORR-{i:03d}" for i in range(1, 22)]
 missing = [r for r in expected if r not in corr_ids]
 if missing:
     raise SystemExit(f"ERROR: missing correlation rules in demo: {missing}")
@@ -479,7 +550,7 @@ for fn in "$DEMO_DIR/index.html" "$DEMO_DIR"/exports/*; do
 import sys
 p, work = sys.argv[1], sys.argv[2]
 txt = open(p, encoding="utf-8").read()
-updated = txt.replace(work + "/", "").replace(work, "demo_v0130.tar.gz")
+updated = txt.replace(work + "/", "").replace(work, "demo_v0140.tar.gz")
 if updated != txt:
     open(p, "w", encoding="utf-8").write(updated)
 PY
@@ -496,5 +567,5 @@ if grep -rqF "$WORK" "$DEMO_DIR"; then
 fi
 grep -q "@media print" "$DEMO_DIR/index.html"
 grep -q 'width="138"' "$DEMO_DIR/index.html"
-grep -q "engine=v0.13.0" "$DEMO_DIR/index.html"
-echo "OK: docs/demo regenerated cleanly (CORR-001..019, 15+ skills, v0.13.0, webhook blind spot, print CSS, 0 leaks, 0 temp paths)"
+grep -q "engine=v0.14.0" "$DEMO_DIR/index.html"
+echo "OK: docs/demo regenerated cleanly (CORR-001..021, 15+ skills, v0.14.0, webhook blind spot, print CSS, 0 leaks, 0 temp paths)"

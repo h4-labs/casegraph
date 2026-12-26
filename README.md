@@ -65,7 +65,7 @@ Generate a starter policy with `casegraph policy init --out .casegraph.yml`. Unk
 ## GitHub Action (`action.yml`)
 
 ```yaml
-- uses: h4-labs/casegraph@v0.13.0
+- uses: h4-labs/casegraph@v0.14.0
   with:
     target: .
     playbook: supply-chain-ci
@@ -81,7 +81,7 @@ Downloads the release binary, verifies `SHA256SUMS.txt`, runs `casegraph auto`, 
 ```bash
 brew tap h4-labs/tap && brew install casegraph
 scoop bucket add h4-labs https://github.com/h4-labs/scoop-bucket && scoop install h4-labs/casegraph
-go install github.com/h4-labs/casegraph/cmd/casegraph@v0.13.0
+go install github.com/h4-labs/casegraph/cmd/casegraph@v0.14.0
 ```
 
 Prebuilt static binaries (`linux`, `darwin`, `windows`; `amd64`/`arm64`) with `SHA256SUMS.txt` are published on [GitHub Releases](https://github.com/h4-labs/casegraph/releases).
@@ -93,12 +93,12 @@ Prebuilt static binaries (`linux`, `darwin`, `windows`; `amd64`/`arm64`) with `S
 3. **Safe archive extraction & no shell interpolation:** `.zip`/`.tar.gz`/`.tgz` unpack rejects zip-slip, null bytes, drive-letter paths, symlinks, FIFOs, and size/file bombs (`2000` files, `32 MiB`/file, `256 MiB` total). CLI skills execute via `exec.CommandContext` with explicit argv slices.
 4. **Deterministic diffs:** correlation anchors hash sorted fact content instead of SQLite row IDs, and archive extraction roots are stripped before persistence (including `skill_runs.args`).
 
-## Supported Formats (23) & Interop Exports (10)
+## Supported Formats (24) & Interop Exports (10)
 
-- **Auto-sniffed inputs (`casegraph sniff` / `casegraph auto`):** `sarif`, `zizmor`, `secretscan` (Betterleaks v2, Gitleaks v8), `trivy-json`, `grype-json` (Anchore Grype), `osv-json` (Google `osv-scanner`), `cyclonedx-json` (1.4–1.7), `spdx-json` (SPDX 2.2/2.3), `cloudtrail-json` (AWS CloudTrail `Records[]` & JSONL), `k8s-audit-jsonl` (Kubernetes `audit.k8s.io/v1` `EventList`, `Event`, and JSONL), `nuclei-jsonl` (ProjectDiscovery Nuclei), `velociraptor-jsonl` (artifact/hunt rows), `agentir-leakcheck`, `asar-census`, `bundletrace-json`, `mcp-diff`, `hayabusa` (`4.5.x`), `suricata-eve`, `zeek-jsonl`, `tshark-tsv`, `yara` (`-r -m -s`), `ocsf-jsonl` (`class_uid: 2004`), and `casegraph-jsonl`.
+- **Auto-sniffed inputs (`casegraph sniff` / `casegraph auto`):** `sarif`, `zizmor`, `secretscan` (Betterleaks v2, Gitleaks v8), `trivy-json`, `grype-json` (Anchore Grype), `osv-json` (Google `osv-scanner`), `cyclonedx-json` (1.4–1.7), `spdx-json` (SPDX 2.2/2.3), `cloudtrail-json` (AWS CloudTrail `Records[]` & JSONL), `k8s-audit-jsonl` (Kubernetes `audit.k8s.io/v1` `EventList`, `Event`, and JSONL), `nuclei-jsonl` (ProjectDiscovery Nuclei), `velociraptor-jsonl` (artifact/hunt rows), `agentir-leakcheck`, `agentir-case` (`agentir collect` & `agentir reconcile`), `asar-census`, `bundletrace-json`, `mcp-diff` (`diff` & `audit`), `hayabusa` (`4.5.x`), `suricata-eve`, `zeek-jsonl`, `tshark-tsv`, `yara` (`-r -m -s`), `ocsf-jsonl` (`class_uid: 2004`), and `casegraph-jsonl`.
 - **Curated playbooks (`casegraph playbooks`):** `supply-chain-ci`, `ai-agent-audit`, `dfir-host-net`, `electron-hardening`.
 - **Auto-runnable offline skills (`15`, `casegraph skills list`):** `builtin-inventory`, `opengrep` (requires `OPENGREP_RULES`), `zizmor`, `trivy`, `grype`, `osv-scanner`, `syft`, `betterleaks`, `gitleaks`, `agentir-leakcheck`, `agenttap`, `asar-census`, `bundletrace`, `hayabusa` (requires `HAYABUSA_RULES_DIR`), and `tshark`. Active network scanners are excluded from `casegraph auto`.
-- **Multi-tool correlation rules (`CORR-001..019`):** shared 12-hex `secret_fp`, deleted/WAL agent residue, CI flaw + secret (non-bridging), Electron fuse + runtime abuse, host + PCAP observable, MCP drift + agent secret, SAST + secret on the same file, host/YARA + Suricata/Zeek SHA-256, Trivy vuln + CycloneDX SBOM, Suricata alert + Zeek/TShark domain or IP, CloudTrail tamper/IAM + network/exposure IP (`CORR-012`), Nuclei exposure + IDS/Zeek domain (`CORR-013`), OSV vuln + CycloneDX/SPDX/Trivy/Grype (`CORR-014`), two-layer Electron execution/origin fuse or signing gap + `app.asar` isolation/taint/`BT-IPC-003`/CVE (`CORR-015`), `bundletrace` CVE + OSV/Trivy/Grype/SBOM component (`CORR-016`), cookie-encryption fuse (`FUSE-005` / `BT-FUSE-006`) + `app.asar` isolation/CVE (`CORR-017`), Kubernetes audit event + network/cloud/host IP pivot (`CORR-018`), and Anchore Grype vuln + CycloneDX/SPDX SBOM or cross-tool finding (`CORR-019`).
+- **Multi-tool correlation rules (`CORR-001..021`):** shared 12-hex `secret_fp`, deleted/WAL agent residue, CI flaw + secret (non-bridging), Electron fuse + runtime abuse, host + PCAP observable, MCP drift/audit + agent secret (`CORR-006`), SAST + secret on the same file, host/YARA + Suricata/Zeek SHA-256, Trivy vuln + CycloneDX SBOM, Suricata alert + Zeek/TShark domain or IP, CloudTrail tamper/IAM + network/exposure IP (`CORR-012`), Nuclei exposure + IDS/Zeek domain (`CORR-013`), OSV vuln + CycloneDX/SPDX/Trivy/Grype (`CORR-014`), two-layer Electron execution/origin fuse or signing gap + `app.asar` isolation/taint/`BT-IPC-003`/CVE (`CORR-015`), `bundletrace` CVE + OSV/Trivy/Grype/SBOM component (`CORR-016`), cookie-encryption fuse (`FUSE-005` / `BT-FUSE-006`) + `app.asar` isolation/CVE (`CORR-017`), Kubernetes audit event + network/cloud/host IP pivot (`CORR-018`), Anchore Grype vuln + CycloneDX/SPDX SBOM or cross-tool finding (`CORR-019`), workspace AI rules backdoor / Unicode smuggling + runtime MCP wire violation or reconciliation discrepancy (`CORR-020`), and MCP SSRF/IMDS config or drift + runtime wire SSRF / cloud / network / K8s telemetry (`CORR-021`).
 - **Interop exports:** BloodHound OpenGraph v8 (`opengraph`), ATT&CK Navigator Layer v4.5 (`navigator`), deterministic UUIDv5 STIX 2.1 (`stix`), deterministic UUIDv5 Sigma v2 (`sigma`, skipping RFC1918/loopback IPs and generic OS/interpreter binaries), OCSF 1.3 (`ocsf`), SARIF 2.1.0 (`sarif`), zero-JS inline-SVG HTML report with kill-chain phase bar, blind spots, 138px SVG nodes, and `@media print` light-theme executive PDF CSS (`html`), `md`, `dot`, and `json`.
 - **Loopback web console (`127.0.0.1:8477`):** defaults to **Attack Chains** with collapse KPIs, score breakdowns, choke-point ranking, temporal session clusters & blind-spot warnings, topological `Entities` DAG with hover neighbor highlighting, and client-side blast-radius `trace` with SPL/KQL/Zeek hunt queries.
 
@@ -119,7 +119,7 @@ go test -run='^$' -fuzz=FuzzParseTimestamp -fuzztime=4s ./internal/timeline
 
 ## Limitations
 
-- Tested live against `opengrep 2.1.0` (`OPENGREP_RULES` auto-run), `zizmor 1.33.1`, `betterleaks 2.0.3`, `yara 4.6.0`, `tshark 4.6.10`, `agentir 0.9.0`, `agenttap 0.8.0`, `asar-census 0.3.0`, and `hayabusa v4.5.2` (with `hayabusa-rules` over `83` public `EVTX-ATTACK-SAMPLES` files). `trivy`, `osv-scanner`, and `syft` skill specs are validated structurally here; `suricata-eve`, `zeek-jsonl`, `trivy-json`, `osv-json`, `cyclonedx-json`, `cloudtrail-json`, `nuclei-jsonl`, `velociraptor-jsonl`, `gitleaks`, `mcp-diff`, and `ocsf-jsonl` are validated against schema-accurate fixtures and fuzzing rather than live daemons here.
+- Tested live against `opengrep 2.1.0` (`OPENGREP_RULES` auto-run), `zizmor 1.33.1`, `betterleaks 2.0.3`, `yara 4.6.0`, `tshark 4.6.10`, `agentir 0.10.0`, `agenttap 0.9.0`, `mcp-diff 0.5.0`, `asar-census 0.3.0`, and `hayabusa v4.5.2` (with `hayabusa-rules` over `83` public `EVTX-ATTACK-SAMPLES` files). `trivy`, `osv-scanner`, and `syft` skill specs are validated structurally here; `suricata-eve`, `zeek-jsonl`, `trivy-json`, `osv-json`, `cyclonedx-json`, `cloudtrail-json`, `nuclei-jsonl`, `velociraptor-jsonl`, `gitleaks`, `mcp-diff`, and `ocsf-jsonl` are validated against schema-accurate fixtures and fuzzing rather than live daemons here.
 - `hayabusa` auto-execution requires `HAYABUSA_RULES_DIR` pointing at `hayabusa-rules/hayabusa`; `opengrep` auto-execution requires `OPENGREP_RULES` pointing at local rule YAML files.
 - The embedded web console is read-only with no authentication (binds to `127.0.0.1` and rejects foreign `Host` headers). Do not expose it directly on untrusted networks.
 

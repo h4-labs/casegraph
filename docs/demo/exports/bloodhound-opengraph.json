@@ -70,6 +70,28 @@
       {
         "end": {
           "match_by": "id",
+          "value": "cg-51328a0e9b6e32656c3b7328"
+        },
+        "kind": "CGHasSHA256",
+        "start": {
+          "match_by": "id",
+          "value": "cg-04f3727ea5b87e06fce6abb1"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-edec4f51e874a4816da83afe"
+        },
+        "kind": "CGHasSHA256",
+        "start": {
+          "match_by": "id",
+          "value": "cg-90c73448e6c7a0598f71ea1a"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
           "value": "cg-3ddd6c46d0e7febfa3beb29a"
         },
         "kind": "CGHasSHA256",
@@ -87,6 +109,17 @@
         "start": {
           "match_by": "id",
           "value": "cg-f7d3a02100dc1fa4623e4b0c"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-78ce62734d97fe009c55705b"
+        },
+        "kind": "CGHasSHA256",
+        "start": {
+          "match_by": "id",
+          "value": "cg-dc68d5c2941e9af8c7a8bd87"
         }
       },
       {
@@ -213,7 +246,7 @@
       {
         "end": {
           "match_by": "id",
-          "value": "cg-ec1d1651e3cd871454ce8fa7"
+          "value": "cg-1936ccebad641562ed3384e9"
         },
         "kind": "CGHasSHA256",
         "start": {
@@ -318,6 +351,17 @@
         "start": {
           "match_by": "id",
           "value": "cg-8d938f98ea19b94a66e89708"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-77c0a6331210645650b85b7e"
+        },
+        "kind": "CGRelatedTo",
+        "start": {
+          "match_by": "id",
+          "value": "cg-962cb4f755e6ae9e2bab3436"
         }
       },
       {
@@ -763,6 +807,83 @@
       {
         "end": {
           "match_by": "id",
+          "value": "cg-77c0a6331210645650b85b7e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-2ce11601cf23a9520ab10d71"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-962cb4f755e6ae9e2bab3436"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-2ce11601cf23a9520ab10d71"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-40022613b145f67ea59d2bca"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-c2a27f35565b14bff8a65a2e"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-db58884566a1172606b2569e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-c2a27f35565b14bff8a65a2e"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-1aa4f9e042b564ab6ab6b130"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-c2a27f35565b14bff8a65a2e"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-77c0a6331210645650b85b7e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-427505b447a89ec4c8852882"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-db58884566a1172606b2569e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-427505b447a89ec4c8852882"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
           "value": "cg-7c09e383a4c67e1fa98b5705"
         },
         "kind": "CGTargets",
@@ -813,6 +934,61 @@
         "start": {
           "match_by": "id",
           "value": "cg-67cbfe92ccf60b551cc8d341"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-dc68d5c2941e9af8c7a8bd87"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ab2325c4215deb0776e11138"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-1aa4f9e042b564ab6ab6b130"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ab2325c4215deb0776e11138"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-f24b241a61909cb506c6e19e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ab2325c4215deb0776e11138"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-dc68d5c2941e9af8c7a8bd87"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ff45dca01517dc045ef5673a"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-f24b241a61909cb506c6e19e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ff45dca01517dc045ef5673a"
         }
       },
       {
@@ -1077,6 +1253,28 @@
         "start": {
           "match_by": "id",
           "value": "cg-ce510c17e7fef76ee5bc167b"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-1aa4f9e042b564ab6ab6b130"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-05416bb01ccc32a7846dc88c"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-ceaca5234263625c3e070bb1"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-05416bb01ccc32a7846dc88c"
         }
       },
       {
@@ -1792,6 +1990,314 @@
         "start": {
           "match_by": "id",
           "value": "cg-d25d38c366ca518a93348d1f"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-40022613b145f67ea59d2bca"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-9e6d04b9ba64ac3d7795f2d7"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-dc68d5c2941e9af8c7a8bd87"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-9e6d04b9ba64ac3d7795f2d7"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-77c0a6331210645650b85b7e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-9e6d04b9ba64ac3d7795f2d7"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-962cb4f755e6ae9e2bab3436"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-9e6d04b9ba64ac3d7795f2d7"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-db58884566a1172606b2569e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-9e6d04b9ba64ac3d7795f2d7"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-1aa4f9e042b564ab6ab6b130"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-9e6d04b9ba64ac3d7795f2d7"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-f24b241a61909cb506c6e19e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-9e6d04b9ba64ac3d7795f2d7"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-40022613b145f67ea59d2bca"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-dc68d5c2941e9af8c7a8bd87"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-8d938f98ea19b94a66e89708"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-e8fac2ceee10a0d86e9bee65"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-db58884566a1172606b2569e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-1aa4f9e042b564ab6ab6b130"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-f24b241a61909cb506c6e19e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-2d2e5b4a64df92c5643e6f82"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-392da54e17fc428a3605c59c"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-976588035852b7f1ab9026a7"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-6151342dddeb6f20493abc20"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-8571338e9771e1ed76a79cac"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-4890f23a3ffb07213777899e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-5e6d21225a569b935899280e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-421971a77bc2d2903f383b33"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-c4a2945f2e6bfdb984812ccd"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-f2b0580d7e6658707a05d0b8"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-61e5459e0c22045073855d7d"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-b735e36ca4d314509e77b7dc"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-f3447625cf6c7b11c23b7b68"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-ceaca5234263625c3e070bb1"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-fa77591830ce83c98c3ce890"
         }
       },
       {
@@ -2363,7 +2869,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-b15ea91749d0ce5e03168902"
+          "value": "cg-ab6fb687a217c4225abee93b"
         }
       },
       {
@@ -2374,7 +2880,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-b15ea91749d0ce5e03168902"
+          "value": "cg-ab6fb687a217c4225abee93b"
         }
       },
       {
@@ -2385,7 +2891,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-b15ea91749d0ce5e03168902"
+          "value": "cg-ab6fb687a217c4225abee93b"
         }
       },
       {
@@ -2396,7 +2902,29 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-b15ea91749d0ce5e03168902"
+          "value": "cg-ab6fb687a217c4225abee93b"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-77c0a6331210645650b85b7e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ab6fb687a217c4225abee93b"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-962cb4f755e6ae9e2bab3436"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-ab6fb687a217c4225abee93b"
         }
       },
       {
@@ -2407,7 +2935,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-b15ea91749d0ce5e03168902"
+          "value": "cg-ab6fb687a217c4225abee93b"
         }
       },
       {
@@ -2418,7 +2946,40 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-b15ea91749d0ce5e03168902"
+          "value": "cg-ab6fb687a217c4225abee93b"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-dc68d5c2941e9af8c7a8bd87"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-0eef0518da28c8af03c19505"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-1aa4f9e042b564ab6ab6b130"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-0eef0518da28c8af03c19505"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-f24b241a61909cb506c6e19e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-0eef0518da28c8af03c19505"
         }
       },
       {
@@ -2924,7 +3485,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-73becd1125dd582f5c726c21"
+          "value": "cg-e03b9fd3bead5c28157bb70c"
         }
       },
       {
@@ -2935,7 +3496,40 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-73becd1125dd582f5c726c21"
+          "value": "cg-e03b9fd3bead5c28157bb70c"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-77c0a6331210645650b85b7e"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-e03b9fd3bead5c28157bb70c"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-962cb4f755e6ae9e2bab3436"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-e03b9fd3bead5c28157bb70c"
+        }
+      },
+      {
+        "end": {
+          "match_by": "id",
+          "value": "cg-1aa4f9e042b564ab6ab6b130"
+        },
+        "kind": "CGTargets",
+        "start": {
+          "match_by": "id",
+          "value": "cg-e03b9fd3bead5c28157bb70c"
         }
       },
       {
@@ -2946,7 +3540,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-73becd1125dd582f5c726c21"
+          "value": "cg-e03b9fd3bead5c28157bb70c"
         }
       },
       {
@@ -2957,7 +3551,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-73becd1125dd582f5c726c21"
+          "value": "cg-e03b9fd3bead5c28157bb70c"
         }
       },
       {
@@ -2968,7 +3562,7 @@
         "kind": "CGTargets",
         "start": {
           "match_by": "id",
-          "value": "cg-73becd1125dd582f5c726c21"
+          "value": "cg-e03b9fd3bead5c28157bb70c"
         }
       }
     ],
@@ -2979,10 +3573,22 @@
           "CGAgentSession"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": ".claude/history.jsonl",
           "kind": "agent_session",
           "name": "history.jsonl"
+        }
+      },
+      {
+        "id": "cg-db58884566a1172606b2569e",
+        "kinds": [
+          "CGAgentSession"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "agentir-reconcile:demo-sess-1",
+          "kind": "agent_session",
+          "name": "agentir-reconcile:demo-sess-1"
         }
       },
       {
@@ -2991,10 +3597,34 @@
           "CGAgentSession"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "claude_code:history.jsonl",
           "kind": "agent_session",
           "name": "claude_code:history.jsonl"
+        }
+      },
+      {
+        "id": "cg-962cb4f755e6ae9e2bab3436",
+        "kinds": [
+          "CGAgentSession"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "cursor:.cursorrules",
+          "kind": "agent_session",
+          "name": "cursor:.cursorrules"
+        }
+      },
+      {
+        "id": "cg-f24b241a61909cb506c6e19e",
+        "kinds": [
+          "CGAgentSession"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "cursor:demo-sess-1",
+          "kind": "agent_session",
+          "name": "cursor:demo-sess-1"
         }
       },
       {
@@ -3003,7 +3633,7 @@
           "CGAgentSession"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "mcp:.mcp.json",
           "kind": "agent_session",
           "name": "mcp:.mcp.json"
@@ -3015,7 +3645,7 @@
           "CGVulnerability"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "CVE-2026-4242",
           "kind": "cve",
           "name": "CVE-2026-4242"
@@ -3027,7 +3657,7 @@
           "CGDomain"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "beacon.example",
           "kind": "domain",
           "name": "beacon.example"
@@ -3039,7 +3669,7 @@
           "CGElectronApp"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "demo-app",
           "kind": "electron_app",
           "name": "demo-app"
@@ -3051,7 +3681,7 @@
           "CGElectronApp"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "demo-app.asar",
           "kind": "electron_app",
           "name": "demo-app.asar"
@@ -3063,7 +3693,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ct:ct-9001",
           "kind": "event",
           "name": "ct:ct-9001"
@@ -3075,7 +3705,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ct:ct-9002",
           "kind": "event",
           "name": "ct:ct-9002"
@@ -3087,7 +3717,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "k8s:k8s-1",
           "kind": "event",
           "name": "k8s:k8s-1"
@@ -3099,7 +3729,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "k8s:k8s-2",
           "kind": "event",
           "name": "k8s:k8s-2"
@@ -3111,7 +3741,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "k8s:k8s-3",
           "kind": "event",
           "name": "k8s:k8s-3"
@@ -3123,7 +3753,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "k8s:k8s-4",
           "kind": "event",
           "name": "k8s:k8s-4"
@@ -3135,7 +3765,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "k8s:k8s-5",
           "kind": "event",
           "name": "k8s:k8s-5"
@@ -3147,7 +3777,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ws01.demo.local:Sec:452811",
           "kind": "event",
           "name": "EID 1102 #452811"
@@ -3159,7 +3789,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ws01.demo.local:Sys:27736",
           "kind": "event",
           "name": "EID 104 #27736"
@@ -3171,7 +3801,7 @@
           "CGObservable"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ws01.demo.local:Sysmon:20012",
           "kind": "event",
           "name": "ws01.demo.local:Sysmon:20012"
@@ -3183,10 +3813,22 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": ".claude/history.jsonl",
           "kind": "file",
           "name": ".claude/history.jsonl"
+        }
+      },
+      {
+        "id": "cg-77c0a6331210645650b85b7e",
+        "kinds": [
+          "CGFile"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": ".cursorrules",
+          "kind": "file",
+          "name": ".cursorrules"
         }
       },
       {
@@ -3195,7 +3837,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": ".github/workflows/ci.yml",
           "kind": "file",
           "name": ".github/workflows/ci.yml"
@@ -3207,7 +3849,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": ".mcp.json",
           "kind": "file",
           "name": ".mcp.json"
@@ -3219,10 +3861,34 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "active_scan.ndjson",
           "kind": "file",
           "name": "active_scan.ndjson"
+        }
+      },
+      {
+        "id": "cg-04f3727ea5b87e06fce6abb1",
+        "kinds": [
+          "CGFile"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "agentir_collect.json",
+          "kind": "file",
+          "name": "agentir_collect.json"
+        }
+      },
+      {
+        "id": "cg-90c73448e6c7a0598f71ea1a",
+        "kinds": [
+          "CGFile"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "agentir_reconcile.json",
+          "kind": "file",
+          "name": "agentir_reconcile.json"
         }
       },
       {
@@ -3231,7 +3897,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "agentir_report.json",
           "kind": "file",
           "name": "agentir_report.json"
@@ -3243,10 +3909,22 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "agenttap.sarif.json",
           "kind": "file",
           "name": "agenttap.sarif.json"
+        }
+      },
+      {
+        "id": "cg-dc68d5c2941e9af8c7a8bd87",
+        "kinds": [
+          "CGFile"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "agenttap_wire.ocsf.jsonl",
+          "kind": "file",
+          "name": "agenttap_wire.ocsf.jsonl"
         }
       },
       {
@@ -3255,7 +3933,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "app.js",
           "kind": "file",
           "name": "app.js"
@@ -3267,7 +3945,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "asar_drop.json",
           "kind": "file",
           "name": "asar_drop.json"
@@ -3279,7 +3957,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "bom_drop.whatever",
           "kind": "file",
           "name": "bom_drop.whatever"
@@ -3291,7 +3969,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "bundletrace_drop.json",
           "kind": "file",
           "name": "bundletrace_drop.json"
@@ -3303,7 +3981,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ci_audit.log",
           "kind": "file",
           "name": "ci_audit.log"
@@ -3315,7 +3993,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "cloud_drop.log",
           "kind": "file",
           "name": "cloud_drop.log"
@@ -3327,7 +4005,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "demo-app.bin",
           "kind": "file",
           "name": "demo-app.bin"
@@ -3339,7 +4017,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "grype_drop.json",
           "kind": "file",
           "name": "grype_drop.json"
@@ -3351,7 +4029,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "host_drop.jsonl",
           "kind": "file",
           "name": "host_drop.jsonl"
@@ -3363,7 +4041,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "hunt_drop.jsonl",
           "kind": "file",
           "name": "hunt_drop.jsonl"
@@ -3375,7 +4053,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ids_stream.log",
           "kind": "file",
           "name": "ids_stream.log"
@@ -3387,7 +4065,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "k8s_audit.jsonl",
           "kind": "file",
           "name": "k8s_audit.jsonl"
@@ -3399,7 +4077,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "mcpdiff_drop.json",
           "kind": "file",
           "name": "mcpdiff_drop.json"
@@ -3411,7 +4089,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "opengrep.sarif.json",
           "kind": "file",
           "name": "opengrep.sarif.json"
@@ -3423,7 +4101,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "osv_drop.json",
           "kind": "file",
           "name": "osv_drop.json"
@@ -3435,7 +4113,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "package-lock.json",
           "kind": "file",
           "name": "package-lock.json"
@@ -3447,7 +4125,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "sbom.spdx.json",
           "kind": "file",
           "name": "sbom.spdx.json"
@@ -3459,7 +4137,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "secrets_drop.json",
           "kind": "file",
           "name": "secrets_drop.json"
@@ -3471,7 +4149,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "security.evtx",
           "kind": "file",
           "name": "security.evtx"
@@ -3483,7 +4161,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "sysmon.evtx",
           "kind": "file",
           "name": "sysmon.evtx"
@@ -3495,7 +4173,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "system.evtx",
           "kind": "file",
           "name": "system.evtx"
@@ -3507,7 +4185,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "trivy_drop.json",
           "kind": "file",
           "name": "trivy_drop.json"
@@ -3519,7 +4197,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "yara_drop.txt",
           "kind": "file",
           "name": "yara_drop.txt"
@@ -3531,7 +4209,7 @@
           "CGFile"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "zeek_dns.log",
           "kind": "file",
           "name": "zeek_dns.log"
@@ -3543,7 +4221,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "02925b3e543810ca050e6bf23ef9fb2b3cb5563e4da306fc3090516e9d669285",
           "kind": "hash",
           "name": "sha256:02925b3e543810ca"
@@ -3555,7 +4233,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "0462f99000a2cfe87ad1424f7984452a9220b6a38b17585eec6fb468d4e0ea9d",
           "kind": "hash",
           "name": "sha256:0462f99000a2cfe8"
@@ -3567,7 +4245,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "04adf7c2204c7156fba3097c4e3e7386a6d6d234f50e7f0d16b9836d92ea28b7",
           "kind": "hash",
           "name": "sha256:04adf7c2204c7156"
@@ -3579,7 +4257,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "1022ae4c4fce6aaf3201b3c640c01306f671a2593df24e923f539d958da76dce",
           "kind": "hash",
           "name": "sha256:1022ae4c4fce6aaf"
@@ -3591,10 +4269,22 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "47d2f6de2268fff14986e34039c8c5ed4ad26f8091fefe7f46679ce584c88b8d",
           "kind": "hash",
           "name": "sha256:47d2f6de2268fff1"
+        }
+      },
+      {
+        "id": "cg-78ce62734d97fe009c55705b",
+        "kinds": [
+          "CGHash"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "4df9267f2fd35dfe95faaf408030a412909954fcff03fd26ded60517ae8ac139",
+          "kind": "hash",
+          "name": "sha256:4df9267f2fd35dfe"
         }
       },
       {
@@ -3603,7 +4293,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "512f23eae842c8a138dcffc74410a7f92a89654b6c5fc6f35ac60b7a2632fc38",
           "kind": "hash",
           "name": "sha256:512f23eae842c8a1"
@@ -3615,7 +4305,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b",
           "kind": "hash",
           "name": "sha256:52c75a54cf47fdea"
@@ -3627,7 +4317,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "54d88c98c25f88e21824ec4c7a557be87f81bf5abd26230e47d671c5dfd7603d",
           "kind": "hash",
           "name": "sha256:54d88c98c25f88e2"
@@ -3639,7 +4329,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "59c7830a06831a608765c2e26009344dd06102abb32dafc63cb090172367c9a6",
           "kind": "hash",
           "name": "sha256:59c7830a06831a60"
@@ -3651,7 +4341,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "5ea10b28ef0d8c2b0e1f20213d5c2b6bf5464c9b48cf6a77641709aae8416ced",
           "kind": "hash",
           "name": "sha256:5ea10b28ef0d8c2b"
@@ -3663,7 +4353,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "60340501195df327c80b15c0c075a47db4ad06ca1fcafd48df6f68ee7d5cd9c6",
           "kind": "hash",
           "name": "sha256:60340501195df327"
@@ -3675,7 +4365,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "6094d2dd66d12d810cc2252eb0012689aa9c8b305e9987560eeeb4dce9b92c5d",
           "kind": "hash",
           "name": "sha256:6094d2dd66d12d81"
@@ -3687,7 +4377,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "75c29ed8b63bd64c86fe4175e96acae66349a0331bf300f6e82fa3976dbf8345",
           "kind": "hash",
           "name": "sha256:75c29ed8b63bd64c"
@@ -3699,7 +4389,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "78eeeaa9ffc1380177a76af323ebefdb1532752df9ad94743d8d70cc5dbc8ea8",
           "kind": "hash",
           "name": "sha256:78eeeaa9ffc13801"
@@ -3711,7 +4401,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "8a38c4f04762e9a524b66095428a88382a46b43b3107d511d254263cefdc2bf7",
           "kind": "hash",
           "name": "sha256:8a38c4f04762e9a5"
@@ -3723,7 +4413,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "900ec5eb260283fb32bb8d3e8b313c9406d1f587b2b171a55c90562b3ad575ea",
           "kind": "hash",
           "name": "sha256:900ec5eb260283fb"
@@ -3735,7 +4425,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "96df79530fb90777157bb77f9a37d45c759dbdfdaf14fc8c4a074237e9f5a8c5",
           "kind": "hash",
           "name": "sha256:96df79530fb90777"
@@ -3747,10 +4437,22 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "9bb9daa1ec5557d10fce97519356dda47a1ff4db54e0bbf1f91f82d665cdb188",
           "kind": "hash",
           "name": "sha256:9bb9daa1ec5557d1"
+        }
+      },
+      {
+        "id": "cg-edec4f51e874a4816da83afe",
+        "kinds": [
+          "CGHash"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "a14159f973299af0fd1cd797bcbbee829dfbd5e3ee99e96ed3d688423a21a004",
+          "kind": "hash",
+          "name": "sha256:a14159f973299af0"
         }
       },
       {
@@ -3759,7 +4461,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ab5589ae1b4463800fe34af8b3b38cf9f33fe3f97eddab1edb62f341e3269862",
           "kind": "hash",
           "name": "sha256:ab5589ae1b446380"
@@ -3771,7 +4473,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "aba5cfc7fb7f8062a0e186c5111cd4b480d7081e85b80bae3e4d9aa06cff7933",
           "kind": "hash",
           "name": "sha256:aba5cfc7fb7f8062"
@@ -3783,7 +4485,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "adaf1b6e91ccb6081dff5dbe6bbda7857ea445aa23c89067244cd2c85015fb32",
           "kind": "hash",
           "name": "sha256:adaf1b6e91ccb608"
@@ -3795,7 +4497,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "afeefb79408b435d9c3f1a1b472f49fe48bbad3fe1a3743ceb241a63d8ddabb6",
           "kind": "hash",
           "name": "sha256:afeefb79408b435d"
@@ -3807,22 +4509,10 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe",
           "kind": "hash",
           "name": "b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe"
-        }
-      },
-      {
-        "id": "cg-ec1d1651e3cd871454ce8fa7",
-        "kinds": [
-          "CGHash"
-        ],
-        "properties": {
-          "case_name": "demo-v0130",
-          "entity_key": "b8894bddd529ef49adc38f5e8f9cd8afec32b9ff3648bc2640f31cab8cec0dc3",
-          "kind": "hash",
-          "name": "sha256:b8894bddd529ef49"
         }
       },
       {
@@ -3831,7 +4521,7 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "c25ade34f7b9817e1bc264ab96c84a8262320b3b9aaccc3e6d55cbef65a78cbf",
           "kind": "hash",
           "name": "sha256:c25ade34f7b9817e"
@@ -3843,10 +4533,34 @@
           "CGHash"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "c746299ee55b048e9976d1589d971acb3516d48d5696d1e88de52454e6c7e50d",
           "kind": "hash",
           "name": "sha256:c746299ee55b048e"
+        }
+      },
+      {
+        "id": "cg-51328a0e9b6e32656c3b7328",
+        "kinds": [
+          "CGHash"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "c74a0e64ded9cfb59e24e939642b5cc3d1d30010fa610f425c0278e74d0611db",
+          "kind": "hash",
+          "name": "sha256:c74a0e64ded9cfb5"
+        }
+      },
+      {
+        "id": "cg-1936ccebad641562ed3384e9",
+        "kinds": [
+          "CGHash"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "ccb82b364b02566ae4141aed7147a96f86dc5acbd32ac508746b724314edd3fb",
+          "kind": "hash",
+          "name": "sha256:ccb82b364b02566a"
         }
       },
       {
@@ -3855,7 +4569,7 @@
           "CGHost"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "aws:111122223333:us-east-1",
           "kind": "host",
           "name": "aws:111122223333:us-east-1"
@@ -3867,7 +4581,7 @@
           "CGHost"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "k8s:cluster",
           "kind": "host",
           "name": "k8s:cluster"
@@ -3879,7 +4593,7 @@
           "CGHost"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "k8s:prod",
           "kind": "host",
           "name": "k8s:prod"
@@ -3891,7 +4605,7 @@
           "CGHost"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "ws01.demo.local",
           "kind": "host",
           "name": "ws01.demo.local"
@@ -3903,10 +4617,22 @@
           "CGIPAddress"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "10.0.0.5",
           "kind": "ip",
           "name": "10.0.0.5"
+        }
+      },
+      {
+        "id": "cg-1aa4f9e042b564ab6ab6b130",
+        "kinds": [
+          "CGIPAddress"
+        ],
+        "properties": {
+          "case_name": "demo-v0140",
+          "entity_key": "169.254.169.254",
+          "kind": "ip",
+          "name": "169.254.169.254"
         }
       },
       {
@@ -3915,7 +4641,7 @@
           "CGIPAddress"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "203.0.113.42",
           "kind": "ip",
           "name": "203.0.113.42"
@@ -3927,7 +4653,7 @@
           "CGPackage"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "pkg:npm/demo-app@1.0.0",
           "kind": "package",
           "name": "demo-app@1.0.0"
@@ -3939,7 +4665,7 @@
           "CGPackage"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "pkg:npm/hono@4.0.0",
           "kind": "package",
           "name": "pkg:npm/hono@4.0.0"
@@ -3951,7 +4677,7 @@
           "CGProcess"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "c:\\programdata\\demo\\ppldump.exe",
           "kind": "process",
           "name": "c:\\programdata\\demo\\ppldump.exe"
@@ -3963,7 +4689,7 @@
           "CGProcess"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "demo-app.bin",
           "kind": "process",
           "name": "demo-app.bin"
@@ -3975,7 +4701,7 @@
           "CGSecretFP"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "20481ce89c2f",
           "kind": "secret_fp",
           "name": "20481ce89c2f"
@@ -3987,7 +4713,7 @@
           "CGUser"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "analyst",
           "kind": "user",
           "name": "analyst"
@@ -3999,7 +4725,7 @@
           "CGUser"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "arn:aws:iam::111122223333:user/demo-ops",
           "kind": "user",
           "name": "arn:aws:iam::111122223333:user/demo-ops"
@@ -4011,7 +4737,7 @@
           "CGUser"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "demo\\svc-deploy",
           "kind": "user",
           "name": "demo\\svc-deploy"
@@ -4023,7 +4749,7 @@
           "CGUser"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": "svc-deploy",
           "kind": "user",
           "name": "svc-deploy"
@@ -4035,10 +4761,55 @@
           "CGWorkflow"
         ],
         "properties": {
-          "case_name": "demo-v0130",
+          "case_name": "demo-v0140",
           "entity_key": ".github/workflows/ci.yml",
           "kind": "workflow",
           "name": ".github/workflows/ci.yml"
+        }
+      },
+      {
+        "id": "cg-2ce11601cf23a9520ab10d71",
+        "kinds": [
+          "CGFinding"
+        ],
+        "properties": {
+          "anchor_ref": "agentir-collect:1:AGENTIR-RULES-BACKDOOR-001",
+          "collector": "agentir-case",
+          "evidence_sha256": "c74a0e64ded9cfb59e24e939642b5cc3d1d30010fa610f425c0278e74d0611db",
+          "name": "AGENTIR-RULES-BACKDOOR-001 Hidden Unicode Tag Payload in Workspace AI Rules",
+          "rule_id": "AGENTIR-RULES-BACKDOOR-001",
+          "severity": "CRITICAL",
+          "source_path": ".cursorrules"
+        }
+      },
+      {
+        "id": "cg-c2a27f35565b14bff8a65a2e",
+        "kinds": [
+          "CGFinding"
+        ],
+        "properties": {
+          "anchor_ref": "agentir-reconcile:1:RECON-WIRE-SSRF-001:fetch_url",
+          "collector": "agentir-case",
+          "evidence_sha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b",
+          "name": "RECON-WIRE-SSRF-001 Wire SSRF / metadata attempt (fetch_url)",
+          "rule_id": "RECON-WIRE-SSRF-001",
+          "severity": "CRITICAL",
+          "source_path": ".mcp.json"
+        }
+      },
+      {
+        "id": "cg-427505b447a89ec4c8852882",
+        "kinds": [
+          "CGFinding"
+        ],
+        "properties": {
+          "anchor_ref": "agentir-reconcile:2:RECON-WIRE-UNICODE-001:read_docs",
+          "collector": "agentir-case",
+          "evidence_sha256": "a14159f973299af0fd1cd797bcbbee829dfbd5e3ee99e96ed3d688423a21a004",
+          "name": "RECON-WIRE-UNICODE-001 Wire hidden Unicode smuggling (read_docs)",
+          "rule_id": "RECON-WIRE-UNICODE-001",
+          "severity": "CRITICAL",
+          "source_path": ".cursorrules"
         }
       },
       {
@@ -4069,6 +4840,36 @@
           "rule_id": "SARIF-AGENTTAP-SCAN-SEC-001",
           "severity": "CRITICAL",
           "source_path": ".mcp.json"
+        }
+      },
+      {
+        "id": "cg-ab2325c4215deb0776e11138",
+        "kinds": [
+          "CGFinding"
+        ],
+        "properties": {
+          "anchor_ref": "ocsf:line:1:MCP-ARG-SSRF-001",
+          "collector": "ocsf-jsonl",
+          "evidence_sha256": "4df9267f2fd35dfe95faaf408030a412909954fcff03fd26ded60517ae8ac139",
+          "name": "MCP-ARG-SSRF-001 SSRF argument blocked",
+          "rule_id": "MCP-ARG-SSRF-001",
+          "severity": "CRITICAL",
+          "source_path": "agenttap_wire.ocsf.jsonl"
+        }
+      },
+      {
+        "id": "cg-ff45dca01517dc045ef5673a",
+        "kinds": [
+          "CGFinding"
+        ],
+        "properties": {
+          "anchor_ref": "ocsf:line:2:MCP-RESP-UNI-001",
+          "collector": "ocsf-jsonl",
+          "evidence_sha256": "4df9267f2fd35dfe95faaf408030a412909954fcff03fd26ded60517ae8ac139",
+          "name": "MCP-RESP-UNI-001 Hidden Unicode Tag stripped",
+          "rule_id": "MCP-RESP-UNI-001",
+          "severity": "CRITICAL",
+          "source_path": "agenttap_wire.ocsf.jsonl"
         }
       },
       {
@@ -4192,6 +4993,21 @@
         }
       },
       {
+        "id": "cg-05416bb01ccc32a7846dc88c",
+        "kinds": [
+          "CGFinding"
+        ],
+        "properties": {
+          "anchor_ref": "mcp-diff:2:MCP-DIFF-011:bridge",
+          "collector": "mcp-diff",
+          "evidence_sha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b",
+          "name": "MCP-DIFF-011 MCP Endpoint Targets Cloud Metadata, Internal SSRF Host, or Dangerous Scheme",
+          "rule_id": "MCP-DIFF-011",
+          "severity": "CRITICAL",
+          "source_path": ".mcp.json"
+        }
+      },
+      {
         "id": "cg-f2ebccf342631442d904ed19",
         "kinds": [
           "CGFinding"
@@ -4309,6 +5125,36 @@
           "rule_id": "CORR-018",
           "severity": "CRITICAL",
           "source_path": "k8s_audit.jsonl"
+        }
+      },
+      {
+        "id": "cg-9e6d04b9ba64ac3d7795f2d7",
+        "kinds": [
+          "CGCorrelation"
+        ],
+        "properties": {
+          "anchor_ref": "corr:CORR-020:facts=[17c3a1c73f,3f5334dbc3,b341410eab,cb64032453,f1f15fb668]",
+          "collector": "correlate",
+          "evidence_sha256": "c74a0e64ded9cfb59e24e939642b5cc3d1d30010fa610f425c0278e74d0611db",
+          "name": "CORR-020 Workspace AI rules backdoor or Unicode smuggling paired with runtime MCP violation",
+          "rule_id": "CORR-020",
+          "severity": "CRITICAL",
+          "source_path": ".cursorrules"
+        }
+      },
+      {
+        "id": "cg-fa77591830ce83c98c3ce890",
+        "kinds": [
+          "CGCorrelation"
+        ],
+        "properties": {
+          "anchor_ref": "corr:CORR-021:facts=[2017726351,2fc5230df2,36107a5f97,3f5334dbc3,7ac71828b5,9583445c8d,997026f4ff,a432e395f9,+3]",
+          "collector": "correlate",
+          "evidence_sha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b",
+          "name": "CORR-021 MCP SSRF or cloud IMDS endpoint paired with runtime wire or cloud telemetry",
+          "rule_id": "CORR-021",
+          "severity": "CRITICAL",
+          "source_path": ".mcp.json"
         }
       },
       {
@@ -4567,18 +5413,33 @@
         }
       },
       {
-        "id": "cg-b15ea91749d0ce5e03168902",
+        "id": "cg-ab6fb687a217c4225abee93b",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-003:facts=[4dc6577a1f,576485413c,5b2470e537,8fa42becd4]",
+          "anchor_ref": "corr:CORR-003:facts=[17c3a1c73f,4dc6577a1f,576485413c,5b2470e537,8fa42becd4]",
           "collector": "correlate",
           "evidence_sha256": "5ea10b28ef0d8c2b0e1f20213d5c2b6bf5464c9b48cf6a77641709aae8416ced",
           "name": "CORR-003 CI supply-chain exposure amplified by reachable credential fingerprints",
           "rule_id": "CORR-003",
           "severity": "HIGH",
           "source_path": ".github/workflows/ci.yml"
+        }
+      },
+      {
+        "id": "cg-0eef0518da28c8af03c19505",
+        "kinds": [
+          "CGCorrelation"
+        ],
+        "properties": {
+          "anchor_ref": "corr:CORR-005:fact=b341410eab:ip=169.254.169.254",
+          "collector": "correlate",
+          "evidence_sha256": "4df9267f2fd35dfe95faaf408030a412909954fcff03fd26ded60517ae8ac139",
+          "name": "CORR-005 Host telemetry alert correlated with captured PCAP domain or IP (169.254.169.254)",
+          "rule_id": "CORR-005",
+          "severity": "HIGH",
+          "source_path": "agenttap_wire.ocsf.jsonl"
         }
       },
       {
@@ -4777,12 +5638,12 @@
         }
       },
       {
-        "id": "cg-73becd1125dd582f5c726c21",
+        "id": "cg-e03b9fd3bead5c28157bb70c",
         "kinds": [
           "CGCorrelation"
         ],
         "properties": {
-          "anchor_ref": "corr:CORR-006:facts=[8fa42becd4,9fcd52f36a]",
+          "anchor_ref": "corr:CORR-006:facts=[17c3a1c73f,8fa42becd4,997026f4ff,9fcd52f36a]",
           "collector": "correlate",
           "evidence_sha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b",
           "name": "CORR-006 MCP configuration or tool drift paired with local agent credentials",

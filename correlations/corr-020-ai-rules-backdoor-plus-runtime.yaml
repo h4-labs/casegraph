@@ -1,0 +1,16 @@
+id: CORR-020
+title: Workspace AI rules backdoor or Unicode smuggling paired with runtime MCP violation
+severity: CRITICAL
+kind: co_occurrence
+primary_rule_prefixes:
+  - AGENTIR-RULES-BACKDOOR-
+  - AGENTIR-UNICODE-
+  - MCP-AUDIT-007
+  - MCP-DIFF-005
+secondary_rule_prefixes:
+  - MCP-ARG-SSRF-
+  - MCP-RESP-UNI-
+  - MCP-ARG-SQL-
+  - MCP-ARG-FLAG-
+  - RECON-WIRE-
+description: Workspace AI rules backdoor or hidden Unicode/prompt smuggling co-occurs with runtime MCP proxy wire violations or wire-to-endpoint reconciliation discrepancies.

@@ -10,6 +10,7 @@ skills:
   - gitleaks
 parsers:
   - agentir-leakcheck
+  - agentir-case
   - mcp-diff
   - ocsf-jsonl
   - secretscan

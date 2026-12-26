@@ -21,6 +21,9 @@ var (
 	techAppProtocolWeb     = Technique{ID: "T1071.001", Name: "Application Layer Protocol: Web Protocols", Tactic: "Command and Control"}
 	techScripting          = Technique{ID: "T1059", Name: "Command and Scripting Interpreter", Tactic: "Execution"}
 	techExploitPublic      = Technique{ID: "T1190", Name: "Exploit Public-Facing Application", Tactic: "Initial Access"}
+	techCloudMetadata      = Technique{ID: "T1552.005", Name: "Unsecured Credentials: Cloud Instance Metadata API", Tactic: "Credential Access"}
+	techObfuscation        = Technique{ID: "T1027", Name: "Obfuscated Files or Information", Tactic: "Defense Evasion"}
+	techEventTriggered     = Technique{ID: "T1546", Name: "Event Triggered Execution", Tactic: "Persistence"}
 	reInlineAttackID       = regexp.MustCompile(`(?i)attack:(T\d{4}(?:\.\d{3})?)`)
 )
 
@@ -97,6 +100,27 @@ func MapFact(ruleID, title, detail string) []Technique {
 	case r == "CORR-019":
 		add(techSupplyChain)
 		add(techExploitPublic)
+	case r == "CORR-020":
+		add(techObfuscation)
+		add(techScripting)
+		add(techEventTriggered)
+	case r == "CORR-021":
+		add(techCloudMetadata)
+		add(techExploitPublic)
+	case strings.HasPrefix(r, "AGENTIR-RULES-BACKDOOR-"), strings.HasPrefix(r, "AGENTIR-HOOK-"):
+		add(techEventTriggered)
+		add(techScripting)
+		if strings.Contains(hay, "unicode") || strings.Contains(hay, "tag") || strings.Contains(hay, "bidi") || strings.Contains(hay, "invisible") {
+			add(techObfuscation)
+		}
+	case strings.HasPrefix(r, "AGENTIR-UNICODE-"):
+		add(techObfuscation)
+	case strings.HasPrefix(r, "RECON-WIRE-SSRF-"), strings.HasPrefix(r, "MCP-ARG-SSRF-"), r == "MCP-AUDIT-009", r == "MCP-DIFF-011":
+		add(techCloudMetadata)
+	case strings.HasPrefix(r, "RECON-WIRE-UNICODE-"), strings.HasPrefix(r, "MCP-RESP-UNI-"):
+		add(techObfuscation)
+	case strings.HasPrefix(r, "RECON-"):
+		add(techIndicatorRemoval)
 	case strings.HasPrefix(r, "BT-FUSE-CVE-"):
 		add(techExploitPublic)
 		add(techRuntimeHijack)
@@ -200,10 +224,13 @@ func MapFact(ruleID, title, detail string) []Technique {
 		}
 	case strings.HasPrefix(r, "SIGN-"):
 		add(Technique{ID: "T1553.002", Name: "Subvert Trust Controls: Code Signing", Tactic: "Defense Evasion"})
-	case strings.HasPrefix(r, "MCP-DIFF-"):
+	case strings.HasPrefix(r, "MCP-DIFF-"), strings.HasPrefix(r, "MCP-AUDIT-"):
 		add(techSupplyChain)
 		if strings.Contains(hay, "injection") || strings.Contains(hay, "shell") || strings.Contains(hay, "exec") {
 			add(techScripting)
+		}
+		if strings.Contains(hay, "unicode") || strings.Contains(hay, "bidi") || strings.Contains(hay, "hidden") || strings.Contains(hay, "tag-plane") {
+			add(techObfuscation)
 		}
 	case r == "NET-DNS":
 		add(techAppProtocolDNS)

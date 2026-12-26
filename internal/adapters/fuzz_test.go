@@ -9,6 +9,8 @@ func FuzzAdapters(f *testing.F) {
 	f.Add("tshark-tsv", []byte("1\t1.0\t10.0.0.1\t1.1.1.1\t\t\texample.com\t\t\t\n"))
 	f.Add("casegraph-jsonl", []byte(`{"type":"fact","title":"x","source_path":"a","anchor_ref":"line:1"}`))
 	f.Add("agentir-leakcheck", []byte(`{"exposures":[]}`))
+	f.Add("agentir-case", []byte(`{"recordsTotal":1,"findings":[{"ruleId":"AGENTIR-RULES-BACKDOOR-001","severity":"CRITICAL","agent":"cursor","file":".cursorrules","title":"t","detail":"d"}]}`))
+	f.Add("agentir-case", []byte(`{"wireEventsTotal":2,"discrepancies":[{"ruleId":"RECON-WIRE-SSRF-001","wireRuleId":"MCP-ARG-SSRF-001","severity":"CRITICAL","toolName":"fetch","detail":"http://169.254.169.254/latest/meta-data"}]}`))
 	f.Add("asar-census", []byte(`{"target":"a","findings":[]}`))
 	f.Add("mcp-diff", []byte(`{"findings":[]}`))
 	f.Add("yara", []byte("R1 [severity=\"HIGH\"] a.bin\n0x4:$a: foo\n"))
@@ -29,7 +31,7 @@ func FuzzAdapters(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, parserID string, data []byte) {
 		switch parserID {
-		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "bundletrace-json", "mcp-diff", "yara", "ocsf-jsonl", "sarif", "suricata-eve", "zeek-jsonl", "trivy-json", "grype-json", "cyclonedx-json", "spdx-json", "cloudtrail-json", "k8s-audit-jsonl", "nuclei-jsonl", "osv-json", "velociraptor-jsonl":
+		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "agentir-case", "asar-census", "bundletrace-json", "mcp-diff", "yara", "ocsf-jsonl", "sarif", "suricata-eve", "zeek-jsonl", "trivy-json", "grype-json", "cyclonedx-json", "spdx-json", "cloudtrail-json", "k8s-audit-jsonl", "nuclei-jsonl", "osv-json", "velociraptor-jsonl":
 			_, _ = Parse(parserID, data, ParseContext{TargetPath: "fuzz"})
 		}
 	})

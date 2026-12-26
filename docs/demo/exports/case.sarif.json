@@ -4,6 +4,66 @@
     {
       "results": [
         {
+          "ruleId": "AGENTIR-RULES-BACKDOOR-001",
+          "level": "error",
+          "message": {
+            "text": "Hidden Unicode Tag Payload in Workspace AI Rules (anchor=agentir-collect:1:AGENTIR-RULES-BACKDOOR-001, sha256=c74a0e64ded9) [CWE-77] invisible Unicode tag-plane directive detected in .cursorrules | remediation=Inspect and strip hidden Unicode control characters from .cursorrules."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursorrules"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "agentir-collect:1:AGENTIR-RULES-BACKDOOR-001",
+            "evidenceSha256": "c74a0e64ded9cfb59e24e939642b5cc3d1d30010fa610f425c0278e74d0611db"
+          }
+        },
+        {
+          "ruleId": "RECON-WIRE-SSRF-001",
+          "level": "error",
+          "message": {
+            "text": "Wire SSRF / metadata attempt (fetch_url) (anchor=agentir-reconcile:1:RECON-WIRE-SSRF-001:fetch_url, sha256=52c75a54cf47) wire SSRF attempt targeting http://169.254.169.254/latest/meta-data | wire_rule=MCP-ARG-SSRF-001 | tool=fetch_url"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".mcp.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "agentir-reconcile:1:RECON-WIRE-SSRF-001:fetch_url",
+            "evidenceSha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b"
+          }
+        },
+        {
+          "ruleId": "RECON-WIRE-UNICODE-001",
+          "level": "error",
+          "message": {
+            "text": "Wire hidden Unicode smuggling (read_docs) (anchor=agentir-reconcile:2:RECON-WIRE-UNICODE-001:read_docs, sha256=a14159f97329) hidden Unicode tag payload observed on wire and corroborated on endpoint | wire_rule=MCP-RESP-UNI-001 | tool=read_docs | endpoint_corroborated=true"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursorrules"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "agentir-reconcile:2:RECON-WIRE-UNICODE-001:read_docs",
+            "evidenceSha256": "a14159f973299af0fd1cd797bcbbee829dfbd5e3ee99e96ed3d688423a21a004"
+          }
+        },
+        {
           "ruleId": "AGENTIR-GITHUB_PAT",
           "level": "error",
           "message": {
@@ -41,6 +101,46 @@
           "partialFingerprints": {
             "anchorRef": "line:1:rule:SCAN-SEC-001",
             "evidenceSha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b"
+          }
+        },
+        {
+          "ruleId": "MCP-ARG-SSRF-001",
+          "level": "error",
+          "message": {
+            "text": "SSRF argument blocked (anchor=ocsf:line:1:MCP-ARG-SSRF-001, sha256=4df9267f2fd3) cloud metadata endpoint 169.254.169.254 blocked by agenttap proxy"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agenttap_wire.ocsf.jsonl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "ocsf:line:1:MCP-ARG-SSRF-001",
+            "evidenceSha256": "4df9267f2fd35dfe95faaf408030a412909954fcff03fd26ded60517ae8ac139"
+          }
+        },
+        {
+          "ruleId": "MCP-RESP-UNI-001",
+          "level": "error",
+          "message": {
+            "text": "Hidden Unicode Tag stripped (anchor=ocsf:line:2:MCP-RESP-UNI-001, sha256=4df9267f2fd3) invisible Unicode Tag-plane payload sanitized on MCP response"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agenttap_wire.ocsf.jsonl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "ocsf:line:2:MCP-RESP-UNI-001",
+            "evidenceSha256": "4df9267f2fd35dfe95faaf408030a412909954fcff03fd26ded60517ae8ac139"
           }
         },
         {
@@ -204,6 +304,26 @@
           }
         },
         {
+          "ruleId": "MCP-DIFF-011",
+          "level": "error",
+          "message": {
+            "text": "MCP Endpoint Targets Cloud Metadata, Internal SSRF Host, or Dangerous Scheme (anchor=mcp-diff:2:MCP-DIFF-011:bridge, sha256=52c75a54cf47) [CWE-918] cloud metadata or link-local IP 169.254.169.254 in MCP endpoint (before= after=http://169.254.169.254/latest/meta-data)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".mcp.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "mcp-diff:2:MCP-DIFF-011:bridge",
+            "evidenceSha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b"
+          }
+        },
+        {
           "ruleId": "OSV-CVE-2026-4242",
           "level": "error",
           "message": {
@@ -361,6 +481,46 @@
           "partialFingerprints": {
             "anchorRef": "corr:CORR-018:entity=ip:203.0.113.42:facts=[1c7037e179,2017726351,2fc5230df2,36107a5f97,4d1618b6ec,7ac71828b5,9583445c8d,a432e395f9,+3]",
             "evidenceSha256": "96df79530fb90777157bb77f9a37d45c759dbdfdaf14fc8c4a074237e9f5a8c5"
+          }
+        },
+        {
+          "ruleId": "CORR-020",
+          "level": "error",
+          "message": {
+            "text": "Workspace AI rules backdoor or Unicode smuggling paired with runtime MCP violation (anchor=corr:CORR-020:facts=[17c3a1c73f,3f5334dbc3,b341410eab,cb64032453,f1f15fb668], sha256=c74a0e64ded9) Workspace AI rules backdoor or hidden Unicode/prompt smuggling co-occurs with runtime MCP proxy wire violations or wire-to-endpoint reconciliation discrepancies. | primary=1 (17c3a1c73f) secondary=4 (3f5334dbc3,b341410eab,cb64032453,f1f15fb668)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".cursorrules"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "corr:CORR-020:facts=[17c3a1c73f,3f5334dbc3,b341410eab,cb64032453,f1f15fb668]",
+            "evidenceSha256": "c74a0e64ded9cfb59e24e939642b5cc3d1d30010fa610f425c0278e74d0611db"
+          }
+        },
+        {
+          "ruleId": "CORR-021",
+          "level": "error",
+          "message": {
+            "text": "MCP SSRF or cloud IMDS endpoint paired with runtime wire or cloud telemetry (anchor=corr:CORR-021:facts=[2017726351,2fc5230df2,36107a5f97,3f5334dbc3,7ac71828b5,9583445c8d,997026f4ff,a432e395f9,+3], sha256=52c75a54cf47) MCP config or registry endpoint targeting cloud IMDS, internal SSRF hosts, or dangerous schemes co-occurs with runtime wire SSRF blocks or cloud/network/Kubernetes audit alerts. | primary=1 (997026f4ff) secondary=10 (2017726351,2fc5230df2,36107a5f97,3f5334dbc3,7ac71828b5,9583445c8d,a432e395f9,b341410eab,+2)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".mcp.json"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "corr:CORR-021:facts=[2017726351,2fc5230df2,36107a5f97,3f5334dbc3,7ac71828b5,9583445c8d,997026f4ff,a432e395f9,+3]",
+            "evidenceSha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b"
           }
         },
         {
@@ -707,7 +867,7 @@
           "ruleId": "CORR-003",
           "level": "error",
           "message": {
-            "text": "CI supply-chain exposure amplified by reachable credential fingerprints (anchor=corr:CORR-003:facts=[4dc6577a1f,576485413c,5b2470e537,8fa42becd4], sha256=5ea10b28ef0d) The audited case contains both high-risk GitHub Actions workflow configurations and exposed credential fingerprints. | primary=2 (4dc6577a1f,576485413c) secondary=2 (5b2470e537,8fa42becd4)"
+            "text": "CI supply-chain exposure amplified by reachable credential fingerprints (anchor=corr:CORR-003:facts=[17c3a1c73f,4dc6577a1f,576485413c,5b2470e537,8fa42becd4], sha256=5ea10b28ef0d) The audited case contains both high-risk GitHub Actions workflow configurations and exposed credential fingerprints. | primary=2 (4dc6577a1f,576485413c) secondary=3 (17c3a1c73f,5b2470e537,8fa42becd4)"
           },
           "locations": [
             {
@@ -719,8 +879,28 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-003:facts=[4dc6577a1f,576485413c,5b2470e537,8fa42becd4]",
+            "anchorRef": "corr:CORR-003:facts=[17c3a1c73f,4dc6577a1f,576485413c,5b2470e537,8fa42becd4]",
             "evidenceSha256": "5ea10b28ef0d8c2b0e1f20213d5c2b6bf5464c9b48cf6a77641709aae8416ced"
+          }
+        },
+        {
+          "ruleId": "CORR-005",
+          "level": "error",
+          "message": {
+            "text": "Host telemetry alert correlated with captured PCAP domain or IP (169.254.169.254) (anchor=corr:CORR-005:fact=b341410eab:ip=169.254.169.254, sha256=4df9267f2fd3) A host-side alert references a domain name or IP address also observed inside a captured PCAP flow by TShark. | fact=b341410eab (ocsf-jsonl) matched ip:169.254.169.254"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "agenttap_wire.ocsf.jsonl"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "anchorRef": "corr:CORR-005:fact=b341410eab:ip=169.254.169.254",
+            "evidenceSha256": "4df9267f2fd35dfe95faaf408030a412909954fcff03fd26ded60517ae8ac139"
           }
         },
         {
@@ -987,7 +1167,7 @@
           "ruleId": "CORR-006",
           "level": "warning",
           "message": {
-            "text": "MCP configuration or tool drift paired with local agent credentials (anchor=corr:CORR-006:facts=[8fa42becd4,9fcd52f36a], sha256=52c75a54cf47) MCP server/tool drift (possible rug pull or endpoint change) co-occurs with exposed credentials inside local AI coding agent stores. | primary=1 (9fcd52f36a) secondary=1 (8fa42becd4)"
+            "text": "MCP configuration or tool drift paired with local agent credentials (anchor=corr:CORR-006:facts=[17c3a1c73f,8fa42becd4,997026f4ff,9fcd52f36a], sha256=52c75a54cf47) MCP server/tool drift (possible rug pull or endpoint change) co-occurs with exposed credentials inside local AI coding agent stores. | primary=2 (997026f4ff,9fcd52f36a) secondary=2 (17c3a1c73f,8fa42becd4)"
           },
           "locations": [
             {
@@ -999,7 +1179,7 @@
             }
           ],
           "partialFingerprints": {
-            "anchorRef": "corr:CORR-006:facts=[8fa42becd4,9fcd52f36a]",
+            "anchorRef": "corr:CORR-006:facts=[17c3a1c73f,8fa42becd4,997026f4ff,9fcd52f36a]",
             "evidenceSha256": "52c75a54cf47fdeabcf8fa9c0f52602998a6a8469f904b9ecfefbad6586c490b"
           }
         },
@@ -1181,6 +1361,19 @@
               }
             },
             {
+              "id": "AGENTIR-RULES-BACKDOOR-001",
+              "shortDescription": {
+                "text": "Hidden Unicode Tag Payload in Workspace AI Rules"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1546",
+                  "attack.t1059",
+                  "attack.t1027"
+                ]
+              }
+            },
+            {
               "id": "BT-CVE-001",
               "shortDescription": {
                 "text": "Known CVE in bundled hono"
@@ -1297,7 +1490,7 @@
             {
               "id": "CORR-005",
               "shortDescription": {
-                "text": "Host telemetry alert correlated with captured PCAP domain or IP (beacon.example)"
+                "text": "Host telemetry alert correlated with captured PCAP domain or IP (169.254.169.254)"
               },
               "properties": {
                 "tags": [
@@ -1472,6 +1665,31 @@
               }
             },
             {
+              "id": "CORR-020",
+              "shortDescription": {
+                "text": "Workspace AI rules backdoor or Unicode smuggling paired with runtime MCP violation"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1027",
+                  "attack.t1059",
+                  "attack.t1546"
+                ]
+              }
+            },
+            {
+              "id": "CORR-021",
+              "shortDescription": {
+                "text": "MCP SSRF or cloud IMDS endpoint paired with runtime wire or cloud telemetry"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1552.005",
+                  "attack.t1190"
+                ]
+              }
+            },
+            {
               "id": "FUSE-001",
               "shortDescription": {
                 "text": "RunAsNode fuse enabled"
@@ -1574,6 +1792,17 @@
               }
             },
             {
+              "id": "MCP-ARG-SSRF-001",
+              "shortDescription": {
+                "text": "SSRF argument blocked"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1552.005"
+                ]
+              }
+            },
+            {
               "id": "MCP-DIFF-001",
               "shortDescription": {
                 "text": "Tool description modified after pin"
@@ -1581,6 +1810,28 @@
               "properties": {
                 "tags": [
                   "attack.t1195.002"
+                ]
+              }
+            },
+            {
+              "id": "MCP-DIFF-011",
+              "shortDescription": {
+                "text": "MCP Endpoint Targets Cloud Metadata, Internal SSRF Host, or Dangerous Scheme"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1552.005"
+                ]
+              }
+            },
+            {
+              "id": "MCP-RESP-UNI-001",
+              "shortDescription": {
+                "text": "Hidden Unicode Tag stripped"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1027"
                 ]
               }
             },
@@ -1604,6 +1855,28 @@
                 "tags": [
                   "attack.t1195.002",
                   "attack.t1190"
+                ]
+              }
+            },
+            {
+              "id": "RECON-WIRE-SSRF-001",
+              "shortDescription": {
+                "text": "Wire SSRF / metadata attempt (fetch_url)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1552.005"
+                ]
+              }
+            },
+            {
+              "id": "RECON-WIRE-UNICODE-001",
+              "shortDescription": {
+                "text": "Wire hidden Unicode smuggling (read_docs)"
+              },
+              "properties": {
+                "tags": [
+                  "attack.t1027"
                 ]
               }
             },
@@ -1730,7 +2003,7 @@
               }
             }
           ],
-          "version": "0.13.0"
+          "version": "0.14.0"
         }
       }
     }

@@ -61,10 +61,10 @@ func TestAdapters_P1PrecisionFixes(t *testing.T) {
 	}
 
 	// 6. mcp-diff adapter must not emit reverse-DNS server name as domain node.
-	if d := extractMCPDomain("io.github.owner/pkg", "npx -y pkg"); d != "" {
+	if d := extractMCPHost("io.github.owner/pkg", "npx -y pkg"); d != "" {
 		t.Fatalf("expected empty domain for reverse-DNS MCP name, got %q", d)
 	}
-	if d := extractMCPDomain("io.github.owner/pkg", "streamable-http https://api.example.com/mcp"); d != "api.example.com" {
+	if d := extractMCPHost("io.github.owner/pkg", "streamable-http https://api.example.com/mcp"); d != "api.example.com" {
 		t.Fatalf("expected api.example.com from URL, got %q", d)
 	}
 

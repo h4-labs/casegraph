@@ -1,6 +1,6 @@
-# Skipped 2 non-routable/private IP observable(s) to avoid internal false-positive noise.
-title: Casegraph Observed File Hashes - demo-v0130
-id: 1c5c3c35-5e86-5f49-a078-34e0fe3a4dc9
+# Skipped 3 non-routable/private IP observable(s) to avoid internal false-positive noise.
+title: Casegraph Observed File Hashes - demo-v0140
+id: 0f4fc789-975b-5360-9074-08fcfe38d6cc
 status: experimental
 description: Detects process creation referencing SHA-256 hashes tied to non-informational casegraph findings.
 author: casegraph
@@ -19,8 +19,8 @@ falsepositives:
     - Legitimate software sharing a hash if an input file was benign
 level: high
 ---
-title: Casegraph Observed Domains - demo-v0130
-id: 7f4b97a5-dbd2-582a-827f-43ab69ec6d54
+title: Casegraph Observed Domains - demo-v0140
+id: dcb2e78d-0dad-5e6c-90da-f29bac7be465
 status: experimental
 description: Detects DNS queries matching exact or subdomain observables linked to non-informational casegraph findings.
 author: casegraph
@@ -43,8 +43,8 @@ falsepositives:
     - Shared CDN or test domains observed during authorized assessments
 level: high
 ---
-title: Casegraph Observed Process Images - demo-v0130
-id: 5f0909d4-f8f4-51c0-a17f-099b3e220ce9
+title: Casegraph Observed Process Images - demo-v0140
+id: ac97d7ef-12c2-575d-98ee-0bef4122dd8d
 status: experimental
 description: Detects execution of process image names linked to non-informational casegraph findings.
 author: casegraph

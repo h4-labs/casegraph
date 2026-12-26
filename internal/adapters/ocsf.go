@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/url"
 	"strings"
 
@@ -37,6 +38,7 @@ type ocsfEvent struct {
 		Severity    string `json:"severity"`
 		Message     string `json:"message"`
 		Title       string `json:"title"`
+		Detail      string `json:"detail"`
 		Fingerprint string `json:"fingerprint"`
 	} `json:"violations"`
 	SigmaMatches []struct {
@@ -78,9 +80,13 @@ func ParseOCSFJSONL(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 		}
 		if ev.MCP != nil && ev.MCP.TargetURI != "" {
 			if u, err := url.Parse(ev.MCP.TargetURI); err == nil && u.Hostname() != "" {
-				dom := strings.ToLower(u.Hostname())
-				delta.Nodes = append(delta.Nodes, store.Node{Kind: "domain", Key: dom, Label: dom})
-				links = append(links, store.NodeRef{Kind: "domain", Key: dom, Role: "target"})
+				host := strings.ToLower(u.Hostname())
+				kind := "domain"
+				if net.ParseIP(host) != nil {
+					kind = "ip"
+				}
+				delta.Nodes = append(delta.Nodes, store.Node{Kind: kind, Key: host, Label: host})
+				links = append(links, store.NodeRef{Kind: kind, Key: host, Role: "target"})
 			}
 		}
 
@@ -123,7 +129,7 @@ func ParseOCSFJSONL(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 				}
 			}
 			addFact(firstNonEmpty(v.RuleID, "OCSF-VIOLATION"), firstNonEmpty(v.Severity, ev.Severity, "HIGH"),
-				firstNonEmpty(v.Message, v.Title, ev.Message, v.RuleID), ev.Message, anchor, extra...)
+				firstNonEmpty(v.Title, v.Message, ev.Message, v.RuleID), firstNonEmpty(v.Detail, v.Message, ev.Message), anchor, extra...)
 		}
 		for _, sm := range ev.SigmaMatches {
 			addFact("SIGMA-"+strings.ToUpper(firstNonEmpty(sm.ID, "MATCH")), firstNonEmpty(sm.Level, ev.Severity, "HIGH"),

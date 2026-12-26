@@ -277,4 +277,62 @@ func TestElectronCORR015AndCORR017Granularity(t *testing.T) {
 	if !gotGrype["CORR-019"] {
 		t.Fatalf("expected CORR-019 for GRYPE + SPDX SBOM-COMP, got %v", gotGrype)
 	}
+
+	// CORR-020: workspace AI rules backdoor / Unicode smuggling + runtime MCP wire violation
+	aiRulesSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 50, SkillID: "agentir-case", RuleID: "AGENTIR-RULES-BACKDOOR-001", Severity: "CRITICAL", SourcePath: ".cursorrules", EvidenceSHA256: sha, AnchorRef: "agentir-collect:1:AGENTIR-RULES-BACKDOOR-001"},
+			{ID: 51, SkillID: "ocsf-jsonl", RuleID: "MCP-RESP-UNI-001", Severity: "CRITICAL", SourcePath: "agenttap.ocsf.jsonl", EvidenceSHA256: sha, AnchorRef: "ocsf:line:1:MCP-RESP-UNI-001"},
+		},
+	}
+	gotAIRules := map[string]bool{}
+	for _, f := range Evaluate(aiRulesSnap, rules, nil).Facts {
+		gotAIRules[f.RuleID] = true
+	}
+	if !gotAIRules["CORR-020"] || gotAIRules["CORR-021"] {
+		t.Fatalf("expected CORR-020 only, got %v", gotAIRules)
+	}
+
+	// CORR-021: MCP SSRF/IMDS config finding + runtime wire SSRF / cloud telemetry
+	ssrfSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 60, SkillID: "mcp-diff", RuleID: "MCP-AUDIT-009", Severity: "CRITICAL", SourcePath: ".cursor/mcp.json", EvidenceSHA256: sha, AnchorRef: "mcp-diff:1:MCP-AUDIT-009:bridge"},
+			{ID: 61, SkillID: "ocsf-jsonl", RuleID: "MCP-ARG-SSRF-001", Severity: "CRITICAL", SourcePath: "agenttap.ocsf.jsonl", EvidenceSHA256: sha, AnchorRef: "ocsf:line:2:MCP-ARG-SSRF-001"},
+		},
+	}
+	gotSSRF := map[string]bool{}
+	for _, f := range Evaluate(ssrfSnap, rules, nil).Facts {
+		gotSSRF[f.RuleID] = true
+	}
+	if !gotSSRF["CORR-021"] || gotSSRF["CORR-020"] {
+		t.Fatalf("expected CORR-021 only, got %v", gotSSRF)
+	}
+
+	// Upgraded CORR-006 fires on MCP-AUDIT-* + AGENTIR-*
+	auditSecretSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 70, SkillID: "mcp-diff", RuleID: "MCP-AUDIT-009", Severity: "CRITICAL", SourcePath: ".mcp.json", EvidenceSHA256: sha, AnchorRef: "mcp-diff:1"},
+			{ID: 71, SkillID: "agentir-leakcheck", RuleID: "AGENTIR-GITHUB_PAT", Severity: "HIGH", SourcePath: "history.jsonl", EvidenceSHA256: sha, AnchorRef: "layer:LIVE_TEXT"},
+		},
+	}
+	got006 := map[string]bool{}
+	for _, f := range Evaluate(auditSecretSnap, rules, nil).Facts {
+		got006[f.RuleID] = true
+	}
+	if !got006["CORR-006"] {
+		t.Fatalf("expected upgraded CORR-006 to fire on MCP-AUDIT-* + AGENTIR-*, got %v", got006)
+	}
+
+	// Single-sided inputs must NOT trigger CORR-020 or CORR-021.
+	singleSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 80, SkillID: "agentir-case", RuleID: "AGENTIR-RULES-BACKDOOR-001", Severity: "CRITICAL", SourcePath: ".cursorrules", EvidenceSHA256: sha, AnchorRef: "a"},
+			{ID: 81, SkillID: "mcp-diff", RuleID: "MCP-AUDIT-009", Severity: "CRITICAL", SourcePath: ".mcp.json", EvidenceSHA256: sha, AnchorRef: "b"},
+		},
+	}
+	for _, f := range Evaluate(singleSnap, rules, nil).Facts {
+		if f.RuleID == "CORR-020" || f.RuleID == "CORR-021" {
+			t.Fatalf("%s must not fire on single-sided input: %+v", f.RuleID, f)
+		}
+	}
 }

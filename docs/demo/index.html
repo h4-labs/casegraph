@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
-<title>casegraph report — demo-v0130</title>
+<title>casegraph report — demo-v0140</title>
 <style>
   :root { color-scheme:dark; --bg:#0b0d12; --card:#131722; --alt:#191f2e; --border:#273043; --text:#e5e9f2; --muted:#93a0b8; --accent:#58a6ff; --crit:#f85149; --high:#f0883e; --med:#d29922; --low:#58a6ff; --info:#8b949e; --ok:#3fb950; }
   * { box-sizing:border-box; }
@@ -64,20 +64,20 @@
 <header>
   <div>
     <h1>casegraph</h1>
-    <div class="meta">case=demo-v0130 · target=demo_v0130.tar.gz · engine=v0.13.0</div>
+    <div class="meta">case=demo-v0140 · target=demo_v0140.tar.gz · engine=v0.14.0</div>
   </div>
   <div class="meta">Zero-CDN static report · CSP default-src 'none' · SHA-256 anchored facts</div>
 </header>
 
 <section class="hero">
   <div class="kpi collapse">
-    <span class="num">58 facts → 2 chains (95% collapsed)</span>
+    <span class="num">67 facts → 2 chains (96% collapsed)</span>
     <span class="lbl">Cross-tool noise reduction · 2 correlated multi-tool chain(s)</span>
   </div>
-  <div class="kpi"><span class="num">18 / 29</span><span class="lbl">Critical / High</span></div>
-  <div class="kpi"><span class="num">89</span><span class="lbl">Entities</span></div>
-  <div class="kpi"><span class="num">69</span><span class="lbl">Directed Edges</span></div>
-  <div class="kpi"><span class="num">26</span><span class="lbl">Evidence Files</span></div>
+  <div class="kpi"><span class="num">26 / 30</span><span class="lbl">Critical / High</span></div>
+  <div class="kpi"><span class="num">100</span><span class="lbl">Entities</span></div>
+  <div class="kpi"><span class="num">73</span><span class="lbl">Directed Edges</span></div>
+  <div class="kpi"><span class="num">29</span><span class="lbl">Evidence Files</span></div>
 </section>
 
 
@@ -90,9 +90,18 @@
     <tr>
       <td class="mono wrap">203.0.113.42</td>
       <td class="mono nw">ip</td>
-      <td class="mono nw">16 / 16</td>
+      <td class="mono nw">17 / 17</td>
       <td class="mono nw">1</td>
       <td class="mono">cloudtrail-json, k8s-audit-jsonl, nuclei-jsonl, suricata-eve</td>
+      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">beacon.example</td>
+      <td class="mono nw">domain</td>
+      <td class="mono nw">11 / 12</td>
+      <td class="mono nw">1</td>
+      <td class="mono">mcp-diff, nuclei-jsonl, suricata-eve</td>
       <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
     </tr>
   
@@ -106,11 +115,20 @@
     </tr>
   
     <tr>
-      <td class="mono wrap">beacon.example</td>
-      <td class="mono nw">domain</td>
-      <td class="mono nw">10 / 11</td>
+      <td class="mono wrap">svc-deploy</td>
+      <td class="mono nw">user</td>
+      <td class="mono nw">9 / 9</td>
       <td class="mono nw">1</td>
-      <td class="mono">mcp-diff, nuclei-jsonl, suricata-eve</td>
+      <td class="mono">hayabusa, k8s-audit-jsonl</td>
+      <td>Review linked evidence anchors and isolate affected resource.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">10.0.0.5</td>
+      <td class="mono nw">ip</td>
+      <td class="mono nw">9 / 9</td>
+      <td class="mono nw">1</td>
+      <td class="mono">suricata-eve</td>
       <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
     </tr>
   
@@ -133,6 +151,24 @@
     </tr>
   
     <tr>
+      <td class="mono wrap">169.254.169.254</td>
+      <td class="mono nw">ip</td>
+      <td class="mono nw">6 / 7</td>
+      <td class="mono nw">1</td>
+      <td class="mono">agentir-case, mcp-diff, ocsf-jsonl</td>
+      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">.mcp.json</td>
+      <td class="mono nw">file</td>
+      <td class="mono nw">5 / 5</td>
+      <td class="mono nw">1</td>
+      <td class="mono">agentir-case, sarif</td>
+      <td>Remediate vulnerability and rotate any secret referencing this file.</td>
+    </tr>
+  
+    <tr>
       <td class="mono wrap">b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe</td>
       <td class="mono nw">hash</td>
       <td class="mono nw">7 / 7</td>
@@ -141,52 +177,16 @@
       <td>Quarantine matching binary across endpoints and search SIEM/EDR by SHA-256.</td>
     </tr>
   
-    <tr>
-      <td class="mono wrap">svc-deploy</td>
-      <td class="mono nw">user</td>
-      <td class="mono nw">8 / 8</td>
-      <td class="mono nw">1</td>
-      <td class="mono">hayabusa, k8s-audit-jsonl</td>
-      <td>Review linked evidence anchors and isolate affected resource.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">10.0.0.5</td>
-      <td class="mono nw">ip</td>
-      <td class="mono nw">8 / 8</td>
-      <td class="mono nw">1</td>
-      <td class="mono">suricata-eve</td>
-      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">package-lock.json</td>
-      <td class="mono nw">file</td>
-      <td class="mono nw">9 / 9</td>
-      <td class="mono nw">1</td>
-      <td class="mono">grype-json, osv-json, trivy-json</td>
-      <td>Remediate vulnerability and rotate any secret referencing this file.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">20481ce89c2f</td>
-      <td class="mono nw">secret_fp</td>
-      <td class="mono nw">8 / 9</td>
-      <td class="mono nw">1</td>
-      <td class="mono">agentir-leakcheck, sarif, secretscan, trivy-json</td>
-      <td>Rotate and revoke credential; purge history &amp; VACUUM agent SQLite stores.</td>
-    </tr>
-  
   </tbody>
 </table>
 </div>
 
 
 
-<h2>Kill-Chain Phases &amp; Temporal Clusters (21 observed · 37 undated · dwell=26m 0s)</h2>
+<h2>Kill-Chain Phases &amp; Temporal Clusters (28 observed · 39 undated · dwell=26m 0s (max cluster))</h2>
 
 <div class="phase-strip">
-  <div class="phase-chip">Initial Access<strong>17</strong></div><div class="phase-chip">Execution<strong>5</strong></div><div class="phase-chip">Persistence<strong>2</strong></div><div class="phase-chip">Privilege Escalation<strong>1</strong></div><div class="phase-chip">Defense Evasion<strong>8</strong></div><div class="phase-chip">Credential Access<strong>5</strong></div><div class="phase-chip">Command and Control<strong>6</strong></div>
+  <div class="phase-chip">Initial Access<strong>18</strong></div><div class="phase-chip">Execution<strong>7</strong></div><div class="phase-chip">Persistence<strong>2</strong></div><div class="phase-chip">Privilege Escalation<strong>1</strong></div><div class="phase-chip">Defense Evasion<strong>10</strong></div><div class="phase-chip">Credential Access<strong>8</strong></div><div class="phase-chip">Command and Control<strong>7</strong></div>
 </div>
 
 
@@ -200,9 +200,19 @@
       <td class="mono nw">2026-12-23T09:55:00Z</td>
       <td class="mono nw">2026-12-23T10:21:00Z</td>
       <td class="mono nw">26m 0s</td>
-      <td class="mono nw">21</td>
+      <td class="mono nw">20</td>
       <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
       <td class="mono">Initial Access -&gt; Defense Evasion -&gt; Persistence -&gt; Command and Control -&gt; Execution -&gt; Privilege Escalation -&gt; Credential Access</td>
+    </tr>
+  
+    <tr>
+      <td class="mono nw">C-2</td>
+      <td class="mono nw">2026-12-26T10:12:00Z</td>
+      <td class="mono nw">2026-12-26T10:13:45Z</td>
+      <td class="mono nw">1m 45s</td>
+      <td class="mono nw">8</td>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono">Initial Access -&gt; Credential Access -&gt; Execution -&gt; Command and Control -&gt; Defense Evasion</td>
     </tr>
   
   </tbody>
@@ -220,9 +230,9 @@
 <article class="chain-card correlated">
   <div class="chain-head">
     <div class="chain-title"><span class="badge badge-CRITICAL">CRITICAL</span> CHAIN-01 — CRITICAL chain (cve:CVE-2026-4242 -&gt; domain:beacon.example -&gt; electron_app:demo-app)<span class="pill">CORRELATED</span></div>
-    <div class="meta">score=1869</div>
+    <div class="meta">score=2296</div>
   </div>
-  <div class="chain-meta">53 fact(s) across 19 collector(s), 39 observable(s), 12 ATT&amp;CK tag(s) · collectors=[agentir-leakcheck, asar-census, bundletrace-json, cloudtrail-json, cyclonedx-json, grype-json, hayabusa, k8s-audit-jsonl, mcp-diff, nuclei-jsonl, osv-json, sarif, secretscan, spdx-json, suricata-eve, trivy-json, velociraptor-jsonl, yara, zeek-jsonl] · ATT&amp;CK=[T1059, T1070, T1071.001, T1071.004, T1098, T1190, T1195.002, T1552.001, T1552.007, T1574.006, T1609, T1611]</div>
+  <div class="chain-meta">62 fact(s) across 21 collector(s), 45 observable(s), 15 ATT&amp;CK tag(s) · collectors=[agentir-case, agentir-leakcheck, asar-census, bundletrace-json, cloudtrail-json, cyclonedx-json, grype-json, hayabusa, k8s-audit-jsonl, mcp-diff, nuclei-jsonl, ocsf-jsonl, osv-json, sarif, secretscan, spdx-json, suricata-eve, trivy-json, velociraptor-jsonl, yara, zeek-jsonl] · ATT&amp;CK=[T1027, T1059, T1070, T1071.001, T1071.004, T1098, T1190, T1195.002, T1546, T1552.001, T1552.005, T1552.007, T1574.006, T1609, T1611]</div>
   
   <div class="svg-scroll">
     <svg width="1090" height="68" viewBox="0 0 1090 68" xmlns="http://www.w3.org/2000/svg">
@@ -315,11 +325,41 @@
 
 
 
-<h2>Anchored Facts (58)</h2>
+<h2>Anchored Facts (67)</h2>
 <div class="tbl-scroll">
 <table>
   <thead><tr><th>Severity</th><th>Rule</th><th>ATT&amp;CK</th><th>Title</th><th>Source</th><th>Anchor</th><th>SHA-256</th></tr></thead>
   <tbody>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">AGENTIR-RULES-BACKDOOR-001</td>
+      <td class="mono nw">T1546, T1059, T1027</td>
+      <td>Hidden Unicode Tag Payload in Workspace AI Rules</td>
+      <td class="mono wrap">.cursorrules</td>
+      <td class="mono wrap">agentir-collect:1:AGENTIR-RULES-BACKDOOR-001</td>
+      <td class="mono nw">c74a0e64ded9</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">RECON-WIRE-SSRF-001</td>
+      <td class="mono nw">T1552.005</td>
+      <td>Wire SSRF / metadata attempt (fetch_url)</td>
+      <td class="mono wrap">.mcp.json</td>
+      <td class="mono wrap">agentir-reconcile:1:RECON-WIRE-SSRF-001:fetch_url</td>
+      <td class="mono nw">52c75a54cf47</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">RECON-WIRE-UNICODE-001</td>
+      <td class="mono nw">T1027</td>
+      <td>Wire hidden Unicode smuggling (read_docs)</td>
+      <td class="mono wrap">.cursorrules</td>
+      <td class="mono wrap">agentir-reconcile:2:RECON-WIRE-UNICODE-001:read_docs</td>
+      <td class="mono nw">a14159f97329</td>
+    </tr>
   
     <tr>
       <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
@@ -339,6 +379,26 @@
       <td class="mono wrap">.mcp.json</td>
       <td class="mono wrap">line:1:rule:SCAN-SEC-001</td>
       <td class="mono nw">52c75a54cf47</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">MCP-ARG-SSRF-001</td>
+      <td class="mono nw">T1552.005</td>
+      <td>SSRF argument blocked</td>
+      <td class="mono wrap">agenttap_wire.ocsf.jsonl</td>
+      <td class="mono wrap">ocsf:line:1:MCP-ARG-SSRF-001</td>
+      <td class="mono nw">4df9267f2fd3</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">MCP-RESP-UNI-001</td>
+      <td class="mono nw">T1027</td>
+      <td>Hidden Unicode Tag stripped</td>
+      <td class="mono wrap">agenttap_wire.ocsf.jsonl</td>
+      <td class="mono wrap">ocsf:line:2:MCP-RESP-UNI-001</td>
+      <td class="mono nw">4df9267f2fd3</td>
     </tr>
   
     <tr>
@@ -423,6 +483,16 @@
   
     <tr>
       <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">MCP-DIFF-011</td>
+      <td class="mono nw">T1552.005</td>
+      <td>MCP Endpoint Targets Cloud Metadata, Internal SSRF Host, or Dangerous Scheme</td>
+      <td class="mono wrap">.mcp.json</td>
+      <td class="mono wrap">mcp-diff:2:MCP-DIFF-011:bridge</td>
+      <td class="mono nw">52c75a54cf47</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
       <td class="mono wrap">OSV-CVE-2026-4242</td>
       <td class="mono nw">T1195.002, T1190</td>
       <td>Routing middleware bypass in hono &lt;4.0.1</td>
@@ -499,6 +569,26 @@
       <td class="mono wrap">k8s_audit.jsonl</td>
       <td class="mono wrap">corr:CORR-018:entity=ip:203.0.113.42:facts=[1c7037e179,2017726351,2fc5230df2,36107a5f97,4d1618b6ec,7ac71828b5,9583445c8d,a432e395f9,&#43;3]</td>
       <td class="mono nw">96df79530fb9</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">CORR-020</td>
+      <td class="mono nw">T1027, T1059, T1546</td>
+      <td>Workspace AI rules backdoor or Unicode smuggling paired with runtime MCP violation</td>
+      <td class="mono wrap">.cursorrules</td>
+      <td class="mono wrap">corr:CORR-020:facts=[17c3a1c73f,3f5334dbc3,b341410eab,cb64032453,f1f15fb668]</td>
+      <td class="mono nw">c74a0e64ded9</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">CORR-021</td>
+      <td class="mono nw">T1552.005, T1190</td>
+      <td>MCP SSRF or cloud IMDS endpoint paired with runtime wire or cloud telemetry</td>
+      <td class="mono wrap">.mcp.json</td>
+      <td class="mono wrap">corr:CORR-021:facts=[2017726351,2fc5230df2,36107a5f97,3f5334dbc3,7ac71828b5,9583445c8d,997026f4ff,a432e395f9,&#43;3]</td>
+      <td class="mono nw">52c75a54cf47</td>
     </tr>
   
     <tr>
@@ -677,8 +767,18 @@
       <td class="mono nw">T1195.002, T1552.001</td>
       <td>CI supply-chain exposure amplified by reachable credential fingerprints</td>
       <td class="mono wrap">.github/workflows/ci.yml</td>
-      <td class="mono wrap">corr:CORR-003:facts=[4dc6577a1f,576485413c,5b2470e537,8fa42becd4]</td>
+      <td class="mono wrap">corr:CORR-003:facts=[17c3a1c73f,4dc6577a1f,576485413c,5b2470e537,8fa42becd4]</td>
       <td class="mono nw">5ea10b28ef0d</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">CORR-005</td>
+      <td class="mono nw">T1071.001, T1071.004</td>
+      <td>Host telemetry alert correlated with captured PCAP domain or IP (169.254.169.254)</td>
+      <td class="mono wrap">agenttap_wire.ocsf.jsonl</td>
+      <td class="mono wrap">corr:CORR-005:fact=b341410eab:ip=169.254.169.254</td>
+      <td class="mono nw">4df9267f2fd3</td>
     </tr>
   
     <tr>
@@ -817,7 +917,7 @@
       <td class="mono nw">T1195.002, T1552.001</td>
       <td>MCP configuration or tool drift paired with local agent credentials</td>
       <td class="mono wrap">.mcp.json</td>
-      <td class="mono wrap">corr:CORR-006:facts=[8fa42becd4,9fcd52f36a]</td>
+      <td class="mono wrap">corr:CORR-006:facts=[17c3a1c73f,8fa42becd4,997026f4ff,9fcd52f36a]</td>
       <td class="mono nw">52c75a54cf47</td>
     </tr>
   
@@ -905,6 +1005,6 @@
 </table>
 </div>
 
-<footer>Generated offline by casegraph v0.13.0 (MIT). All credential values are hashed to canonical 12-hex SHA-256 fingerprints before storage.</footer>
+<footer>Generated offline by casegraph v0.14.0 (MIT). All credential values are hashed to canonical 12-hex SHA-256 fingerprints before storage.</footer>
 </body>
 </html>

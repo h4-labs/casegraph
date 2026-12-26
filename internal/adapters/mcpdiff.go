@@ -3,6 +3,7 @@ package adapters
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/url"
 	"path/filepath"
 	"strings"
@@ -51,9 +52,13 @@ func ParseMCPDiff(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 			detail += fmt.Sprintf(" (before=%s after=%s)", f.Before, f.After)
 		}
 		links := []store.NodeRef{{Kind: "agent_session", Key: "mcp:" + filepath.Base(src), Role: "snapshot"}}
-		if host := extractMCPDomain(f.Target, f.After); host != "" {
-			delta.Nodes = append(delta.Nodes, store.Node{Kind: "domain", Key: host, Label: host})
-			links = append(links, store.NodeRef{Kind: "domain", Key: host, Role: "target"})
+		if host := extractMCPHost(f.Target, f.After); host != "" {
+			kind := "domain"
+			if net.ParseIP(host) != nil {
+				kind = "ip"
+			}
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: kind, Key: host, Label: host})
+			links = append(links, store.NodeRef{Kind: kind, Key: host, Role: "target"})
 		}
 		delta.Facts = append(delta.Facts, store.FactInput{
 			HypothesisID:   pc.HypothesisID,
@@ -71,12 +76,12 @@ func ParseMCPDiff(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 	return delta, nil
 }
 
-func extractMCPDomain(target, after string) string {
-	// Prefer explicit URL host from the After field (including "<transport> <url>").
+func extractMCPHost(target, after string) string {
+	// Prefer explicit URL host from the After field (including "<transport> <url>" and non-HTTP schemes).
 	for _, tok := range strings.Fields(after) {
 		if u, err := url.Parse(tok); err == nil {
 			switch strings.ToLower(u.Scheme) {
-			case "http", "https", "ws", "wss":
+			case "http", "https", "ws", "wss", "gopher", "ftp", "ldap", "ldaps", "dict":
 				if u.Hostname() != "" {
 					return strings.ToLower(u.Hostname())
 				}

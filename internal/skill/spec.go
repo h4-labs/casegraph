@@ -45,6 +45,7 @@ type Spec struct {
 var KnownParsers = map[string]bool{
 	"builtin-inventory":  true,
 	"agentir-leakcheck":  true,
+	"agentir-case":       true,
 	"asar-census":        true,
 	"bundletrace-json":   true,
 	"secretscan":         true,

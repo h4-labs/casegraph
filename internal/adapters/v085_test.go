@@ -20,8 +20,8 @@ func TestExtractMCPDomainAndAgentIRAndAsarFP(t *testing.T) {
 		{"", "wss://ws.example.org/mcp", "ws.example.org"},
 	}
 	for _, tc := range cases {
-		if got := extractMCPDomain(tc.target, tc.after); got != tc.want {
-			t.Errorf("extractMCPDomain(%q, %q) = %q, want %q", tc.target, tc.after, got, tc.want)
+		if got := extractMCPHost(tc.target, tc.after); got != tc.want {
+			t.Errorf("extractMCPHost(%q, %q) = %q, want %q", tc.target, tc.after, got, tc.want)
 		}
 	}
 
