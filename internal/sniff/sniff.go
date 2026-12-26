@@ -69,6 +69,18 @@ func Detect(path string, head []byte) Result {
 }
 
 func sniffJSON(raw []byte) Result {
+	// Prefix match for large truncated JSON envelopes (e.g., bundletrace reports > 64 KiB).
+	prefix := raw
+	if len(prefix) > 4096 {
+		prefix = prefix[:4096]
+	}
+	pstr := string(prefix)
+	if strings.Contains(pstr, `"schema_version"`) &&
+		strings.Contains(pstr, `"artifact_kind"`) &&
+		(strings.Contains(pstr, `"name": "bundletrace"`) || strings.Contains(pstr, `"name":"bundletrace"`)) {
+		return Result{Kind: "report", ParserID: "bundletrace-json", Format: "bundletrace-json", Reason: "bundletrace JSON envelope prefix"}
+	}
+
 	var obj map[string]any
 	if err := json.Unmarshal(raw, &obj); err == nil && obj != nil {
 		// SARIF 2.1.0
@@ -111,6 +123,17 @@ func sniffJSON(raw []byte) Result {
 			}
 			if _, hasSV := obj["SchemaVersion"]; hasSV {
 				return Result{Kind: "report", ParserID: "trivy-json", Format: "trivy-json", Reason: "Trivy SchemaVersion + Results"}
+			}
+		}
+		// bundletrace JSON (check before Betterleaks v2 since both emit schema_version + findings).
+		if toolMap, ok := obj["tool"].(map[string]any); ok {
+			if name, _ := toolMap["name"].(string); strings.EqualFold(name, "bundletrace") {
+				return Result{Kind: "report", ParserID: "bundletrace-json", Format: "bundletrace-json", Reason: "bundletrace tool.name + findings"}
+			}
+		}
+		if _, hasAK := obj["artifact_kind"]; hasAK {
+			if _, hasF := obj["findings"]; hasF {
+				return Result{Kind: "report", ParserID: "bundletrace-json", Format: "bundletrace-json", Reason: "bundletrace artifact_kind + findings"}
 			}
 		}
 		// Betterleaks v2 JSON

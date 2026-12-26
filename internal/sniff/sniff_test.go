@@ -18,6 +18,7 @@ func TestDetectFormatsByContent(t *testing.T) {
 		{"agentir", "ag.json", `{"rulesLoaded":237,"exposures":[]}`, "agentir-leakcheck"},
 		{"agentir-root", "ag2.json", `{"rootPath":".","exposures":[]}`, "agentir-leakcheck"},
 		{"asar-census", "ac.json", `{"target":"app","findings":[]}`, "asar-census"},
+		{"bundletrace-truncated", "bt.json", `{"schema_version":"1.0.0","tool":{"name":"bundletrace","version":"0.4.0"},"artifact_kind":"electron-asar","components":[`, "bundletrace-json"},
 		{"mcp-diff", "md.json", `{"summary":{},"findings":[]}`, "mcp-diff"},
 		{"mcp-diff-real", "md2.json", `{"afterSource":"after.json","findings":[{"ruleId":"MCP-DIFF-001"}]}`, "mcp-diff"},
 		{"mcp-diff-ruleid", "md3.json", `{"findings":[{"ruleId":"MCP-DIFF-002"}]}`, "mcp-diff"},

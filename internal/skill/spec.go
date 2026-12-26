@@ -46,6 +46,7 @@ var KnownParsers = map[string]bool{
 	"builtin-inventory":  true,
 	"agentir-leakcheck":  true,
 	"asar-census":        true,
+	"bundletrace-json":   true,
 	"secretscan":         true,
 	"zizmor":             true,
 	"hayabusa":           true,
