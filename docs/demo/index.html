@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
-<title>casegraph report — demo-v082</title>
+<title>casegraph report — demo-v0130</title>
 <style>
   :root { color-scheme:dark; --bg:#0b0d12; --card:#131722; --alt:#191f2e; --border:#273043; --text:#e5e9f2; --muted:#93a0b8; --accent:#58a6ff; --crit:#f85149; --high:#f0883e; --med:#d29922; --low:#58a6ff; --info:#8b949e; --ok:#3fb950; }
   * { box-sizing:border-box; }
@@ -64,20 +64,20 @@
 <header>
   <div>
     <h1>casegraph</h1>
-    <div class="meta">case=demo-v082 · target=demo_v082.tar.gz · engine=v0.8.3</div>
+    <div class="meta">case=demo-v0130 · target=demo_v0130.tar.gz · engine=v0.13.0</div>
   </div>
   <div class="meta">Zero-CDN static report · CSP default-src 'none' · SHA-256 anchored facts</div>
 </header>
 
 <section class="hero">
   <div class="kpi collapse">
-    <span class="num">41 facts → 3 chains (92% collapsed)</span>
-    <span class="lbl">Cross-tool noise reduction · 3 correlated multi-tool chain(s)</span>
+    <span class="num">58 facts → 2 chains (95% collapsed)</span>
+    <span class="lbl">Cross-tool noise reduction · 2 correlated multi-tool chain(s)</span>
   </div>
-  <div class="kpi"><span class="num">11 / 22</span><span class="lbl">Critical / High</span></div>
-  <div class="kpi"><span class="num">74</span><span class="lbl">Entities</span></div>
-  <div class="kpi"><span class="num">52</span><span class="lbl">Directed Edges</span></div>
-  <div class="kpi"><span class="num">22</span><span class="lbl">Evidence Files</span></div>
+  <div class="kpi"><span class="num">18 / 29</span><span class="lbl">Critical / High</span></div>
+  <div class="kpi"><span class="num">89</span><span class="lbl">Entities</span></div>
+  <div class="kpi"><span class="num">69</span><span class="lbl">Directed Edges</span></div>
+  <div class="kpi"><span class="num">26</span><span class="lbl">Evidence Files</span></div>
 </section>
 
 
@@ -90,19 +90,82 @@
     <tr>
       <td class="mono wrap">203.0.113.42</td>
       <td class="mono nw">ip</td>
-      <td class="mono nw">10 / 10</td>
+      <td class="mono nw">16 / 16</td>
       <td class="mono nw">1</td>
-      <td class="mono">cloudtrail-json, nuclei-jsonl, suricata-eve</td>
+      <td class="mono">cloudtrail-json, k8s-audit-jsonl, nuclei-jsonl, suricata-eve</td>
       <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">app.js</td>
+      <td class="mono nw">file</td>
+      <td class="mono nw">13 / 13</td>
+      <td class="mono nw">1</td>
+      <td class="mono">bundletrace-json, sarif, secretscan, yara</td>
+      <td>Remediate vulnerability and rotate any secret referencing this file.</td>
     </tr>
   
     <tr>
       <td class="mono wrap">beacon.example</td>
       <td class="mono nw">domain</td>
-      <td class="mono nw">9 / 10</td>
+      <td class="mono nw">10 / 11</td>
       <td class="mono nw">1</td>
       <td class="mono">mcp-diff, nuclei-jsonl, suricata-eve</td>
       <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">pkg:npm/hono@4.0.0</td>
+      <td class="mono nw">package</td>
+      <td class="mono nw">11 / 11</td>
+      <td class="mono nw">1</td>
+      <td class="mono">bundletrace-json, cyclonedx-json, grype-json, osv-json, trivy-json</td>
+      <td>Upgrade or patch dependency and regenerate SBOM &#43; CI checks.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">ws01.demo.local</td>
+      <td class="mono nw">host</td>
+      <td class="mono nw">8 / 8</td>
+      <td class="mono nw">1</td>
+      <td class="mono">hayabusa</td>
+      <td>Review linked evidence anchors and isolate affected resource.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe</td>
+      <td class="mono nw">hash</td>
+      <td class="mono nw">7 / 7</td>
+      <td class="mono nw">1</td>
+      <td class="mono">hayabusa, yara</td>
+      <td>Quarantine matching binary across endpoints and search SIEM/EDR by SHA-256.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">svc-deploy</td>
+      <td class="mono nw">user</td>
+      <td class="mono nw">8 / 8</td>
+      <td class="mono nw">1</td>
+      <td class="mono">hayabusa, k8s-audit-jsonl</td>
+      <td>Review linked evidence anchors and isolate affected resource.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">10.0.0.5</td>
+      <td class="mono nw">ip</td>
+      <td class="mono nw">8 / 8</td>
+      <td class="mono nw">1</td>
+      <td class="mono">suricata-eve</td>
+      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
+    </tr>
+  
+    <tr>
+      <td class="mono wrap">package-lock.json</td>
+      <td class="mono nw">file</td>
+      <td class="mono nw">9 / 9</td>
+      <td class="mono nw">1</td>
+      <td class="mono">grype-json, osv-json, trivy-json</td>
+      <td>Remediate vulnerability and rotate any secret referencing this file.</td>
     </tr>
   
     <tr>
@@ -114,79 +177,16 @@
       <td>Rotate and revoke credential; purge history &amp; VACUUM agent SQLite stores.</td>
     </tr>
   
-    <tr>
-      <td class="mono wrap">app.js</td>
-      <td class="mono nw">file</td>
-      <td class="mono nw">7 / 7</td>
-      <td class="mono nw">1</td>
-      <td class="mono">sarif, secretscan, yara</td>
-      <td>Remediate vulnerability and rotate any secret referencing this file.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">b0b189d6871d66c3f5e9e8d17f10b7460e93b5c59accea41a8d5e5d0ed4fbefe</td>
-      <td class="mono nw">hash</td>
-      <td class="mono nw">6 / 6</td>
-      <td class="mono nw">1</td>
-      <td class="mono">hayabusa, yara</td>
-      <td>Quarantine matching binary across endpoints and search SIEM/EDR by SHA-256.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">10.0.0.5</td>
-      <td class="mono nw">ip</td>
-      <td class="mono nw">7 / 7</td>
-      <td class="mono nw">1</td>
-      <td class="mono">suricata-eve</td>
-      <td>Block/sinkhole egress observable and hunt historical DNS/TLS/conn logs.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">ws01.demo.local</td>
-      <td class="mono nw">host</td>
-      <td class="mono nw">6 / 6</td>
-      <td class="mono nw">1</td>
-      <td class="mono">hayabusa</td>
-      <td>Review linked evidence anchors and isolate affected resource.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">package-lock.json</td>
-      <td class="mono nw">file</td>
-      <td class="mono nw">6 / 6</td>
-      <td class="mono nw">1</td>
-      <td class="mono">osv-json, trivy-json</td>
-      <td>Remediate vulnerability and rotate any secret referencing this file.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">pkg:npm/hono@4.0.0</td>
-      <td class="mono nw">package</td>
-      <td class="mono nw">5 / 5</td>
-      <td class="mono nw">1</td>
-      <td class="mono">cyclonedx-json, osv-json, trivy-json</td>
-      <td>Upgrade or patch dependency and regenerate SBOM &#43; CI checks.</td>
-    </tr>
-  
-    <tr>
-      <td class="mono wrap">CVE-2026-4242</td>
-      <td class="mono nw">cve</td>
-      <td class="mono nw">5 / 5</td>
-      <td class="mono nw">1</td>
-      <td class="mono">cyclonedx-json, osv-json, trivy-json</td>
-      <td>Upgrade or patch dependency and regenerate SBOM &#43; CI checks.</td>
-    </tr>
-  
   </tbody>
 </table>
 </div>
 
 
 
-<h2>Kill-Chain Phases &amp; Temporal Clusters (12 observed · 29 undated · dwell=26m 0s)</h2>
+<h2>Kill-Chain Phases &amp; Temporal Clusters (21 observed · 37 undated · dwell=26m 0s)</h2>
 
 <div class="phase-strip">
-  <div class="phase-chip">Initial Access<strong>13</strong></div><div class="phase-chip">Execution<strong>1</strong></div><div class="phase-chip">Persistence<strong>1</strong></div><div class="phase-chip">Defense Evasion<strong>5</strong></div><div class="phase-chip">Credential Access<strong>3</strong></div><div class="phase-chip">Command and Control<strong>6</strong></div>
+  <div class="phase-chip">Initial Access<strong>17</strong></div><div class="phase-chip">Execution<strong>5</strong></div><div class="phase-chip">Persistence<strong>2</strong></div><div class="phase-chip">Privilege Escalation<strong>1</strong></div><div class="phase-chip">Defense Evasion<strong>8</strong></div><div class="phase-chip">Credential Access<strong>5</strong></div><div class="phase-chip">Command and Control<strong>6</strong></div>
 </div>
 
 
@@ -200,9 +200,9 @@
       <td class="mono nw">2026-12-23T09:55:00Z</td>
       <td class="mono nw">2026-12-23T10:21:00Z</td>
       <td class="mono nw">26m 0s</td>
-      <td class="mono nw">12</td>
+      <td class="mono nw">21</td>
       <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
-      <td class="mono">Initial Access -&gt; Defense Evasion -&gt; Persistence -&gt; Command and Control</td>
+      <td class="mono">Initial Access -&gt; Defense Evasion -&gt; Persistence -&gt; Command and Control -&gt; Execution -&gt; Privilege Escalation -&gt; Credential Access</td>
     </tr>
   
   </tbody>
@@ -210,19 +210,19 @@
 </div>
 
 
-<div class="blind-box"><strong>Telemetry Blind Spots</strong><ul><li>Event log clearing detected (indicator removal) — events prior to the clear timestamp may be missing.</li><li>CloudTrail/logging tampering detected — cloud audit history after this event cannot be assumed complete.</li></ul></div>
+<div class="blind-box"><strong>Telemetry Blind Spots</strong><ul><li>Event log clearing detected (indicator removal) — events prior to the clear timestamp may be missing.</li><li>CloudTrail/logging tampering detected — cloud audit history after this event cannot be assumed complete.</li><li>Kubernetes admission/audit webhook tampering detected — cluster admission controls or audit logs after this event may be incomplete.</li></ul></div>
 
 
 
 
-<h2>Ranked Attack &amp; Exposure Chains (3)</h2>
+<h2>Ranked Attack &amp; Exposure Chains (2)</h2>
 
 <article class="chain-card correlated">
   <div class="chain-head">
-    <div class="chain-title"><span class="badge badge-CRITICAL">CRITICAL</span> CHAIN-01 — CRITICAL chain (cve:CVE-2026-4242 -&gt; domain:beacon.example -&gt; package:pkg:npm/hono@4.0.0)<span class="pill">CORRELATED</span></div>
-    <div class="meta">score=1248</div>
+    <div class="chain-title"><span class="badge badge-CRITICAL">CRITICAL</span> CHAIN-01 — CRITICAL chain (cve:CVE-2026-4242 -&gt; domain:beacon.example -&gt; electron_app:demo-app)<span class="pill">CORRELATED</span></div>
+    <div class="meta">score=1869</div>
   </div>
-  <div class="chain-meta">36 fact(s) across 14 collector(s), 30 observable(s), 9 ATT&amp;CK tag(s) · collectors=[agentir-leakcheck, cloudtrail-json, cyclonedx-json, hayabusa, mcp-diff, nuclei-jsonl, osv-json, sarif, secretscan, suricata-eve, trivy-json, velociraptor-jsonl, yara, zeek-jsonl] · ATT&amp;CK=[T1059, T1070, T1071.001, T1071.004, T1098, T1190, T1195.002, T1552.001, T1574.006]</div>
+  <div class="chain-meta">53 fact(s) across 19 collector(s), 39 observable(s), 12 ATT&amp;CK tag(s) · collectors=[agentir-leakcheck, asar-census, bundletrace-json, cloudtrail-json, cyclonedx-json, grype-json, hayabusa, k8s-audit-jsonl, mcp-diff, nuclei-jsonl, osv-json, sarif, secretscan, spdx-json, suricata-eve, trivy-json, velociraptor-jsonl, yara, zeek-jsonl] · ATT&amp;CK=[T1059, T1070, T1071.001, T1071.004, T1098, T1190, T1195.002, T1552.001, T1552.007, T1574.006, T1609, T1611]</div>
   
   <div class="svg-scroll">
     <svg width="1090" height="68" viewBox="0 0 1090 68" xmlns="http://www.w3.org/2000/svg">
@@ -247,18 +247,18 @@
           <path d="M 313 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
         
         <rect x="314" y="12" width="138" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="314" y="12" width="4" height="44" rx="2" fill="#58a6ff"/>
-        <text x="314" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">file</text>
-        <text x="314" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">history.jsonl</text>
+        <rect x="314" y="12" width="4" height="44" rx="2" fill="#f0883e"/>
+        <text x="314" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">electron_app</text>
+        <text x="314" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">demo-app.asar</text>
       
         
           <line x1="452" y1="34" x2="467" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
           <path d="M 467 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
         
         <rect x="468" y="12" width="138" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="468" y="12" width="4" height="44" rx="2" fill="#58a6ff"/>
-        <text x="468" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">file</text>
-        <text x="468" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">app.js</text>
+        <rect x="468" y="12" width="4" height="44" rx="2" fill="#f0883e"/>
+        <text x="468" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">electron_app</text>
+        <text x="468" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">demo-app</text>
       
         
           <line x1="606" y1="34" x2="621" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
@@ -267,7 +267,7 @@
         <rect x="622" y="12" width="138" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
         <rect x="622" y="12" width="4" height="44" rx="2" fill="#58a6ff"/>
         <text x="622" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">file</text>
-        <text x="622" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">package-lock.json</text>
+        <text x="622" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">history.jsonl</text>
       
         
           <line x1="760" y1="34" x2="775" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
@@ -276,7 +276,7 @@
         <rect x="776" y="12" width="138" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
         <rect x="776" y="12" width="4" height="44" rx="2" fill="#58a6ff"/>
         <text x="776" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">file</text>
-        <text x="776" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">.mcp.json</text>
+        <text x="776" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">app.js</text>
       
         
           <line x1="914" y1="34" x2="929" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
@@ -285,7 +285,7 @@
         <rect x="930" y="12" width="138" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
         <rect x="930" y="12" width="4" height="44" rx="2" fill="#58a6ff"/>
         <text x="930" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">file</text>
-        <text x="930" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">security.evtx</text>
+        <text x="930" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">demo-app.bin</text>
       
     </svg>
   </div>
@@ -313,39 +313,9 @@
   
 </article>
 
-<article class="chain-card correlated">
-  <div class="chain-head">
-    <div class="chain-title"><span class="badge badge-CRITICAL">CRITICAL</span> CHAIN-03 — CRITICAL chain (electron_app:demo-app)<span class="pill">CORRELATED</span></div>
-    <div class="meta">score=32</div>
-  </div>
-  <div class="chain-meta">2 fact(s) across 1 collector(s), 2 observable(s), 2 ATT&amp;CK tag(s) · collectors=[asar-census] · ATT&amp;CK=[T1059, T1574.006]</div>
-  
-  <div class="svg-scroll">
-    <svg width="320" height="68" viewBox="0 0 320 68" xmlns="http://www.w3.org/2000/svg">
-      
-        
-        <rect x="6" y="12" width="138" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="6" y="12" width="4" height="44" rx="2" fill="#f0883e"/>
-        <text x="6" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">electron_app</text>
-        <text x="6" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">demo-app</text>
-      
-        
-          <line x1="144" y1="34" x2="159" y2="34" stroke="#58a6ff" stroke-width="1.6"/>
-          <path d="M 159 34 l -5 -3.5 l 0 7 z" fill="#58a6ff"/>
-        
-        <rect x="160" y="12" width="138" height="44" rx="5" fill="#131722" stroke="#2c374e" stroke-width="1.2"/>
-        <rect x="160" y="12" width="4" height="44" rx="2" fill="#58a6ff"/>
-        <text x="160" y="29" dx="10" fill="#93a0b8" font-family="ui-monospace,monospace" font-size="9.5">file</text>
-        <text x="160" y="45" dx="10" fill="#e5e9f2" font-family="ui-monospace,monospace" font-size="10.5">demo-app.bin</text>
-      
-    </svg>
-  </div>
-  
-</article>
 
 
-
-<h2>Anchored Facts (41)</h2>
+<h2>Anchored Facts (58)</h2>
 <div class="tbl-scroll">
 <table>
   <thead><tr><th>Severity</th><th>Rule</th><th>ATT&amp;CK</th><th>Title</th><th>Source</th><th>Anchor</th><th>SHA-256</th></tr></thead>
@@ -383,12 +353,62 @@
   
     <tr>
       <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">BT-ELECTRON-001</td>
+      <td class="mono nw">T1059</td>
+      <td>nodeIntegration enabled in BrowserWindow</td>
+      <td class="mono wrap">app.js</td>
+      <td class="mono wrap">app.js:3:BT-ELECTRON-001</td>
+      <td class="mono nw">04adf7c2204c</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">BT-CVE-001</td>
+      <td class="mono nw">T1195.002, T1190</td>
+      <td>Known CVE in bundled hono</td>
+      <td class="mono wrap">app.js</td>
+      <td class="mono wrap">app.js:1:BT-CVE-001</td>
+      <td class="mono nw">04adf7c2204c</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
       <td class="mono wrap">CLOUDTRAIL-STOPLOGGING</td>
       <td class="mono nw">T1070</td>
       <td>CloudTrail StopLogging (cloudtrail.amazonaws.com)</td>
       <td class="mono wrap">cloud_drop.log</td>
       <td class="mono wrap">cloudtrail:ct-9001:StopLogging</td>
       <td class="mono nw">900ec5eb2602</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">GRYPE-CVE-2026-4242</td>
+      <td class="mono nw">T1195.002, T1190</td>
+      <td>Routing middleware bypass in hono &lt;4.0.1</td>
+      <td class="mono wrap">package-lock.json</td>
+      <td class="mono wrap">grype:CVE-2026-4242:pkg:npm/hono@4.0.0</td>
+      <td class="mono nw">c746299ee55b</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">K8S-AUDIT-WEBHOOK-TAMPER</td>
+      <td class="mono nw">T1070</td>
+      <td>K8s audit webhook/audit tampering: delete validatingwebhookconfigurations gatekeeper</td>
+      <td class="mono wrap">k8s_audit.jsonl</td>
+      <td class="mono wrap">k8saudit:k8s-1:delete</td>
+      <td class="mono nw">96df79530fb9</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">K8S-AUDIT-PRIVILEGED-POD</td>
+      <td class="mono nw">T1611</td>
+      <td>K8s audit privileged or host-escape workload: create pods debug-escape</td>
+      <td class="mono wrap">k8s_audit.jsonl</td>
+      <td class="mono wrap">k8saudit:k8s-2:create</td>
+      <td class="mono nw">96df79530fb9</td>
     </tr>
   
     <tr>
@@ -437,7 +457,7 @@
       <td class="mono nw">T1574.006, T1059</td>
       <td>Under-hardened Electron fuse paired with runtime abuse telemetry</td>
       <td class="mono wrap">demo-app.bin</td>
-      <td class="mono wrap">corr:CORR-004:facts=[ed6bd32737,f1ec3a976c]</td>
+      <td class="mono wrap">corr:CORR-004:facts=[63062a1600,ed6bd32737,f1ec3a976c]</td>
       <td class="mono nw">54d88c98c25f</td>
     </tr>
   
@@ -462,6 +482,26 @@
     </tr>
   
     <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">CORR-015</td>
+      <td class="mono nw">T1574.006, T1059</td>
+      <td>Electron execution/isolation fuse or signing gap paired with app.asar runtime, IPC bridge, or CVE finding</td>
+      <td class="mono wrap">demo-app.bin</td>
+      <td class="mono wrap">corr:CORR-015:facts=[63062a1600,a99f6fcff4,b606e57928,ed6bd32737]</td>
+      <td class="mono nw">54d88c98c25f</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-CRITICAL">CRITICAL</span></td>
+      <td class="mono wrap">CORR-018</td>
+      <td class="mono nw">T1609, T1071.001</td>
+      <td>Kubernetes audit event shares IP with network, cloud, or host telemetry (203.0.113.42)</td>
+      <td class="mono wrap">k8s_audit.jsonl</td>
+      <td class="mono wrap">corr:CORR-018:entity=ip:203.0.113.42:facts=[1c7037e179,2017726351,2fc5230df2,36107a5f97,4d1618b6ec,7ac71828b5,9583445c8d,a432e395f9,&#43;3]</td>
+      <td class="mono nw">96df79530fb9</td>
+    </tr>
+  
+    <tr>
       <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
       <td class="mono wrap">NUCLEI-EXPOSED-ENV-FILE</td>
       <td class="mono nw">T1190</td>
@@ -479,6 +519,16 @@
       <td class="mono wrap">demo-app.bin</td>
       <td class="mono wrap">offset:0x1000:FUSE-001</td>
       <td class="mono nw">54d88c98c25f</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">BT-FUSE-001</td>
+      <td class="mono nw">T1574.006</td>
+      <td>RunAsNode fuse enabled</td>
+      <td class="mono wrap">demo-app.bin</td>
+      <td class="mono wrap">offset:0x1000:BT-FUSE-001</td>
+      <td class="mono nw">04adf7c2204c</td>
     </tr>
   
     <tr>
@@ -539,6 +589,36 @@
       <td class="mono wrap">ids_stream.log</td>
       <td class="mono wrap">eve:alert:line:1:flow:424242</td>
       <td class="mono nw">0462f99000a2</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">K8S-AUDIT-POD-EXEC</td>
+      <td class="mono nw">T1609</td>
+      <td>K8s audit container exec/attach/portforward: create pods/exec api</td>
+      <td class="mono wrap">k8s_audit.jsonl</td>
+      <td class="mono wrap">k8saudit:k8s-3:create</td>
+      <td class="mono nw">96df79530fb9</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">K8S-AUDIT-SECRET-ACCESS</td>
+      <td class="mono nw">T1552.007</td>
+      <td>K8s audit secret access: get secrets db-creds</td>
+      <td class="mono wrap">k8s_audit.jsonl</td>
+      <td class="mono wrap">k8saudit:k8s-4:get</td>
+      <td class="mono nw">96df79530fb9</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">K8S-AUDIT-RBAC-ESCALATION</td>
+      <td class="mono nw">T1098</td>
+      <td>K8s audit RBAC mutation: create clusterrolebindings pwn-cluster-admin</td>
+      <td class="mono wrap">k8s_audit.jsonl</td>
+      <td class="mono wrap">k8saudit:k8s-5:create</td>
+      <td class="mono nw">96df79530fb9</td>
     </tr>
   
     <tr>
@@ -627,7 +707,7 @@
       <td class="mono nw">T1195.002, T1190</td>
       <td>Vulnerable package confirmed in SBOM dependency graph (hono@4.0.0)</td>
       <td class="mono wrap">bom_drop.whatever</td>
-      <td class="mono wrap">corr:CORR-009:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,b4f621393e,f31d431013]</td>
+      <td class="mono wrap">corr:CORR-009:entity=package:pkg:npm/hono@4.0.0:facts=[326e3bde4c,83b481365e,b4f621393e,f31d431013]</td>
       <td class="mono nw">1022ae4c4fce</td>
     </tr>
   
@@ -675,10 +755,50 @@
       <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
       <td class="mono wrap">CORR-014</td>
       <td class="mono nw">T1195.002, T1190</td>
-      <td>OSV vulnerability matches CycloneDX SBOM component or Trivy finding (hono@4.0.0)</td>
+      <td>OSV vulnerability matches SBOM component or cross-tool finding (hono@4.0.0)</td>
       <td class="mono wrap">package-lock.json</td>
-      <td class="mono wrap">corr:CORR-014:entity=package:pkg:npm/hono@4.0.0:facts=[83b481365e,c17747ec19,f31d431013]</td>
+      <td class="mono wrap">corr:CORR-014:entity=package:pkg:npm/hono@4.0.0:facts=[326e3bde4c,83b481365e,c17747ec19,d1676dccf8,f31d431013]</td>
       <td class="mono nw">c746299ee55b</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">CORR-016</td>
+      <td class="mono nw">T1195.002, T1190</td>
+      <td>Packaged bundle CVE matches OSV, Trivy, Grype, or SBOM component (hono@4.0.0)</td>
+      <td class="mono wrap">app.js</td>
+      <td class="mono wrap">corr:CORR-016:entity=package:pkg:npm/hono@4.0.0:facts=[326e3bde4c,83b481365e,b606e57928,c17747ec19,d1676dccf8,f31d431013]</td>
+      <td class="mono nw">04adf7c2204c</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">CORR-017</td>
+      <td class="mono nw">T1552.001</td>
+      <td>Electron cookie-encryption fuse disabled alongside app.asar isolation or CVE finding</td>
+      <td class="mono wrap">demo-app.bin</td>
+      <td class="mono wrap">corr:CORR-017:facts=[217d32834d,a99f6fcff4,b606e57928]</td>
+      <td class="mono nw">04adf7c2204c</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-HIGH">HIGH</span></td>
+      <td class="mono wrap">CORR-019</td>
+      <td class="mono nw">T1195.002, T1190</td>
+      <td>Grype vulnerability matches SBOM component or cross-tool finding (hono@4.0.0)</td>
+      <td class="mono wrap">package-lock.json</td>
+      <td class="mono wrap">corr:CORR-019:entity=package:pkg:npm/hono@4.0.0:facts=[326e3bde4c,83b481365e,b606e57928,c17747ec19,d1676dccf8,f31d431013]</td>
+      <td class="mono nw">c746299ee55b</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-MEDIUM">MEDIUM</span></td>
+      <td class="mono wrap">BT-FUSE-006</td>
+      <td class="mono nw">T1574.006</td>
+      <td>EnableCookieEncryption fuse disabled</td>
+      <td class="mono wrap">demo-app.bin</td>
+      <td class="mono wrap">offset:0x1000:BT-FUSE-006</td>
+      <td class="mono nw">04adf7c2204c</td>
     </tr>
   
     <tr>
@@ -753,6 +873,26 @@
   
     <tr>
       <td class="nw"><span class="badge badge-INFO">INFO</span></td>
+      <td class="mono wrap">SBOM-COMP</td>
+      <td class="mono nw">-</td>
+      <td>SBOM component demo-app@1.0.0</td>
+      <td class="mono wrap">sbom.spdx.json</td>
+      <td class="mono wrap">spdx:component:pkg:npm/demo-app@1.0.0</td>
+      <td class="mono nw">adaf1b6e91cc</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-INFO">INFO</span></td>
+      <td class="mono wrap">SBOM-COMP</td>
+      <td class="mono nw">-</td>
+      <td>SBOM component hono@4.0.0</td>
+      <td class="mono wrap">sbom.spdx.json</td>
+      <td class="mono wrap">spdx:component:pkg:npm/hono@4.0.0</td>
+      <td class="mono nw">adaf1b6e91cc</td>
+    </tr>
+  
+    <tr>
+      <td class="nw"><span class="badge badge-INFO">INFO</span></td>
       <td class="mono wrap">ZEEK-DNS</td>
       <td class="mono nw">-</td>
       <td>Zeek DNS query beacon.example</td>
@@ -765,6 +905,6 @@
 </table>
 </div>
 
-<footer>Generated offline by casegraph v0.8.3 (MIT). All credential values are hashed to canonical 12-hex SHA-256 fingerprints before storage.</footer>
+<footer>Generated offline by casegraph v0.13.0 (MIT). All credential values are hashed to canonical 12-hex SHA-256 fingerprints before storage.</footer>
 </body>
 </html>

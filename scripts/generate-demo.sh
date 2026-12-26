@@ -2,8 +2,9 @@
 set -euo pipefail
 
 # Reproducibly builds docs/demo/ from a 100% synthetic multi-domain archive
-# covering CORR-001..014 (including agentir + agenttap + betterleaks + trivy
-# secretSha256Prefix joins), zero raw secrets, and zero local temp paths.
+# covering CORR-001..019 (including bundletrace, k8s-audit-jsonl, grype-json,
+# spdx-json, agentir, agenttap, betterleaks, and trivy secretSha256Prefix joins),
+# zero raw secrets, and zero local temp paths.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEMO_DIR="$REPO_ROOT/docs/demo"
@@ -22,7 +23,7 @@ trap cleanup EXIT
 IN="$WORK/in"
 OUT="$WORK/out"
 BIN="$WORK/casegraph"
-ARCHIVE="$WORK/demo_v082.tar.gz"
+ARCHIVE="$WORK/demo_v0130.tar.gz"
 mkdir -p "$IN/.github/workflows" "$IN/.claude" "$OUT"
 
 echo "building casegraph..."
@@ -309,10 +310,101 @@ cat > "$IN/hunt_drop.jsonl" <<JSON
 {"_Source":"Windows.Sys.Pslist","Fqdn":"WS01.demo.local","Username":"DEMO\\\\svc-deploy","Exe":"C:\\\\ProgramData\\\\demo\\\\ppldump.exe","CommandLine":"ppldump.exe -s beacon.example","SHA256":"$APP_SHA","RemoteAddr":"203.0.113.42","Timestamp":"2026-12-23T10:08:00Z"}
 JSON
 
+# 18. bundletrace JSON (triggers CORR-015, CORR-016, CORR-017).
+cat > "$IN/bundletrace_drop.json" <<'JSON'
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-23T10:11:00Z",
+  "target": "demo-app.asar",
+  "artifact_kind": "electron-asar",
+  "bundlers": ["webpack"],
+  "components": [
+    {"name": "hono", "version": "4.0.0", "purl": "pkg:npm/hono@4.0.0", "source": "webpack", "file": "app.js"}
+  ],
+  "external_services": [
+    {"host": "beacon.example", "scheme": "https", "category": "unknown", "endpoint_count": 1}
+  ],
+  "electron_binary": {
+    "fuses": {"binary_path": "demo-app.bin", "found": true, "offset": 4096, "electron_version": "40.8.5", "grade": "F"},
+    "signing": {"binary_path": "demo-app.bin", "format": "macho", "signed": false, "hardened_runtime": false}
+  },
+  "findings": [
+    {"rule_id": "BT-FUSE-001", "title": "RunAsNode fuse enabled", "severity": "HIGH", "category": "electron-fuse", "cwe": "CWE-426", "file": "demo-app.bin", "line": 0, "message": "ELECTRON_RUN_AS_NODE is enabled"},
+    {"rule_id": "BT-FUSE-006", "title": "EnableCookieEncryption fuse disabled", "severity": "MEDIUM", "category": "electron-fuse", "cwe": "CWE-312", "file": "demo-app.bin", "line": 0, "message": "Cookie encryption is disabled"},
+    {"rule_id": "BT-ELECTRON-001", "title": "nodeIntegration enabled in BrowserWindow", "severity": "CRITICAL", "category": "electron-isolation", "cwe": "CWE-94", "file": "app.js", "line": 3, "message": "BrowserWindow enables nodeIntegration: true"},
+    {"rule_id": "BT-CVE-001", "title": "Known CVE in bundled hono", "severity": "CRITICAL", "category": "vulnerability", "cwe": "CWE-1395", "file": "app.js", "line": 1, "snippet": "hono@4.0.0 CVE-2026-4242", "message": "Routing middleware bypass in hono 4.0.0"}
+  ]
+}
+JSON
+
+# 19. Kubernetes audit JSONL (triggers CORR-018, webhook-tamper blind spot, ATT&CK for Containers).
+cat > "$IN/k8s_audit.jsonl" <<'JSON'
+{"apiVersion":"audit.k8s.io/v1","kind":"Event","auditID":"k8s-1","verb":"delete","requestReceivedTimestamp":"2026-12-23T10:16:00Z","user":{"username":"svc-deploy"},"sourceIPs":["203.0.113.42"],"objectRef":{"resource":"validatingwebhookconfigurations","name":"gatekeeper"}}
+{"apiVersion":"audit.k8s.io/v1","kind":"Event","auditID":"k8s-2","verb":"create","requestReceivedTimestamp":"2026-12-23T10:17:00Z","user":{"username":"svc-deploy"},"sourceIPs":["203.0.113.42"],"objectRef":{"resource":"pods","namespace":"prod","name":"debug-escape"},"requestObject":{"spec":{"hostPID":true,"containers":[{"name":"c","securityContext":{"privileged":true}}]}}}
+{"apiVersion":"audit.k8s.io/v1","kind":"Event","auditID":"k8s-3","verb":"create","requestReceivedTimestamp":"2026-12-23T10:17:30Z","user":{"username":"svc-deploy"},"sourceIPs":["203.0.113.42"],"objectRef":{"resource":"pods","namespace":"prod","name":"api","subresource":"exec"}}
+{"apiVersion":"audit.k8s.io/v1","kind":"Event","auditID":"k8s-4","verb":"get","requestReceivedTimestamp":"2026-12-23T10:18:00Z","user":{"username":"svc-deploy"},"sourceIPs":["203.0.113.42"],"objectRef":{"resource":"secrets","namespace":"prod","name":"db-creds"}}
+{"apiVersion":"audit.k8s.io/v1","kind":"Event","auditID":"k8s-5","verb":"create","requestReceivedTimestamp":"2026-12-23T10:19:00Z","user":{"username":"svc-deploy"},"sourceIPs":["203.0.113.42"],"objectRef":{"resource":"clusterrolebindings","name":"pwn-cluster-admin"}}
+JSON
+
+# 20. Anchore Grype JSON (triggers CORR-019 and cross-tool CORR-016).
+cat > "$IN/grype_drop.json" <<'JSON'
+{
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "GHSA-demo-4242",
+        "severity": "Critical",
+        "description": "Routing middleware bypass in hono <4.0.1",
+        "fix": {"versions": ["4.0.9"]}
+      },
+      "relatedVulnerabilities": [{"id": "CVE-2026-4242"}],
+      "artifact": {
+        "name": "hono",
+        "version": "4.0.0",
+        "type": "npm",
+        "purl": "pkg:npm/hono@4.0.0",
+        "locations": [{"path": "package-lock.json"}]
+      }
+    }
+  ],
+  "descriptor": {"name": "grype", "version": "0.120.0"}
+}
+JSON
+
+# 21. SPDX 2.3 JSON SBOM.
+cat > "$IN/sbom.spdx.json" <<'JSON'
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "demo-app",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-app",
+      "name": "demo-app",
+      "versionInfo": "1.0.0",
+      "externalRefs": [
+        {"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:npm/demo-app@1.0.0"}
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-hono",
+      "name": "hono",
+      "versionInfo": "4.0.0",
+      "externalRefs": [
+        {"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:npm/hono@4.0.0"}
+      ]
+    }
+  ],
+  "relationships": [
+    {"spdxElementId": "SPDXRef-app", "relationshipType": "DEPENDS_ON", "relatedSpdxElement": "SPDXRef-hono"}
+  ]
+}
+JSON
+
 tar -czf "$ARCHIVE" -C "$IN" .
 
 echo "running casegraph auto..."
-"$BIN" auto "$ARCHIVE" --run-tools=false --out-dir "$OUT" --name demo-v082
+"$BIN" auto "$ARCHIVE" --run-tools=false --out-dir "$OUT" --name demo-v0130
 
 echo "exporting /api/* via ephemeral casegraph serve..."
 PORT=18442
@@ -337,7 +429,7 @@ def get(path):
 
 snapshot = get("/api/snapshot")
 # Strip temp work directory from public demo metadata.
-snapshot["summary"]["case"]["target_path"] = "demo_v082.tar.gz"
+snapshot["summary"]["case"]["target_path"] = "demo_v0130.tar.gz"
 skills = get("/api/skills")
 for sk in skills:
     sk.pop("binary_path", None)
@@ -359,12 +451,15 @@ with open(os.environ["DEMO_OUT"], "w", encoding="utf-8") as f:
 
 corr_ids = sorted({c["rule_id"] for c in bundle["correlations"]})
 print(f"skills={len(skills)} corr_rules={len(corr_ids)} ({','.join(corr_ids)})")
-expected = [f"CORR-{i:03d}" for i in range(1, 15)]
+expected = [f"CORR-{i:03d}" for i in range(1, 20)]
 missing = [r for r in expected if r not in corr_ids]
 if missing:
     raise SystemExit(f"ERROR: missing correlation rules in demo: {missing}")
-if len(skills) < 13:
-    raise SystemExit(f"ERROR: expected >=13 skills, got {len(skills)}")
+if len(skills) < 15:
+    raise SystemExit(f"ERROR: expected >=15 skills, got {len(skills)}")
+blind_spots = bundle["timeline_report"].get("blind_spots", [])
+if not any("webhook" in b.lower() for b in blind_spots):
+    raise SystemExit(f"ERROR: expected K8s webhook blind spot in timeline_report, got: {blind_spots}")
 PY
 
 kill "$SERVER_PID" 2>/dev/null || true
@@ -384,7 +479,7 @@ for fn in "$DEMO_DIR/index.html" "$DEMO_DIR"/exports/*; do
 import sys
 p, work = sys.argv[1], sys.argv[2]
 txt = open(p, encoding="utf-8").read()
-updated = txt.replace(work + "/", "").replace(work, "demo_v082.tar.gz")
+updated = txt.replace(work + "/", "").replace(work, "demo_v0130.tar.gz")
 if updated != txt:
     open(p, "w", encoding="utf-8").write(updated)
 PY
@@ -401,4 +496,5 @@ if grep -rqF "$WORK" "$DEMO_DIR"; then
 fi
 grep -q "@media print" "$DEMO_DIR/index.html"
 grep -q 'width="138"' "$DEMO_DIR/index.html"
-echo "OK: docs/demo regenerated cleanly (CORR-001..014, 13+ skills, print CSS, 0 leaks, 0 temp paths)"
+grep -q "engine=v0.13.0" "$DEMO_DIR/index.html"
+echo "OK: docs/demo regenerated cleanly (CORR-001..019, 15+ skills, v0.13.0, webhook blind spot, print CSS, 0 leaks, 0 temp paths)"

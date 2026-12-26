@@ -1,10 +1,10 @@
-# Skipped 1 non-routable/private IP observable(s) to avoid internal false-positive noise.
-title: Casegraph Observed File Hashes - demo-v082
-id: 61d181f2-fe14-5a09-8a53-5032f2121bcf
+# Skipped 2 non-routable/private IP observable(s) to avoid internal false-positive noise.
+title: Casegraph Observed File Hashes - demo-v0130
+id: 1c5c3c35-5e86-5f49-a078-34e0fe3a4dc9
 status: experimental
 description: Detects process creation referencing SHA-256 hashes tied to non-informational casegraph findings.
 author: casegraph
-date: "2026-12-23"
+date: "2026-12-26"
 tags:
     - attack.execution
 logsource:
@@ -19,12 +19,12 @@ falsepositives:
     - Legitimate software sharing a hash if an input file was benign
 level: high
 ---
-title: Casegraph Observed Domains - demo-v082
-id: 4e274979-53fb-5b2c-87f6-a3b0b483001a
+title: Casegraph Observed Domains - demo-v0130
+id: 7f4b97a5-dbd2-582a-827f-43ab69ec6d54
 status: experimental
-description: Detects DNS queries matching domain observables linked to non-informational casegraph findings.
+description: Detects DNS queries matching exact or subdomain observables linked to non-informational casegraph findings.
 author: casegraph
-date: "2026-12-23"
+date: "2026-12-26"
 tags:
     - attack.command-and-control
     - attack.t1071.004
@@ -32,41 +32,23 @@ logsource:
     category: dns_query
     product: windows
 detection:
-    condition: selection
-    selection:
-        QueryName|endswith:
+    condition: selection_exact or selection_sub
+    selection_exact:
+        QueryName:
             - beacon.example
+    selection_sub:
+        QueryName|endswith:
+            - .beacon.example
 falsepositives:
     - Shared CDN or test domains observed during authorized assessments
 level: high
 ---
-title: Casegraph Observed Network IPs - demo-v082
-id: 6c7cf4d9-326b-5489-a7f2-8666953416c3
-status: experimental
-description: Detects outbound network connections matching IP observables linked to non-informational casegraph findings.
-author: casegraph
-date: "2026-12-23"
-tags:
-    - attack.command-and-control
-    - attack.t1071
-logsource:
-    category: network_connection
-    product: windows
-detection:
-    condition: selection
-    selection:
-        DestinationIp:
-            - 203.0.113.42
-falsepositives:
-    - Internal RFC1918 hosts or cloud load balancers included in evidence
-level: medium
----
-title: Casegraph Observed Process Images - demo-v082
-id: 69756c15-26dd-575a-a776-5875bab798d4
+title: Casegraph Observed Process Images - demo-v0130
+id: 5f0909d4-f8f4-51c0-a17f-099b3e220ce9
 status: experimental
 description: Detects execution of process image names linked to non-informational casegraph findings.
 author: casegraph
-date: "2026-12-23"
+date: "2026-12-26"
 tags:
     - attack.execution
 logsource:
