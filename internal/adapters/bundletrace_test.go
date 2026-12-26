@@ -55,3 +55,24 @@ func TestParseBundletraceJSON(t *testing.T) {
 		t.Fatalf("missing expected nodes app=%v domain=%v pkg=%v", sawApp, sawDomain, sawPkg)
 	}
 }
+
+func TestAsarCensusLinksToBundletraceAsar(t *testing.T) {
+	ac, err := ParseAsarCensus([]byte(`{
+		"target": "acme/desktop",
+		"binaryPath": "acme-desktop",
+		"asarPath": "app.asar",
+		"findings": [{"ruleId":"FUSE-001","severity":"HIGH","target":"acme-desktop","title":"RunAsNode"}]
+	}`), ParseContext{TargetPath: "app.asar"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	var linked bool
+	for _, e := range ac.Edges {
+		if e.Rel == "loads_asar" && e.SrcKind == "electron_app" && e.DstKind == "electron_app" && strings.HasSuffix(e.DstKey, "app.asar") {
+			linked = true
+		}
+	}
+	if !linked {
+		t.Fatalf("expected loads_asar edge to app.asar, got %+v", ac.Edges)
+	}
+}

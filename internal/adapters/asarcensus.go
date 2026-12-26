@@ -64,6 +64,13 @@ func ParseAsarCensus(raw []byte, pc ParseContext) (store.GraphDelta, error) {
 		delta.Nodes = append(delta.Nodes, store.Node{Kind: "file", Key: bp, Label: filepath.Base(bp)})
 		delta.Edges = append(delta.Edges, store.EdgeInput{SrcKind: "electron_app", SrcKey: appKey, Rel: "executes_binary", DstKind: "file", DstKey: bp, EvidenceRef: "binary"})
 	}
+	if rep.AsarPath != "" {
+		ap := resolveSourcePath(rep.AsarPath, pc)
+		if ap != appKey {
+			delta.Nodes = append(delta.Nodes, store.Node{Kind: "electron_app", Key: ap, Label: filepath.Base(ap)})
+			delta.Edges = append(delta.Edges, store.EdgeInput{SrcKind: "electron_app", SrcKey: appKey, Rel: "loads_asar", DstKind: "electron_app", DstKey: ap, EvidenceRef: "asar"})
+		}
+	}
 	for i, fn := range rep.Findings {
 		src := resolveSourcePath(fn.Target, pc)
 		sha := pc.resolveEvidenceHash(fn.Target, raw)
