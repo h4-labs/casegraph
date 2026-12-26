@@ -1,12 +1,21 @@
 id: CORR-015
-title: Electron binary fuse/signing gap paired with app.asar runtime or CVE finding
+title: Electron execution/isolation fuse or signing gap paired with app.asar runtime, IPC bridge, or CVE finding
 severity: CRITICAL
 kind: co_occurrence
 primary_rule_prefixes:
-  - FUSE-
+  - FUSE-001
+  - FUSE-002
+  - FUSE-003
+  - FUSE-004
+  - FUSE-006
   - SIGN-
 secondary_rule_prefixes:
   - BT-ELECTRON-
   - BT-TAINT-
   - BT-CVE-
-description: A packaged Electron desktop build combines binary-layer fuse or signing gaps (asar-census) with BrowserWindow isolation, taint-flow, or exact offline CVE findings inside app.asar (bundletrace).
+  - BT-IPC-003
+description: >-
+  A packaged Electron desktop build combines high-impact binary fuse or signing gaps
+  (asar-census: RunAsNode, NodeOptions, Inspect, ASAR-integrity bypass, file:// extra
+  privileges, or signing gap) with BrowserWindow isolation, taint-flow, privileged
+  IPC bridge (BT-IPC-003), or exact offline CVE findings inside app.asar (bundletrace).

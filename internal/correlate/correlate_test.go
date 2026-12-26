@@ -150,3 +150,39 @@ func TestContainsNetworkNeedleBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestElectronCORR015AndCORR017Granularity(t *testing.T) {
+	rules, err := LoadWithOverlay(correlations.FS, ".", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sha := strings.Repeat("d", 64)
+	// FUSE-001 + BT-IPC-003 => CORR-015 CRITICAL (and NOT CORR-017)
+	ipcSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 1, RuleID: "FUSE-001", Severity: "HIGH", SourcePath: "app", EvidenceSHA256: sha, AnchorRef: "f1"},
+			{ID: 2, RuleID: "BT-IPC-003", Severity: "HIGH", SourcePath: "plugins.js", EvidenceSHA256: sha, AnchorRef: "b1"},
+		},
+	}
+	gotIPC := map[string]bool{}
+	for _, f := range Evaluate(ipcSnap, rules, nil).Facts {
+		gotIPC[f.RuleID] = true
+	}
+	if !gotIPC["CORR-015"] || gotIPC["CORR-017"] {
+		t.Fatalf("expected CORR-015 only for FUSE-001 + BT-IPC-003, got %v", gotIPC)
+	}
+	// FUSE-005 + BT-ELECTRON-001 => CORR-017 HIGH (and NOT CORR-015)
+	cookieSnap := store.Snapshot{
+		Facts: []store.Fact{
+			{ID: 3, RuleID: "FUSE-005", Severity: "MEDIUM", SourcePath: "app", EvidenceSHA256: sha, AnchorRef: "f5"},
+			{ID: 4, RuleID: "BT-ELECTRON-001", Severity: "CRITICAL", SourcePath: "main.js", EvidenceSHA256: sha, AnchorRef: "e1"},
+		},
+	}
+	gotCookie := map[string]bool{}
+	for _, f := range Evaluate(cookieSnap, rules, nil).Facts {
+		gotCookie[f.RuleID] = true
+	}
+	if !gotCookie["CORR-017"] || gotCookie["CORR-015"] {
+		t.Fatalf("expected CORR-017 only for FUSE-005 + BT-ELECTRON-001, got %v", gotCookie)
+	}
+}
