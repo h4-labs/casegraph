@@ -1,0 +1,12 @@
+id: CORR-015
+title: Electron binary fuse/signing gap paired with app.asar runtime or CVE finding
+severity: CRITICAL
+kind: co_occurrence
+primary_rule_prefixes:
+  - FUSE-
+  - SIGN-
+secondary_rule_prefixes:
+  - BT-ELECTRON-
+  - BT-TAINT-
+  - BT-CVE-
+description: A packaged Electron desktop build combines binary-layer fuse or signing gaps (asar-census) with BrowserWindow isolation, taint-flow, or exact offline CVE findings inside app.asar (bundletrace).

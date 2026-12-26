@@ -1,0 +1,14 @@
+id: bundletrace
+name: bundletrace
+version: "0.4.0"
+description: Offline deterministic Rust (oxc) analyzer for JS bundles, Electron app.asar, VSIX/CRX extensions, native binaries, and HAR captures.
+hypothesis: Packaged client bundle isolation, taint, crypto, AI/MCP, or CVE exposure
+category: desktop-hardening
+binaries: [bundletrace]
+args: ["scan", "--format", "json", "{{target}}"]
+parser: bundletrace-json
+output_mode: stdout
+ok_exit_codes: [0, 1]
+timeout_seconds: 180
+target_types: [dir, file]
+install_hint: "Install from https://github.com/h4-labs/bundletrace/releases"

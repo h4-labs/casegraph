@@ -4,9 +4,11 @@ description: Audits Electron fuse wires and ASAR headers alongside secrets, SAST
 skills:
   - builtin-inventory
   - asar-census
+  - bundletrace
   - betterleaks
 parsers:
   - asar-census
+  - bundletrace-json
   - yara
   - secretscan
   - sarif
