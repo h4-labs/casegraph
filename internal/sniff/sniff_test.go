@@ -32,6 +32,10 @@ func TestDetectFormatsByContent(t *testing.T) {
 		{"cloudtrail-jsonl", "ct.log", `{"eventSource":"iam.amazonaws.com","eventName":"CreateAccessKey","userIdentity":{"type":"IAMUser"}}`, "cloudtrail-json"},
 		{"nuclei", "n.log", `{"template-id":"exposed-env","info":{"name":"Env","severity":"high"}}`, "nuclei-jsonl"},
 		{"osv", "o.bin", `{"results":[{"source":{"path":"go.mod"},"packages":[]}]}`, "osv-json"},
+		{"grype", "g.dat", `{"matches":[],"descriptor":{"name":"grype"}}`, "grype-json"},
+		{"spdx", "s.json", `{"spdxVersion":"SPDX-2.3","SPDXID":"SPDXRef-DOCUMENT","packages":[]}`, "spdx-json"},
+		{"k8s-audit-list", "k.json", `{"apiVersion":"audit.k8s.io/v1","kind":"EventList","items":[]}`, "k8s-audit-jsonl"},
+		{"k8s-audit-jsonl", "k.log", `{"auditID":"1","verb":"create","objectRef":{"resource":"pods"}}`, "k8s-audit-jsonl"},
 		{"velociraptor", "v.log", `{"_Source":"Windows.Sys.Pslist","Fqdn":"HOST1"}`, "velociraptor-jsonl"},
 	}
 	for _, tc := range cases {

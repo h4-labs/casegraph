@@ -245,4 +245,36 @@ func TestElectronCORR015AndCORR017Granularity(t *testing.T) {
 	if !gotBTRuntime["CORR-004"] {
 		t.Fatalf("expected CORR-004 for BT-FUSE-001 + HAYABUSA-1, got %v", gotBTRuntime)
 	}
+
+	// CORR-018: K8s audit event + Suricata/CloudTrail sharing an IP
+	k8sSnap := store.Snapshot{
+		Nodes: []store.Node{{ID: 30, Kind: "ip", Key: "203.0.113.42", Label: "203.0.113.42"}},
+		Facts: []store.Fact{
+			{ID: 31, SkillID: "k8s-audit-jsonl", RuleID: "K8S-AUDIT-POD-EXEC", Severity: "HIGH", SourcePath: "audit.jsonl", EvidenceSHA256: sha, AnchorRef: "k8saudit:a1:create", LinkedNodeIDs: []int64{30}},
+			{ID: 32, SkillID: "suricata-eve", RuleID: "SURICATA-ALERT-2049", Severity: "HIGH", SourcePath: "eve.json", EvidenceSHA256: sha, AnchorRef: "eve:alert:1", LinkedNodeIDs: []int64{30}},
+		},
+	}
+	gotK8s := map[string]bool{}
+	for _, f := range Evaluate(k8sSnap, rules, nil).Facts {
+		gotK8s[f.RuleID] = true
+	}
+	if !gotK8s["CORR-018"] {
+		t.Fatalf("expected CORR-018 for K8S-AUDIT-POD-EXEC + SURICATA-ALERT, got %v", gotK8s)
+	}
+
+	// CORR-019: Grype + SPDX 2.3 SBOM sharing canonical package key
+	grypeSnap := store.Snapshot{
+		Nodes: []store.Node{{ID: 40, Kind: "package", Key: "pkg:npm/hono@4.0.0", Label: "hono@4.0.0"}},
+		Facts: []store.Fact{
+			{ID: 41, SkillID: "grype", RuleID: "GRYPE-CVE-2026-5555", Severity: "HIGH", SourcePath: "package-lock.json", EvidenceSHA256: sha, AnchorRef: "grype:CVE-2026-5555:pkg:npm/hono@4.0.0", LinkedNodeIDs: []int64{40}},
+			{ID: 42, SkillID: "spdx-json", RuleID: "SBOM-COMP", Severity: "INFO", SourcePath: "sbom.spdx.json", EvidenceSHA256: sha, AnchorRef: "spdx:component:pkg:npm/hono@4.0.0", LinkedNodeIDs: []int64{40}},
+		},
+	}
+	gotGrype := map[string]bool{}
+	for _, f := range Evaluate(grypeSnap, rules, nil).Facts {
+		gotGrype[f.RuleID] = true
+	}
+	if !gotGrype["CORR-019"] {
+		t.Fatalf("expected CORR-019 for GRYPE + SPDX SBOM-COMP, got %v", gotGrype)
+	}
 }

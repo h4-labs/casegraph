@@ -12,6 +12,7 @@ parsers:
   - suricata-eve
   - zeek-jsonl
   - cloudtrail-json
+  - k8s-audit-jsonl
   - nuclei-jsonl
   - velociraptor-jsonl
   - ocsf-jsonl

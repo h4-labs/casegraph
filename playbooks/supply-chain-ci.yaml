@@ -6,6 +6,7 @@ skills:
   - zizmor
   - opengrep
   - trivy
+  - grype
   - osv-scanner
   - syft
   - betterleaks
@@ -15,6 +16,8 @@ parsers:
   - zizmor
   - secretscan
   - trivy-json
+  - grype-json
   - osv-json
   - cyclonedx-json
+  - spdx-json
   - agentir-leakcheck

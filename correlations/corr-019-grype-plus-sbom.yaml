@@ -1,0 +1,8 @@
+id: CORR-019
+title: Grype vulnerability matches SBOM component or cross-tool finding
+severity: HIGH
+kind: shared_entity_rule_pair
+description: A vulnerable package reported by Anchore Grype is confirmed in CycloneDX/SPDX SBOM inventory or by Trivy, OSV-Scanner, or bundletrace.
+entity_kind: package
+primary_rule_prefixes: ["GRYPE-"]
+secondary_rule_prefixes: ["SBOM-COMP", "TRIVY-", "OSV-", "BT-CVE-"]

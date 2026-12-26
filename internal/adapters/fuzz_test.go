@@ -23,10 +23,13 @@ func FuzzAdapters(f *testing.F) {
 	f.Add("osv-json", []byte(`{"results":[{"source":{"path":"go.mod","type":"lockfile"},"packages":[{"package":{"name":"golang.org/x/net","version":"0.1.0","ecosystem":"Go"},"vulnerabilities":[{"id":"GHSA-1","aliases":["CVE-2026-9999"],"summary":"test"}]}]}]}`))
 	f.Add("velociraptor-jsonl", []byte(`{"_Source":"Windows.Sys.Pslist","Fqdn":"HOST1","Exe":"C:\\Windows\\cmd.exe","CommandLine":"cmd /c whoami","Timestamp":"2026-12-23T10:01:00Z"}`))
 	f.Add("bundletrace-json", []byte(`{"schema_version":"1.0.0","target":"app.asar","artifact_kind":"electron-asar","components":[{"name":"axios","version":"1.6.0","purl":"pkg:npm/axios@1.6.0"}],"external_services":[{"host":"api.example.com","scheme":"https","category":"api"}],"findings":[{"rule_id":"BT-CVE-001","severity":"high","file":"package.json","line":1,"snippet":"axios@1.6.0 (fixed >= 1.7.4)","title":"t"}]}`))
+	f.Add("grype-json", []byte(`{"matches":[{"vulnerability":{"id":"GHSA-1","severity":"High","fix":{"versions":["1.2.0"]}},"relatedVulnerabilities":[{"id":"CVE-2026-5555"}],"artifact":{"name":"foo","version":"1.0.0","type":"npm","purl":"pkg:npm/foo@1.0.0","locations":[{"path":"package-lock.json"}]}}],"descriptor":{"name":"grype"}}`))
+	f.Add("spdx-json", []byte(`{"spdxVersion":"SPDX-2.3","SPDXID":"SPDXRef-DOCUMENT","name":"demo","packages":[{"SPDXID":"SPDXRef-A","name":"foo","versionInfo":"1.0.0","externalRefs":[{"referenceType":"purl","referenceLocator":"pkg:npm/foo@1.0.0"}]}],"relationships":[]}`))
+	f.Add("k8s-audit-jsonl", []byte(`{"apiVersion":"audit.k8s.io/v1","kind":"Event","auditID":"a1","verb":"create","requestReceivedTimestamp":"2026-12-26T10:00:00Z","user":{"username":"alice"},"sourceIPs":["203.0.113.9"],"objectRef":{"resource":"pods","namespace":"default","name":"p","subresource":"exec"}}`))
 
 	f.Fuzz(func(t *testing.T, parserID string, data []byte) {
 		switch parserID {
-		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "bundletrace-json", "mcp-diff", "yara", "ocsf-jsonl", "sarif", "suricata-eve", "zeek-jsonl", "trivy-json", "cyclonedx-json", "cloudtrail-json", "nuclei-jsonl", "osv-json", "velociraptor-jsonl":
+		case "secretscan", "zizmor", "hayabusa", "tshark-tsv", "casegraph-jsonl", "agentir-leakcheck", "asar-census", "bundletrace-json", "mcp-diff", "yara", "ocsf-jsonl", "sarif", "suricata-eve", "zeek-jsonl", "trivy-json", "grype-json", "cyclonedx-json", "spdx-json", "cloudtrail-json", "k8s-audit-jsonl", "nuclei-jsonl", "osv-json", "velociraptor-jsonl":
 			_, _ = Parse(parserID, data, ParseContext{TargetPath: "fuzz"})
 		}
 	})

@@ -51,10 +51,16 @@ func Parse(parserID string, raw []byte, pc ParseContext) (store.GraphDelta, erro
 		return ParseZeekJSONL(raw, pc)
 	case "trivy-json":
 		return ParseTrivyJSON(raw, pc)
+	case "grype-json":
+		return ParseGrypeJSON(raw, pc)
 	case "cyclonedx-json":
 		return ParseCycloneDXJSON(raw, pc)
+	case "spdx-json":
+		return ParseSPDXJSON(raw, pc)
 	case "cloudtrail-json":
 		return ParseCloudTrailJSON(raw, pc)
+	case "k8s-audit-jsonl":
+		return ParseK8sAuditJSONL(raw, pc)
 	case "nuclei-jsonl":
 		return ParseNucleiJSONL(raw, pc)
 	case "osv-json":

@@ -80,6 +80,9 @@ func sniffJSON(raw []byte) Result {
 		(strings.Contains(pstr, `"name": "bundletrace"`) || strings.Contains(pstr, `"name":"bundletrace"`)) {
 		return Result{Kind: "report", ParserID: "bundletrace-json", Format: "bundletrace-json", Reason: "bundletrace JSON envelope prefix"}
 	}
+	if strings.Contains(pstr, `"spdxVersion"`) && strings.Contains(pstr, `"SPDX-`) {
+		return Result{Kind: "report", ParserID: "spdx-json", Format: "spdx-json", Reason: "SPDX JSON spdxVersion prefix"}
+	}
 
 	var obj map[string]any
 	if err := json.Unmarshal(raw, &obj); err == nil && obj != nil {
@@ -95,6 +98,31 @@ func sniffJSON(raw []byte) Result {
 		// CycloneDX SBOM
 		if bf, ok := obj["bomFormat"].(string); ok && strings.EqualFold(bf, "CycloneDX") {
 			return Result{Kind: "report", ParserID: "cyclonedx-json", Format: "cyclonedx-json", Reason: "bomFormat=CycloneDX"}
+		}
+		// SPDX 2.2/2.3 JSON SBOM
+		if sv, ok := obj["spdxVersion"].(string); ok && strings.HasPrefix(strings.ToUpper(sv), "SPDX-") {
+			if hasAnyKey(obj, "packages", "SPDXID") {
+				return Result{Kind: "report", ParserID: "spdx-json", Format: "spdx-json", Reason: "spdxVersion=SPDX-*"}
+			}
+		}
+		// Anchore Grype JSON
+		if _, hasMatches := obj["matches"].([]any); hasMatches {
+			if desc, ok := obj["descriptor"].(map[string]any); ok {
+				if name, _ := desc["name"].(string); strings.EqualFold(name, "grype") {
+					return Result{Kind: "report", ParserID: "grype-json", Format: "grype-json", Reason: "Grype matches + descriptor.name=grype"}
+				}
+			}
+			if _, hasDistro := obj["distro"]; hasDistro {
+				if _, hasSrc := obj["source"]; hasSrc {
+					return Result{Kind: "report", ParserID: "grype-json", Format: "grype-json", Reason: "Grype matches + distro + source"}
+				}
+			}
+		}
+		// Kubernetes audit.k8s.io EventList or single Event JSON
+		if av, ok := obj["apiVersion"].(string); ok && strings.HasPrefix(strings.ToLower(av), "audit.k8s.io/") {
+			if kind, _ := obj["kind"].(string); strings.EqualFold(kind, "EventList") || strings.EqualFold(kind, "Event") {
+				return Result{Kind: "report", ParserID: "k8s-audit-jsonl", Format: "k8s-audit-jsonl", Reason: "Kubernetes audit.k8s.io JSON"}
+			}
 		}
 		// AWS CloudTrail Records[] JSON envelope
 		if recs, ok := obj["Records"].([]any); ok && len(recs) > 0 {
@@ -232,6 +260,17 @@ func sniffJSONL(raw []byte) Result {
 			if _, hasEN := m["eventName"]; hasEN {
 				if _, hasUI := m["userIdentity"]; hasUI {
 					return Result{Kind: "report", ParserID: "cloudtrail-json", Format: "cloudtrail-json", Reason: "CloudTrail eventSource + eventName + userIdentity"}
+				}
+			}
+		}
+		// Kubernetes audit.k8s.io JSONL
+		if _, hasAID := m["auditID"]; hasAID {
+			if _, hasVerb := m["verb"]; hasVerb {
+				if _, hasObj := m["objectRef"]; hasObj {
+					return Result{Kind: "report", ParserID: "k8s-audit-jsonl", Format: "k8s-audit-jsonl", Reason: "K8s auditID + verb + objectRef"}
+				}
+				if av, _ := m["apiVersion"].(string); strings.Contains(strings.ToLower(av), "audit.k8s.io") {
+					return Result{Kind: "report", ParserID: "k8s-audit-jsonl", Format: "k8s-audit-jsonl", Reason: "K8s auditID + verb + apiVersion"}
 				}
 			}
 		}

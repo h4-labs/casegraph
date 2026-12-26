@@ -132,7 +132,7 @@ func Build(snap store.Snapshot) Report {
 	}
 	items := make([]parsedItem, 0, len(snap.Facts))
 	phaseCounts := map[string]int{}
-	hasNetAlert, hasHostAlert, hasLogClear, hasCloudTamper, hasSecret := false, false, false, false, false
+	hasNetAlert, hasHostAlert, hasLogClear, hasCloudTamper, hasK8sTamper, hasSecret := false, false, false, false, false, false
 
 	for _, f := range snap.Facts {
 		k := "fact"
@@ -166,6 +166,9 @@ func Build(snap store.Snapshot) Report {
 		}
 		if strings.Contains(ur, "STOPLOGGING") || strings.Contains(ur, "DELETETRAIL") || strings.Contains(ur, "DELETEDETECTOR") {
 			hasCloudTamper = true
+		}
+		if strings.Contains(ur, "K8S-AUDIT-WEBHOOK-TAMPER") {
+			hasK8sTamper = true
 		}
 		if strings.Contains(ur, "SECRET") || strings.HasPrefix(ur, "AGENTIR-") {
 			hasSecret = true
@@ -291,6 +294,9 @@ func Build(snap store.Snapshot) Report {
 	}
 	if hasCloudTamper {
 		rep.BlindSpots = append(rep.BlindSpots, "CloudTrail/logging tampering detected — cloud audit history after this event cannot be assumed complete.")
+	}
+	if hasK8sTamper {
+		rep.BlindSpots = append(rep.BlindSpots, "Kubernetes admission/audit webhook tampering detected — cluster admission controls or audit logs after this event may be incomplete.")
 	}
 	if hasSecret && !hasNetAlert && !hasHostAlert {
 		rep.BlindSpots = append(rep.BlindSpots, "Exposed credentials observed without runtime host/network logs — verify token misuse in IdP/provider audit logs.")

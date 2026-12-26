@@ -91,6 +91,12 @@ func MapFact(ruleID, title, detail string) []Technique {
 		add(techExploitPublic)
 	case r == "CORR-017":
 		add(techCredentialsInFiles)
+	case r == "CORR-018":
+		add(Technique{ID: "T1609", Name: "Container Administration Command", Tactic: "Execution"})
+		add(techAppProtocolWeb)
+	case r == "CORR-019":
+		add(techSupplyChain)
+		add(techExploitPublic)
 	case strings.HasPrefix(r, "BT-FUSE-CVE-"):
 		add(techExploitPublic)
 		add(techRuntimeHijack)
@@ -121,9 +127,26 @@ func MapFact(ruleID, title, detail string) []Technique {
 		}
 	case strings.HasPrefix(r, "NUCLEI-"):
 		add(techExploitPublic)
-	case strings.HasPrefix(r, "OSV-"):
+	case strings.HasPrefix(r, "OSV-"), strings.HasPrefix(r, "GRYPE-"):
 		add(techSupplyChain)
 		add(techExploitPublic)
+	case strings.HasPrefix(r, "K8S-AUDIT-"):
+		switch {
+		case strings.Contains(r, "POD-EXEC"):
+			add(Technique{ID: "T1609", Name: "Exec Into Container", Tactic: "Execution"})
+		case strings.Contains(r, "SECRET-ACCESS"):
+			add(Technique{ID: "T1552.007", Name: "Unsecured Credentials: Container API", Tactic: "Credential Access"})
+		case strings.Contains(r, "RBAC-ESCALATION"):
+			add(Technique{ID: "T1098", Name: "Account Manipulation", Tactic: "Persistence"})
+		case strings.Contains(r, "TOKEN-REQUEST"):
+			add(Technique{ID: "T1528", Name: "Steal Application Access Token", Tactic: "Credential Access"})
+		case strings.Contains(r, "PRIVILEGED-POD"):
+			add(Technique{ID: "T1611", Name: "Escape to Host", Tactic: "Privilege Escalation"})
+		case strings.Contains(r, "IMPERSONATE"):
+			add(Technique{ID: "T1078", Name: "Valid Accounts", Tactic: "Privilege Escalation"})
+		case strings.Contains(r, "WEBHOOK-TAMPER"):
+			add(techIndicatorRemoval)
+		}
 	case strings.HasPrefix(r, "VELO-"):
 		if strings.Contains(hay, "mimikatz") || strings.Contains(hay, "lsass") || strings.Contains(hay, "sekurlsa") {
 			add(Technique{ID: "T1003.001", Name: "OS Credential Dumping: LSASS Memory", Tactic: "Credential Access"})
