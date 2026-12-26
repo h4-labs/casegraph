@@ -27,14 +27,14 @@ End-to-end offline correlation combining [`asar-census`](https://github.com/h4-l
 
 ## What `CORR-015` Actually Distinguished
 
-- **`RocketChat/Rocket.Chat.Electron` (`CRITICAL` chain):** combines `FUSE-005`/`FUSE-006` with `BT-ELECTRON-001/002` and `BT-CVE-001` (`package:pkg:npm/axios@1.6.0`).
-- **`mifi/lossless-cut` (`CRITICAL` chain):** combines `FUSE-005`/`FUSE-006` with `BT-ELECTRON-001/002` (`contextIsolation: false`, `nodeIntegration: true` in `mainWindow`).
+- **`RocketChat/Rocket.Chat.Electron` (`CRITICAL` chain):** combines `FUSE-005` (`EnableCookieEncryption` disabled) / `FUSE-006` (`GrantFileProtocolExtraPrivileges` enabled) with `BT-ELECTRON-001/002` and `BT-CVE-001` (`package:pkg:npm/axios@1.6.0`).
+- **`mifi/lossless-cut` (`CRITICAL` chain):** combines `FUSE-005` / `FUSE-006` (`file://` elevated privileges) with `BT-ELECTRON-001/002` (`contextIsolation: false`, `nodeIntegration: true` in `mainWindow`).
 - **`triliumnext/Trilium` (`0` correlated):** contains `BT-TAINT-SHELL-001` and `6` high findings inside `app.asar`, yet passes the binary fuses checked by `CORR-015` (`ASAR-005`/`ASAR-007` only), so no cross-layer fuse+ASAR chain fired.
 - **`CherryHQ/cherry-studio` & `usebruno/bruno` (`0` correlated):** both leave `RunAsNode=ENABLED` / `AsarIntegrity=DISABLED` (`FUSE-001..003,005..007`), yet returned `0` `BT-ELECTRON-`/`BT-TAINT-`/`BT-CVE-` hits inside `app.asar`.
-- **`bitwarden/clients` (`0` correlated, `0` critical, `0` high):** clean at both layers aside from `FUSE-006` (`EnableCookieEncryption` / informational fuse baseline) and `BT-IPC-001` heuristic counts.
+- **`bitwarden/clients` (`0` correlated, `0` critical, `0` high):** clean at both layers aside from `FUSE-006` (`GrantFileProtocolExtraPrivileges`) and `BT-IPC-001` heuristic counts.
 
 ## Observed Limitations & Next Improvements
 
 1. **Duplicate `electron_app` nodes (`2` per case):** `bundletrace-json` currently keys `electron_app` by the scanned ASAR path/basename, whereas `asar-census` keys by the repository name (`owner/repo`). Passing a shared canonical app key (`--app-key` or matching `asarPath`) will merge both layers onto one `electron_app` node in the graph view.
-2. **Co-occurrence granularity on `CORR-015`:** `FUSE-005`/`FUSE-006` (cookie encryption / node-options hardening) trigger `CRITICAL` co-occurrence alongside `RunAsNode=ENABLED` (`FUSE-001`). Distinguishing core isolation fuses from `FUSE-005`/`FUSE-006` will make severity ranking sharper.
-3. **Rule provenance:** `asar-census` findings here reflect aggregate `ruleCounts` from the published scorecard, not individual re-scanned binary offsets. Raw live `asar-census scan` JSON remains preferred for incident triage.
+2. **Co-occurrence granularity on `CORR-015`:** `FUSE-005` (`EnableCookieEncryption` disabled) currently shares the same `FUSE-` prefix match as `FUSE-001` (`RunAsNode` enabled) and `FUSE-006` (`GrantFileProtocolExtraPrivileges`). Distinguishing cookie-encryption hardening from execution/origin fuses will sharpen severity ranking.
+3. **Rule provenance:** `asar-census` findings here reflect aggregate `ruleCounts` from the published scorecard (and the driver mapped `FUSE-004`/`FUSE-005` to `HIGH` rather than `CRITICAL`/`MEDIUM`; `asar-census` itself emits `FUSE-001..003=HIGH`, `FUSE-004=CRITICAL`, `FUSE-005..006=MEDIUM`, `FUSE-007=LOW`). Raw live `asar-census scan` JSON remains preferred for incident triage.
