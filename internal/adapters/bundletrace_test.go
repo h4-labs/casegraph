@@ -141,3 +141,65 @@ func TestParseBundletraceJSON_ElectronBinaryUnified(t *testing.T) {
 		t.Fatalf("missing expected unified metadata/edge appMeta=%v execEdge=%v nodes=%+v edges=%+v", sawAppMeta, sawExecEdge, delta.Nodes, delta.Edges)
 	}
 }
+
+func TestParseBundletraceJSON_VexNotAffectedDowngradesSeverity(t *testing.T) {
+	raw := []byte(`{
+		"schema_version": "1.0.0",
+		"tool": {"name": "bundletrace", "version": "0.13.0", "engine": "oxc-0.164.0"},
+		"generated_at": "2026-12-27T00:00:00Z",
+		"target": "app",
+		"artifact_kind": "web-bundle",
+		"target_digest_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+		"findings": [
+			{
+				"rule_id": "BT-CVE-001",
+				"title": "CVE-2021-23337: lodash@4.17.20 matches affected range",
+				"severity": "high",
+				"cwe": "CWE-94",
+				"file": "package-lock.json",
+				"line": 1,
+				"snippet": "lodash@4.17.20 (fixed >= 4.17.21)",
+				"message": "lodash template() command injection"
+			},
+			{
+				"rule_id": "BT-CVE-001",
+				"title": "CVE-2025-66478: next@15.5.6 matches affected range",
+				"severity": "critical",
+				"cwe": "CWE-502",
+				"file": "package.json",
+				"line": 1,
+				"snippet": "next@15.5.6 (fixed >= 15.5.7)",
+				"message": "Next.js RSC"
+			}
+		],
+		"vex_assessments": [
+			{
+				"vuln_id": "CVE-2021-23337",
+				"component": "lodash",
+				"version": "4.17.20",
+				"status": "not_affected",
+				"justification": "vulnerable_code_not_in_execute_path"
+			},
+			{
+				"vuln_id": "CVE-2025-66478",
+				"component": "next",
+				"version": "15.5.6",
+				"status": "affected"
+			}
+		]
+	}`)
+
+	delta, err := ParseBundletraceJSON(raw, ParseContext{TargetPath: "app"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(delta.Facts) != 2 {
+		t.Fatalf("expected 2 facts, got %d", len(delta.Facts))
+	}
+	if delta.Facts[0].Severity != "INFO" || !strings.Contains(delta.Facts[0].Detail, "vex: not_affected (vulnerable_code_not_in_execute_path)") {
+		t.Fatalf("expected lodash not_affected downgraded to INFO, got %+v", delta.Facts[0])
+	}
+	if delta.Facts[1].Severity != "CRITICAL" || !strings.Contains(delta.Facts[1].Detail, "vex: affected") {
+		t.Fatalf("expected next affected preserved as CRITICAL, got %+v", delta.Facts[1])
+	}
+}

@@ -45,6 +45,15 @@ type bundletraceReport struct {
 		Remediation string `json:"remediation"`
 		Fingerprint string `json:"fingerprint"`
 	} `json:"findings"`
+	VexAssessments []struct {
+		VulnID          string `json:"vuln_id"`
+		Component       string `json:"component"`
+		Version         string `json:"version"`
+		Purl            string `json:"purl"`
+		Status          string `json:"status"`
+		Justification   string `json:"justification"`
+		ImpactStatement string `json:"impact_statement"`
+	} `json:"vex_assessments"`
 	ElectronBinary *struct {
 		Fuses struct {
 			BinaryPath             string `json:"binary_path"`
@@ -177,6 +186,27 @@ func ParseBundletraceJSON(raw []byte, pc ParseContext) (store.GraphDelta, error)
 		})
 	}
 
+	type vexInfo struct {
+		status        string
+		justification string
+		impact        string
+	}
+	vexByID := make(map[string]vexInfo, len(rep.VexAssessments))
+	for _, vx := range rep.VexAssessments {
+		if strings.TrimSpace(vx.VulnID) == "" {
+			continue
+		}
+		key := strings.ToUpper(strings.TrimSpace(vx.VulnID))
+		if vx.Component != "" {
+			key += "|" + strings.ToLower(strings.TrimSpace(vx.Component))
+		}
+		vexByID[key] = vexInfo{
+			status:        strings.TrimSpace(vx.Status),
+			justification: strings.TrimSpace(vx.Justification),
+			impact:        strings.TrimSpace(vx.ImpactStatement),
+		}
+	}
+
 	for i, fn := range rep.Findings {
 		src := resolveSourcePath(firstNonEmpty(fn.File, rep.Target), pc)
 		anchor := fmt.Sprintf("%s:%d:%s", src, fn.Line, fn.RuleID)
@@ -191,6 +221,7 @@ func ParseBundletraceJSON(raw []byte, pc ParseContext) (store.GraphDelta, error)
 		if fn.CWE != "" {
 			detail = fmt.Sprintf("[%s] %s", fn.CWE, detail)
 		}
+		sev := strings.ToUpper(firstNonEmpty(fn.Severity, "MEDIUM"))
 		if fn.Snippet != "" {
 			detail += " | snippet: " + fn.Snippet
 		}
@@ -203,6 +234,8 @@ func ParseBundletraceJSON(raw []byte, pc ParseContext) (store.GraphDelta, error)
 			{Kind: "file", Key: src, Role: "source"},
 		}
 		if fn.RuleID == "BT-CVE-001" {
+			vulnID, _, _ := strings.Cut(strings.TrimSpace(fn.Title), ":")
+			var pkgName string
 			// Link exact CVE package finding back to matching component PURL when present.
 			if pkgTok, _, ok := strings.Cut(strings.TrimSpace(fn.Snippet), " "); ok && strings.Contains(pkgTok, "@") {
 				name, ver, _ := strings.Cut(pkgTok, "@")
@@ -212,16 +245,31 @@ func ParseBundletraceJSON(raw []byte, pc ParseContext) (store.GraphDelta, error)
 					}
 				}
 				if name != "" && ver != "" {
+					pkgName = name
 					purl := fmt.Sprintf("pkg:npm/%s@%s", strings.ReplaceAll(name, "@", "%40"), ver)
 					delta.Nodes = append(delta.Nodes, store.Node{Kind: "package", Key: purl, Label: pkgTok})
 					links = append(links, store.NodeRef{Kind: "package", Key: purl, Role: "vulnerable_package"})
+				}
+			}
+			vKey := strings.ToUpper(strings.TrimSpace(vulnID))
+			if pkgName != "" {
+				vKey += "|" + strings.ToLower(pkgName)
+			}
+			if vx, ok := vexByID[vKey]; ok && vx.status != "" {
+				if vx.justification != "" {
+					detail += fmt.Sprintf(" | vex: %s (%s)", vx.status, vx.justification)
+				} else {
+					detail += fmt.Sprintf(" | vex: %s", vx.status)
+				}
+				if vx.status == "not_affected" {
+					sev = "INFO"
 				}
 			}
 		}
 		delta.Facts = append(delta.Facts, store.FactInput{
 			HypothesisID:   pc.HypothesisID,
 			RuleID:         fn.RuleID,
-			Severity:       strings.ToUpper(firstNonEmpty(fn.Severity, "MEDIUM")),
+			Severity:       sev,
 			Title:          redact.ScrubText(fn.Title),
 			Detail:         redact.ScrubText(detail),
 			SourcePath:     src,
