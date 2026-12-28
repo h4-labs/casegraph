@@ -4,6 +4,11 @@ All notable changes to `casegraph` are documented here.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-27
+
+### Added
+- `internal/adapters/bundletrace.go`: reads `vex_assessments` from `bundletrace v0.13.0` reports and downgrades `BT-CVE-001` entries marked `not_affected` to `INFO` during triage.
+
 ## [0.14.0] - 2026-12-26
 
 ### Added
